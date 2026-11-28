@@ -234,6 +234,7 @@ class MockStore {
     String teamId,
     String userId, {
     Role role = Role.member,
+    DateTime? joinedAt,
   }) {
     if (findTeam(teamId) == null) throw mockNotFound();
     final user = _users[userId];
@@ -243,7 +244,7 @@ class MockStore {
       teamId: teamId,
       userId: userId,
       role: role,
-      joinedAt: clock.now(),
+      joinedAt: joinedAt ?? clock.now(),
     );
     _memberships.add(membership);
     return membership;
