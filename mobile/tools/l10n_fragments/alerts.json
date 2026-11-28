@@ -1,0 +1,128 @@
+{
+  "en": {
+    "notifications_alertsDaysAgo": "{count, plural, one{1 day ago} other{{count} days ago}}",
+    "@notifications_alertsDaysAgo": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "notifications_alertsHoursAgo": "{count, plural, one{1 hour ago} other{{count} hours ago}}",
+    "@notifications_alertsHoursAgo": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "notifications_alertsJustNow": "Just now",
+    "notifications_alertsMarkAllRead": "Mark all as read",
+    "notifications_alertsMemberJoined": "{actor} joined {team}.",
+    "@notifications_alertsMemberJoined": {
+      "placeholders": {
+        "actor": {
+          "type": "String"
+        },
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "notifications_alertsMinutesAgo": "{count, plural, one{1 minute ago} other{{count} minutes ago}}",
+    "@notifications_alertsMinutesAgo": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "notifications_alertsRead": "Read",
+    "notifications_alertsSomeone": "Someone",
+    "notifications_alertsTaskAssigned": "{actor} assigned you a task in {team}.",
+    "@notifications_alertsTaskAssigned": {
+      "placeholders": {
+        "actor": {
+          "type": "String"
+        },
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "notifications_alertsTaskCompleted": "{actor} completed a task in {team}.",
+    "@notifications_alertsTaskCompleted": {
+      "placeholders": {
+        "actor": {
+          "type": "String"
+        },
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "notifications_alertsTaskOverdue": "A task in {team} is overdue.",
+    "@notifications_alertsTaskOverdue": {
+      "placeholders": {
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "notifications_alertsTaskReminder": "A task in {team} is due soon.",
+    "@notifications_alertsTaskReminder": {
+      "placeholders": {
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "notifications_alertsTitle": "Alerts",
+    "notifications_alertsUnknownTeam": "your team",
+    "notifications_alertsUnread": "Unread",
+    "notifications_alertsWeeklySummary": "Your weekly summary for {team} is ready.",
+    "@notifications_alertsWeeklySummary": {
+      "placeholders": {
+        "team": {
+          "type": "String"
+        }
+      }
+    }
+  },
+  "fr": {
+    "notifications_alertsDaysAgo": "{count, plural, one{il y a {count} jour} other{il y a {count} jours}}",
+    "notifications_alertsHoursAgo": "{count, plural, one{il y a {count} heure} other{il y a {count} heures}}",
+    "notifications_alertsJustNow": "À l'instant",
+    "notifications_alertsMarkAllRead": "Tout marquer comme lu",
+    "notifications_alertsMemberJoined": "{actor} a rejoint {team}.",
+    "notifications_alertsMinutesAgo": "{count, plural, one{il y a {count} minute} other{il y a {count} minutes}}",
+    "notifications_alertsRead": "Lu",
+    "notifications_alertsSomeone": "Quelqu’un",
+    "notifications_alertsTaskAssigned": "{actor} vous a assigné une tâche dans {team}.",
+    "notifications_alertsTaskCompleted": "{actor} a terminé une tâche dans {team}.",
+    "notifications_alertsTaskOverdue": "Une tâche de {team} est en retard.",
+    "notifications_alertsTaskReminder": "Une tâche de {team} arrive bientôt à échéance.",
+    "notifications_alertsTitle": "Alertes",
+    "notifications_alertsUnknownTeam": "votre équipe",
+    "notifications_alertsUnread": "Non lu",
+    "notifications_alertsWeeklySummary": "Votre résumé hebdomadaire pour {team} est prêt."
+  },
+  "ar": {
+    "notifications_alertsDaysAgo": "{count, plural, zero{اليوم} one{قبل يوم} two{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
+    "notifications_alertsHoursAgo": "{count, plural, zero{الآن} one{قبل ساعة} two{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
+    "notifications_alertsJustNow": "الآن",
+    "notifications_alertsMarkAllRead": "تحديد الكل كمقروء",
+    "notifications_alertsMemberJoined": "انضم {actor} إلى {team}.",
+    "notifications_alertsMinutesAgo": "{count, plural, zero{الآن} one{قبل دقيقة} two{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
+    "notifications_alertsRead": "مقروء",
+    "notifications_alertsSomeone": "شخص ما",
+    "notifications_alertsTaskAssigned": "أسند إليك {actor} مهمة في {team}.",
+    "notifications_alertsTaskCompleted": "أنجز {actor} مهمة في {team}.",
+    "notifications_alertsTaskOverdue": "تأخرت مهمة في {team}.",
+    "notifications_alertsTaskReminder": "اقترب موعد مهمة في {team}.",
+    "notifications_alertsTitle": "التنبيهات",
+    "notifications_alertsUnknownTeam": "فريقك",
+    "notifications_alertsUnread": "غير مقروء",
+    "notifications_alertsWeeklySummary": "ملخصك الأسبوعي لفريق {team} جاهز."
+  }
+}

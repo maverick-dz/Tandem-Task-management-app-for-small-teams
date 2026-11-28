@@ -1,0 +1,20 @@
+{
+  "en": {
+    "common_cancel": "Cancel",
+    "common_copy": "Copy",
+    "common_done": "Done",
+    "common_save": "Save"
+  },
+  "fr": {
+    "common_cancel": "Annuler",
+    "common_copy": "Copier",
+    "common_done": "Terminé",
+    "common_save": "Enregistrer"
+  },
+  "ar": {
+    "common_cancel": "إلغاء",
+    "common_copy": "نسخ",
+    "common_done": "تم",
+    "common_save": "حفظ"
+  }
+}

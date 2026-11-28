@@ -13,6 +13,113 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'تنظيم';
 
   @override
+  String get auth_checkEmailBack => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get auth_checkEmailBody =>
+      'إذا كان هناك حساب بهذا البريد الإلكتروني، فسيصلك رابط إعادة التعيين.';
+
+  @override
+  String get auth_checkEmailOpenLink => 'المتابعة بالرابط التجريبي';
+
+  @override
+  String get auth_checkEmailPrototypeNotice =>
+      'هذه نسخة تجريبية. لا يتم إرسال أي بريد إلكتروني.';
+
+  @override
+  String get auth_checkEmailResend => 'إعادة الإرسال';
+
+  @override
+  String get auth_checkEmailTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String get auth_confirmPasswordLabel => 'تأكيد كلمة المرور';
+
+  @override
+  String get auth_emailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get auth_errorEmailInvalid => 'أدخل بريدًا إلكترونيًا صالحًا.';
+
+  @override
+  String get auth_errorNameTooShort => 'أدخل اسمك الكامل (حرفان على الأقل).';
+
+  @override
+  String get auth_errorPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get auth_errorPasswordTooShort => 'استخدم 8 أحرف على الأقل.';
+
+  @override
+  String get auth_fullNameLabel => 'الاسم الكامل';
+
+  @override
+  String get auth_hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get auth_newPasswordAction => 'حفظ كلمة المرور الجديدة';
+
+  @override
+  String get auth_newPasswordDone =>
+      'تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.';
+
+  @override
+  String get auth_newPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get auth_newPasswordTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String get auth_passwordLabel => 'كلمة المرور';
+
+  @override
+  String get auth_resetAction => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get auth_resetBack => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get auth_resetBody =>
+      'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.';
+
+  @override
+  String get auth_resetLinkInvalidAction => 'طلب رابط جديد';
+
+  @override
+  String get auth_resetLinkInvalidBody =>
+      'هذا الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.';
+
+  @override
+  String get auth_resetLinkInvalidTitle => 'الرابط غير صالح';
+
+  @override
+  String get auth_resetTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get auth_showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get auth_signInAction => 'تسجيل الدخول';
+
+  @override
+  String get auth_signInForgot => 'هل نسيت كلمة المرور؟';
+
+  @override
+  String get auth_signInNoAccount => 'ليس لديك حساب؟ أنشئ حسابًا';
+
+  @override
+  String get auth_signInTitle => 'مرحبًا بعودتك';
+
+  @override
+  String get auth_signUpAction => 'إنشاء حساب';
+
+  @override
+  String get auth_signUpHaveAccount => 'لديك حساب؟ سجّل الدخول';
+
+  @override
+  String get auth_signUpTitle => 'أنشئ حسابك';
+
+  @override
   String common_appIconLabel(String appName) {
     return 'شعار $appName';
   }
@@ -21,13 +128,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_back => 'رجوع';
 
   @override
+  String get common_cancel => 'إلغاء';
+
+  @override
   String get common_close => 'إغلاق';
 
   @override
   String get common_continue => 'متابعة';
 
   @override
-  String get common_couldNotSave => 'تعذّر الحفظ. تحقق من اتصالك وحاول مرة أخرى.';
+  String get common_copy => 'نسخ';
+
+  @override
+  String get common_couldNotSave =>
+      'تعذّر الحفظ. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get common_done => 'تم';
 
   @override
   String get common_getStarted => 'ابدأ';
@@ -39,7 +156,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_loading => 'جارٍ التحميل';
 
   @override
-  String get common_monthsShort => 'يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر';
+  String get common_monthsShort =>
+      'يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر';
 
   @override
   String get common_navHome => 'الرئيسية';
@@ -54,10 +172,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_navTeam => 'الفريق';
 
   @override
-  String get common_offlineBanner => 'لا يوجد اتصال. يمكنك قراءة المهام التي جرى تحميلها. التعديل يحتاج إلى اتصال.';
+  String get common_offlineBanner =>
+      'لا يوجد اتصال. يمكنك قراءة المهام التي جرى تحميلها. التعديل يحتاج إلى اتصال.';
 
   @override
   String get common_retry => 'حاول مرة أخرى';
+
+  @override
+  String get common_save => 'حفظ';
 
   @override
   String get common_skip => 'تخطي';
@@ -66,7 +188,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_tagline => 'من يفعل ماذا، ومتى.';
 
   @override
-  String get common_weekdaysShort => 'الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد';
+  String get common_weekdaysShort =>
+      'الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد';
 
   @override
   String get errors_emailTaken => 'هذا البريد مستخدم بالفعل.';
@@ -75,7 +198,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errors_forbidden => 'لا تملك صلاحية القيام بذلك.';
 
   @override
-  String get errors_invalidCredentials => 'البريد أو كلمة المرور غير صحيحين. حاول مرة أخرى أو أعد تعيين كلمة المرور.';
+  String get errors_invalidCredentials =>
+      'البريد أو كلمة المرور غير صحيحين. حاول مرة أخرى أو أعد تعيين كلمة المرور.';
 
   @override
   String get errors_lastAdmin => 'اجعل عضوًا آخر مسؤولًا قبل أن تغادر.';
@@ -105,6 +229,102 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errors_validation => 'تحقق من المعلومات وحاول مرة أخرى.';
 
   @override
+  String notifications_alertsDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      many: 'قبل $count يومًا',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+      zero: 'اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifications_alertsHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      many: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+      zero: 'الآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifications_alertsJustNow => 'الآن';
+
+  @override
+  String get notifications_alertsMarkAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String notifications_alertsMemberJoined(String actor, String team) {
+    return 'انضم $actor إلى $team.';
+  }
+
+  @override
+  String notifications_alertsMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      many: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+      zero: 'الآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifications_alertsRead => 'مقروء';
+
+  @override
+  String get notifications_alertsSomeone => 'شخص ما';
+
+  @override
+  String notifications_alertsTaskAssigned(String actor, String team) {
+    return 'أسند إليك $actor مهمة في $team.';
+  }
+
+  @override
+  String notifications_alertsTaskCompleted(String actor, String team) {
+    return 'أنجز $actor مهمة في $team.';
+  }
+
+  @override
+  String notifications_alertsTaskOverdue(String team) {
+    return 'تأخرت مهمة في $team.';
+  }
+
+  @override
+  String notifications_alertsTaskReminder(String team) {
+    return 'اقترب موعد مهمة في $team.';
+  }
+
+  @override
+  String get notifications_alertsTitle => 'التنبيهات';
+
+  @override
+  String get notifications_alertsUnknownTeam => 'فريقك';
+
+  @override
+  String get notifications_alertsUnread => 'غير مقروء';
+
+  @override
+  String notifications_alertsWeeklySummary(String team) {
+    return 'ملخصك الأسبوعي لفريق $team جاهز.';
+  }
+
+  @override
   String get notifications_allowAction => 'السماح بالتذكيرات';
 
   @override
@@ -119,13 +339,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifications_allowTitle => 'السماح بالتذكيرات؟';
 
   @override
-  String get onboarding_body1 => 'لكل مهمة مسؤول واحد وموعد واحد، أمام أعين الفريق.';
+  String get onboarding_body1 =>
+      'لكل مهمة مسؤول واحد وموعد واحد، أمام أعين الفريق.';
 
   @override
-  String get onboarding_body2 => 'تعرض اللوحة ما أُنجز وما تأخر ومن يتولى ماذا.';
+  String get onboarding_body2 =>
+      'تعرض اللوحة ما أُنجز وما تأخر ومن يتولى ماذا.';
 
   @override
-  String get onboarding_body3 => 'يصلك تذكير واحد لكل مهمة قبل الموعد النهائي، لا بعده.';
+  String get onboarding_body3 =>
+      'يصلك تذكير واحد لكل مهمة قبل الموعد النهائي، لا بعده.';
 
   @override
   String onboarding_step(int current, int total) {
@@ -163,7 +386,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_feedbackHint => 'صفها في بضع كلمات';
 
   @override
-  String get settings_feedbackIntro => 'أخبرنا بما يفيد فريقك. سنعلمك عند إنجازه.';
+  String get settings_feedbackIntro =>
+      'أخبرنا بما يفيد فريقك. سنعلمك عند إنجازه.';
 
   @override
   String get settings_feedbackMessage => 'رسالتك';
@@ -199,7 +423,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_languageFrenchSub => 'الفرنسية';
 
   @override
-  String get settings_languageNote => 'تتحول كل الشاشات إلى تخطيط من اليمين إلى اليسار عند اختيار العربية.';
+  String get settings_languageNote =>
+      'تتحول كل الشاشات إلى تخطيط من اليمين إلى اليسار عند اختيار العربية.';
 
   @override
   String get settings_languageTitle => 'اللغة';
@@ -211,13 +436,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_policyDelete => 'يمكنك طلب حذف حسابك وبياناتك في أي وقت.';
 
   @override
-  String get settings_policyPush => 'تحمل الإشعارات الفورية نصًا عامًا ولا تذكر عنوان المهمة.';
+  String get settings_policyPush =>
+      'تحمل الإشعارات الفورية نصًا عامًا ولا تذكر عنوان المهمة.';
 
   @override
   String get settings_policyServer => 'تُخزَّن البيانات على خادم في الجزائر.';
 
   @override
-  String get settings_policyStored => 'البيانات المحفوظة: اسمك وبريدك وعضويتك في الفرق ومهامك.';
+  String get settings_policyStored =>
+      'البيانات المحفوظة: اسمك وبريدك وعضويتك في الفرق ومهامك.';
 
   @override
   String get settings_privacyAgree => 'أوافق وأتابع';
@@ -237,7 +464,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_privacyReadPolicy => 'اقرأ سياسة الخصوصية كاملة';
 
   @override
-  String get settings_privacyStorage => 'بياناتك مخزنة على خادم في الجزائر. لا تعرض الإشعارات نص المهام. يمكنك أن تطلب منا حذف حسابك وبياناتك في أي وقت.';
+  String get settings_privacyStorage =>
+      'بياناتك مخزنة على خادم في الجزائر. لا تعرض الإشعارات نص المهام. يمكنك أن تطلب منا حذف حسابك وبياناتك في أي وقت.';
 
   @override
   String get settings_privacyTitle => 'الخصوصية وبياناتك';
@@ -294,10 +522,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasks_dueTomorrowTag => 'مستحقة غدًا';
 
   @override
-  String get tasks_emptyBodyCreator => 'تظهر هنا المهام التي تملكها مع موعدها. أضف مهمة، أو اطلب من زميل أن يسند إليك واحدة.';
+  String get tasks_emptyBodyCreator =>
+      'تظهر هنا المهام التي تملكها مع موعدها. أضف مهمة، أو اطلب من زميل أن يسند إليك واحدة.';
 
   @override
-  String get tasks_emptyBodyMember => 'تظهر هنا المهام التي تملكها مع موعدها. اطلب من مدير أو مسؤول أن يسند إليك واحدة.';
+  String get tasks_emptyBodyMember =>
+      'تظهر هنا المهام التي تملكها مع موعدها. اطلب من مدير أو مسؤول أن يسند إليك واحدة.';
 
   @override
   String get tasks_emptyTitle => 'لا توجد مهام مسندة إليك';
@@ -338,4 +568,209 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasks_undo => 'تراجع';
+
+  @override
+  String get teams_alreadyMember => 'أنت عضو في هذا الفريق بالفعل.';
+
+  @override
+  String get teams_changeRoleAction => 'حفظ الدور';
+
+  @override
+  String get teams_changeRoleSaved => 'تم تحديث الدور';
+
+  @override
+  String get teams_changeRoleTitle => 'تغيير الدور';
+
+  @override
+  String get teams_codeInvalid =>
+      'هذا الرمز غير صالح. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String get teams_createAction => 'إنشاء الفريق';
+
+  @override
+  String get teams_createModeLabel => 'إنشاء فريق';
+
+  @override
+  String get teams_errorNameInvalid => 'أدخل اسم الفريق (من 1 إلى 80 حرفًا).';
+
+  @override
+  String get teams_gateLoading => 'جارٍ تحميل فرقك';
+
+  @override
+  String get teams_inviteAdminOnly => 'يمكن للمسؤولين فقط رؤية رمز الدعوة.';
+
+  @override
+  String get teams_inviteBody =>
+      'شارك هذا الرمز. يمكن لأي شخص لديه الرمز الانضمام إلى الفريق.';
+
+  @override
+  String get teams_inviteCopied => 'تم نسخ الرمز';
+
+  @override
+  String get teams_inviteCopy => 'نسخ الرمز';
+
+  @override
+  String get teams_inviteTitle => 'دعوة أعضاء';
+
+  @override
+  String get teams_joinAction => 'الانضمام إلى الفريق';
+
+  @override
+  String get teams_joinBody => 'أدخل الرمز المكوّن من 6 أحرف الذي حصلت عليه.';
+
+  @override
+  String get teams_joinCodeHint => 'مثال: QX47MP';
+
+  @override
+  String get teams_joinCodeLabel => 'رمز الدعوة';
+
+  @override
+  String get teams_joinModeLabel => 'الانضمام برمز';
+
+  @override
+  String get teams_joinTitle => 'الانضمام إلى فريق';
+
+  @override
+  String teams_joinedBody(String team, String role) {
+    return 'انضممت إلى $team بصفة $role.';
+  }
+
+  @override
+  String get teams_joinedContinue => 'متابعة';
+
+  @override
+  String get teams_joinedTitle => 'أصبحت عضوًا';
+
+  @override
+  String get teams_lastAdminAction => 'تعيين مسؤول آخر';
+
+  @override
+  String get teams_lastAdminBody =>
+      'عيّن عضوًا آخر مسؤولًا أولًا، ثم حاول مرة أخرى.';
+
+  @override
+  String get teams_lastAdminTitle => 'يحتاج الفريق إلى مسؤول واحد على الأقل';
+
+  @override
+  String teams_membersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+      zero: 'لا يوجد أعضاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teams_membersTitle => 'الفريق والأدوار';
+
+  @override
+  String get teams_notAllowed => 'غير مسموح لك بذلك.';
+
+  @override
+  String get teams_purposeLabel => 'ما الغرض من الفريق؟';
+
+  @override
+  String get teams_purposeOther => 'أخرى';
+
+  @override
+  String get teams_purposeSmallBusiness => 'مشروع صغير';
+
+  @override
+  String get teams_purposeStudentProject => 'مشروع طلابي';
+
+  @override
+  String get teams_purposeVolunteerGroup => 'مجموعة تطوعية';
+
+  @override
+  String teams_removeBody(String name, String team) {
+    return 'سيفقد $name الوصول إلى $team.';
+  }
+
+  @override
+  String get teams_removeConfirm => 'إزالة العضو';
+
+  @override
+  String get teams_removeKeep => 'إبقاء العضو';
+
+  @override
+  String get teams_removeTasksKept =>
+      'لا تتغير المهام التي يملكها أو المسندة إليه.';
+
+  @override
+  String get teams_removeTitle => 'إزالة هذا العضو؟';
+
+  @override
+  String get teams_removed => 'تمت إزالة العضو';
+
+  @override
+  String get teams_roleAdmin => 'مسؤول';
+
+  @override
+  String get teams_roleAdminDescription =>
+      'يدير الأعضاء والأدوار وإعدادات الفريق.';
+
+  @override
+  String get teams_roleManager => 'مدير';
+
+  @override
+  String get teams_roleManagerDescription =>
+      'ينشئ المهام ويسندها ويعدّلها ويحذفها.';
+
+  @override
+  String get teams_roleMember => 'عضو';
+
+  @override
+  String get teams_roleMemberDescription => 'يرى الفريق ويحدّث مهامه الخاصة.';
+
+  @override
+  String get teams_rolesInfoAdminCan =>
+      'يستطيع المسؤول كل ما يستطيعه المدير، ويمكنه أيضًا دعوة الأعضاء وإزالتهم وتغيير الأدوار وتعديل الفريق.';
+
+  @override
+  String get teams_rolesInfoManagerCan =>
+      'يستطيع المدير إنشاء المهام وإسنادها وتعديلها وحذفها.';
+
+  @override
+  String get teams_rolesInfoMemberCan =>
+      'يستطيع العضو رؤية الفريق وتغيير حالة مهامه الخاصة.';
+
+  @override
+  String get teams_rolesInfoTitle => 'ما يستطيعه كل دور';
+
+  @override
+  String get teams_settingsSave => 'حفظ التغييرات';
+
+  @override
+  String get teams_settingsSaved => 'تم تحديث الفريق';
+
+  @override
+  String get teams_settingsTitle => 'إعدادات الفريق';
+
+  @override
+  String get teams_setupBody => 'أنشئ فريقًا لعملك، أو انضم إلى فريق برمز.';
+
+  @override
+  String get teams_setupTitle => 'أعدّ فريقك';
+
+  @override
+  String get teams_switcherAddTeam => 'إنشاء فريق أو الانضمام إلى فريق';
+
+  @override
+  String get teams_switcherCurrent => 'الفريق الحالي';
+
+  @override
+  String get teams_switcherTitle => 'فرقك';
+
+  @override
+  String get teams_teamNameLabel => 'اسم الفريق';
+
+  @override
+  String get teams_youBadge => 'أنت';
 }

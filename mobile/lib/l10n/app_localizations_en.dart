@@ -13,6 +13,114 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Tandem';
 
   @override
+  String get auth_checkEmailBack => 'Back to sign in';
+
+  @override
+  String get auth_checkEmailBody =>
+      'If an account exists for this email, a reset link is on its way.';
+
+  @override
+  String get auth_checkEmailOpenLink => 'Continue with the simulated link';
+
+  @override
+  String get auth_checkEmailPrototypeNotice =>
+      'This is a prototype. No email is sent.';
+
+  @override
+  String get auth_checkEmailResend => 'Send again';
+
+  @override
+  String get auth_checkEmailTitle => 'Check your email';
+
+  @override
+  String get auth_confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get auth_emailLabel => 'Email';
+
+  @override
+  String get auth_errorEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get auth_errorNameTooShort =>
+      'Enter your full name (at least 2 characters).';
+
+  @override
+  String get auth_errorPasswordMismatch => 'The passwords do not match.';
+
+  @override
+  String get auth_errorPasswordTooShort => 'Use at least 8 characters.';
+
+  @override
+  String get auth_fullNameLabel => 'Full name';
+
+  @override
+  String get auth_hidePassword => 'Hide password';
+
+  @override
+  String get auth_newPasswordAction => 'Save new password';
+
+  @override
+  String get auth_newPasswordDone =>
+      'Your password was changed. Sign in with the new one.';
+
+  @override
+  String get auth_newPasswordLabel => 'New password';
+
+  @override
+  String get auth_newPasswordTitle => 'Choose a new password';
+
+  @override
+  String get auth_passwordLabel => 'Password';
+
+  @override
+  String get auth_resetAction => 'Send reset link';
+
+  @override
+  String get auth_resetBack => 'Back to sign in';
+
+  @override
+  String get auth_resetBody =>
+      'Enter your email and we will send you a link to choose a new password.';
+
+  @override
+  String get auth_resetLinkInvalidAction => 'Request a new link';
+
+  @override
+  String get auth_resetLinkInvalidBody =>
+      'This link is invalid or has expired. Request a new one.';
+
+  @override
+  String get auth_resetLinkInvalidTitle => 'Link not valid';
+
+  @override
+  String get auth_resetTitle => 'Reset your password';
+
+  @override
+  String get auth_showPassword => 'Show password';
+
+  @override
+  String get auth_signInAction => 'Sign in';
+
+  @override
+  String get auth_signInForgot => 'Forgot your password?';
+
+  @override
+  String get auth_signInNoAccount => 'No account yet? Create one';
+
+  @override
+  String get auth_signInTitle => 'Welcome back';
+
+  @override
+  String get auth_signUpAction => 'Create account';
+
+  @override
+  String get auth_signUpHaveAccount => 'Already have an account? Sign in';
+
+  @override
+  String get auth_signUpTitle => 'Create your account';
+
+  @override
   String common_appIconLabel(String appName) {
     return '$appName logo';
   }
@@ -21,13 +129,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_back => 'Back';
 
   @override
+  String get common_cancel => 'Cancel';
+
+  @override
   String get common_close => 'Close';
 
   @override
   String get common_continue => 'Continue';
 
   @override
-  String get common_couldNotSave => 'Could not save. Check your connection and try again.';
+  String get common_copy => 'Copy';
+
+  @override
+  String get common_couldNotSave =>
+      'Could not save. Check your connection and try again.';
+
+  @override
+  String get common_done => 'Done';
 
   @override
   String get common_getStarted => 'Get started';
@@ -39,7 +157,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_loading => 'Loading';
 
   @override
-  String get common_monthsShort => 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+  String get common_monthsShort =>
+      'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
 
   @override
   String get common_navHome => 'Home';
@@ -54,10 +173,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_navTeam => 'Team';
 
   @override
-  String get common_offlineBanner => 'No connection. You can read the tasks already loaded. Editing needs a connection.';
+  String get common_offlineBanner =>
+      'No connection. You can read the tasks already loaded. Editing needs a connection.';
 
   @override
   String get common_retry => 'Try again';
+
+  @override
+  String get common_save => 'Save';
 
   @override
   String get common_skip => 'Skip';
@@ -75,13 +198,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errors_forbidden => 'You are not allowed to do this.';
 
   @override
-  String get errors_invalidCredentials => 'The email or password is not right. Try again, or reset your password.';
+  String get errors_invalidCredentials =>
+      'The email or password is not right. Try again, or reset your password.';
 
   @override
-  String get errors_lastAdmin => 'Make another member an Admin before you leave.';
+  String get errors_lastAdmin =>
+      'Make another member an Admin before you leave.';
 
   @override
-  String get errors_network => 'No connection. Check your network and try again.';
+  String get errors_network =>
+      'No connection. Check your network and try again.';
 
   @override
   String get errors_notAssignee => 'Only the assignee can change this task.';
@@ -90,7 +216,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errors_planRequired => 'This is part of a paid plan.';
 
   @override
-  String get errors_taskConflict => 'Someone changed this task first. It has been refreshed.';
+  String get errors_taskConflict =>
+      'Someone changed this task first. It has been refreshed.';
 
   @override
   String get errors_taskNotFound => 'This task no longer exists.';
@@ -103,6 +230,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errors_validation => 'Check the information and try again.';
+
+  @override
+  String notifications_alertsDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifications_alertsHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifications_alertsJustNow => 'Just now';
+
+  @override
+  String get notifications_alertsMarkAllRead => 'Mark all as read';
+
+  @override
+  String notifications_alertsMemberJoined(String actor, String team) {
+    return '$actor joined $team.';
+  }
+
+  @override
+  String notifications_alertsMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifications_alertsRead => 'Read';
+
+  @override
+  String get notifications_alertsSomeone => 'Someone';
+
+  @override
+  String notifications_alertsTaskAssigned(String actor, String team) {
+    return '$actor assigned you a task in $team.';
+  }
+
+  @override
+  String notifications_alertsTaskCompleted(String actor, String team) {
+    return '$actor completed a task in $team.';
+  }
+
+  @override
+  String notifications_alertsTaskOverdue(String team) {
+    return 'A task in $team is overdue.';
+  }
+
+  @override
+  String notifications_alertsTaskReminder(String team) {
+    return 'A task in $team is due soon.';
+  }
+
+  @override
+  String get notifications_alertsTitle => 'Alerts';
+
+  @override
+  String get notifications_alertsUnknownTeam => 'your team';
+
+  @override
+  String get notifications_alertsUnread => 'Unread';
+
+  @override
+  String notifications_alertsWeeklySummary(String team) {
+    return 'Your weekly summary for $team is ready.';
+  }
 
   @override
   String get notifications_allowAction => 'Allow reminders';
@@ -119,13 +330,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications_allowTitle => 'Allow reminders?';
 
   @override
-  String get onboarding_body1 => 'One owner and one date for every task, in plain view of the team.';
+  String get onboarding_body1 =>
+      'One owner and one date for every task, in plain view of the team.';
 
   @override
-  String get onboarding_body2 => 'The dashboard shows what is done, what is late and who has what.';
+  String get onboarding_body2 =>
+      'The dashboard shows what is done, what is late and who has what.';
 
   @override
-  String get onboarding_body3 => 'One reminder per task reaches you before the deadline, not after.';
+  String get onboarding_body3 =>
+      'One reminder per task reaches you before the deadline, not after.';
 
   @override
   String onboarding_step(int current, int total) {
@@ -163,7 +377,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_feedbackHint => 'Describe it in a few words';
 
   @override
-  String get settings_feedbackIntro => 'Tell us what would help your team. We tell you when it is built.';
+  String get settings_feedbackIntro =>
+      'Tell us what would help your team. We tell you when it is built.';
 
   @override
   String get settings_feedbackMessage => 'Your message';
@@ -199,7 +414,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_languageFrenchSub => 'French';
 
   @override
-  String get settings_languageNote => 'Arabic switches every screen to a right-to-left layout.';
+  String get settings_languageNote =>
+      'Arabic switches every screen to a right-to-left layout.';
 
   @override
   String get settings_languageTitle => 'Language';
@@ -208,22 +424,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_nameRequired => 'Enter your name.';
 
   @override
-  String get settings_policyDelete => 'You can ask us to delete your account and data at any time.';
+  String get settings_policyDelete =>
+      'You can ask us to delete your account and data at any time.';
 
   @override
-  String get settings_policyPush => 'Push notifications carry generic text, never a task title.';
+  String get settings_policyPush =>
+      'Push notifications carry generic text, never a task title.';
 
   @override
-  String get settings_policyServer => 'The data is stored on a server in Algeria.';
+  String get settings_policyServer =>
+      'The data is stored on a server in Algeria.';
 
   @override
-  String get settings_policyStored => 'Data we store: your name, your email, your team membership and your tasks.';
+  String get settings_policyStored =>
+      'Data we store: your name, your email, your team membership and your tasks.';
 
   @override
   String get settings_privacyAgree => 'Agree and continue';
 
   @override
-  String get settings_privacyConsent => 'I agree to the processing of my personal data';
+  String get settings_privacyConsent =>
+      'I agree to the processing of my personal data';
 
   @override
   String settings_privacyIntro(String appName) {
@@ -237,7 +458,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_privacyReadPolicy => 'Read the full privacy policy';
 
   @override
-  String get settings_privacyStorage => 'Your data is stored on a server in Algeria. Notifications never show task text. You can ask us to delete your account and data at any time.';
+  String get settings_privacyStorage =>
+      'Your data is stored on a server in Algeria. Notifications never show task text. You can ask us to delete your account and data at any time.';
 
   @override
   String get settings_privacyTitle => 'Privacy and your data';
@@ -252,7 +474,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_signOut => 'Sign out';
 
   @override
-  String get settings_signOutBody => 'You will need your email and password to come back.';
+  String get settings_signOutBody =>
+      'You will need your email and password to come back.';
 
   @override
   String settings_signOutTitle(String appName) {
@@ -294,10 +517,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasks_dueTomorrowTag => 'Due tomorrow';
 
   @override
-  String get tasks_emptyBodyCreator => 'Tasks you own appear here with a date. Add one, or ask a teammate to assign you one.';
+  String get tasks_emptyBodyCreator =>
+      'Tasks you own appear here with a date. Add one, or ask a teammate to assign you one.';
 
   @override
-  String get tasks_emptyBodyMember => 'Tasks you own appear here with a date. Ask a Manager or an Admin to assign you one.';
+  String get tasks_emptyBodyMember =>
+      'Tasks you own appear here with a date. Ask a Manager or an Admin to assign you one.';
 
   @override
   String get tasks_emptyTitle => 'Nothing assigned to you';
@@ -338,4 +563,209 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasks_undo => 'Undo';
+
+  @override
+  String get teams_alreadyMember => 'You are already in this team.';
+
+  @override
+  String get teams_changeRoleAction => 'Save role';
+
+  @override
+  String get teams_changeRoleSaved => 'Role updated';
+
+  @override
+  String get teams_changeRoleTitle => 'Change role';
+
+  @override
+  String get teams_codeInvalid =>
+      'This code is not valid. Check it and try again.';
+
+  @override
+  String get teams_createAction => 'Create team';
+
+  @override
+  String get teams_createModeLabel => 'Create a team';
+
+  @override
+  String get teams_errorNameInvalid =>
+      'Enter a team name (1 to 80 characters).';
+
+  @override
+  String get teams_gateLoading => 'Loading your teams';
+
+  @override
+  String get teams_inviteAdminOnly => 'Only Admins can see the invite code.';
+
+  @override
+  String get teams_inviteBody =>
+      'Share this code. Anyone who has it can join the team.';
+
+  @override
+  String get teams_inviteCopied => 'Code copied';
+
+  @override
+  String get teams_inviteCopy => 'Copy code';
+
+  @override
+  String get teams_inviteTitle => 'Invite members';
+
+  @override
+  String get teams_joinAction => 'Join team';
+
+  @override
+  String get teams_joinBody => 'Enter the 6-character code you were given.';
+
+  @override
+  String get teams_joinCodeHint => 'For example QX47MP';
+
+  @override
+  String get teams_joinCodeLabel => 'Invite code';
+
+  @override
+  String get teams_joinModeLabel => 'Join with a code';
+
+  @override
+  String get teams_joinTitle => 'Join a team';
+
+  @override
+  String teams_joinedBody(String team, String role) {
+    return 'You joined $team as $role.';
+  }
+
+  @override
+  String get teams_joinedContinue => 'Continue';
+
+  @override
+  String get teams_joinedTitle => 'You are in';
+
+  @override
+  String get teams_lastAdminAction => 'Make someone else an Admin';
+
+  @override
+  String get teams_lastAdminBody =>
+      'Make another member an Admin first, then try again.';
+
+  @override
+  String get teams_lastAdminTitle => 'A team needs at least one Admin';
+
+  @override
+  String teams_membersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+      zero: 'No members',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teams_membersTitle => 'Team and roles';
+
+  @override
+  String get teams_notAllowed => 'You are not allowed to do this.';
+
+  @override
+  String get teams_purposeLabel => 'What is the team for?';
+
+  @override
+  String get teams_purposeOther => 'Other';
+
+  @override
+  String get teams_purposeSmallBusiness => 'Small business';
+
+  @override
+  String get teams_purposeStudentProject => 'Student project';
+
+  @override
+  String get teams_purposeVolunteerGroup => 'Volunteer group';
+
+  @override
+  String teams_removeBody(String name, String team) {
+    return '$name will lose access to $team.';
+  }
+
+  @override
+  String get teams_removeConfirm => 'Remove member';
+
+  @override
+  String get teams_removeKeep => 'Keep member';
+
+  @override
+  String get teams_removeTasksKept =>
+      'Tasks they own or are assigned to are not changed.';
+
+  @override
+  String get teams_removeTitle => 'Remove this member?';
+
+  @override
+  String get teams_removed => 'Member removed';
+
+  @override
+  String get teams_roleAdmin => 'Admin';
+
+  @override
+  String get teams_roleAdminDescription =>
+      'Manages members, roles and team settings.';
+
+  @override
+  String get teams_roleManager => 'Manager';
+
+  @override
+  String get teams_roleManagerDescription =>
+      'Creates, assigns, edits and deletes tasks.';
+
+  @override
+  String get teams_roleMember => 'Member';
+
+  @override
+  String get teams_roleMemberDescription =>
+      'Sees the team and updates their own tasks.';
+
+  @override
+  String get teams_rolesInfoAdminCan =>
+      'Admins can do everything a Manager can, and also invite and remove members, change roles and edit the team.';
+
+  @override
+  String get teams_rolesInfoManagerCan =>
+      'Managers can create tasks, assign them, edit them and delete them.';
+
+  @override
+  String get teams_rolesInfoMemberCan =>
+      'Members can see the team and change the status of their own tasks.';
+
+  @override
+  String get teams_rolesInfoTitle => 'What each role can do';
+
+  @override
+  String get teams_settingsSave => 'Save changes';
+
+  @override
+  String get teams_settingsSaved => 'Team updated';
+
+  @override
+  String get teams_settingsTitle => 'Team settings';
+
+  @override
+  String get teams_setupBody =>
+      'Create a team for your work, or join one with a code.';
+
+  @override
+  String get teams_setupTitle => 'Set up your team';
+
+  @override
+  String get teams_switcherAddTeam => 'Create or join a team';
+
+  @override
+  String get teams_switcherCurrent => 'Current team';
+
+  @override
+  String get teams_switcherTitle => 'Your teams';
+
+  @override
+  String get teams_teamNameLabel => 'Team name';
+
+  @override
+  String get teams_youBadge => 'You';
 }
