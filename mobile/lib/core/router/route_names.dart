@@ -21,4 +21,41 @@ abstract final class RouteNames {
   static const String boardPattern = '/teams/:teamId/board';
 
   static String board(String teamId) => '/teams/$teamId/board';
+
+  // ---- R: password reset (public) ----
+  static const String resetPassword = '/reset-password';
+  static const String checkEmail = '/reset-password/check-email';
+  static const String newPassword = '/reset-password/new';
+
+  // ---- R: teams ----
+
+  /// Loads the person's teams after sign-in, then moves on.
+  static const String teamGate = '/team/gate';
+  static const String teamSetup = '/team/setup';
+  static const String joinTeam = '/team/join';
+  static const String teamSwitcher = '/team/switch';
+  static const String rolesInfo = '/team/roles-info';
+
+  /// `/teams/:teamId/joined`
+  static const String joinedTeamPattern = '/teams/:teamId/joined';
+
+  /// `/teams/:teamId/members`
+  static const String teamMembersPattern = '/teams/:teamId/members';
+
+  /// `/teams/:teamId/invite`
+  static const String invitePattern = '/teams/:teamId/invite';
+
+  /// `/teams/:teamId/settings`
+  static const String teamSettingsPattern = '/teams/:teamId/settings';
+
+  static String joinedTeam(String teamId) => '/teams/$teamId/joined';
+
+  static String teamMembers(String teamId) => '/teams/$teamId/members';
+
+  static String invite(String teamId) => '/teams/$teamId/invite';
+
+  static String teamSettings(String teamId) => '/teams/$teamId/settings';
+
+  // ---- R: alerts ----
+  static const String alerts = '/alerts';
 }
