@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/router/app_shell.dart';
 import 'package:tandem/core/router/route_guard.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/router/router_refresh.dart';
@@ -138,9 +139,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const RolesInfoScreen(),
       ),
       GoRoute(path: RouteNames.alerts, builder: (_, _) => const AlertsScreen()),
+      // Home, Tasks, Progress and Team inside the bottom navigation. When N's
+      // screens land, pass them here: home: (_) => const TeamDashboardScreen().
+      buildTabShellRoute(),
       // Screens still to come (N and M: their own), until they land.
       for (final path in <String>[
-        RouteNames.home,
         RouteNames.newTask,
         RouteNames.changePassword,
       ])

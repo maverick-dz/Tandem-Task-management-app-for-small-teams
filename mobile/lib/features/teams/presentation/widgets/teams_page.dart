@@ -21,6 +21,7 @@ class TeamsPage extends StatelessWidget {
     this.onBack,
     this.leading,
     this.centered = false,
+    this.embedded = false,
   });
 
   final String title;
@@ -40,6 +41,10 @@ class TeamsPage extends StatelessWidget {
 
   /// Centres the content with centred text. The actions stay pinned.
   final bool centered;
+
+  /// Renders inside the existing tab-shell Scaffold instead of creating a
+  /// second Scaffold. The shell gives this page a bounded viewport.
+  final bool embedded;
 
   /// The widest the content gets on a tablet or a web window.
   static const double maxContentWidth = 520;
@@ -65,44 +70,95 @@ class TeamsPage extends StatelessWidget {
     ];
   }
 
+  Widget _pageColumn(List<Widget> content) {
+    // The tab page builds all of its (short) content up front and scrolls it
+    // with a plain scroll view. A lazy ListView builds nothing when the
+    // viewport it is given has no height yet.
+    final scrolling = embedded
+        ? SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: content,
+            ),
+          )
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Expanded(
+          child:
+              scrolling ??
+              (centered
+                  ? LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: box.maxHeight),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: content,
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      children: content,
+                    )),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ...actions,
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final content = _content(context);
+
+    if (embedded) {
+      // Same structure AppScaffold gives the full-screen pages (safe area,
+      // padding, a Column whose Expanded child holds the body), minus the
+      // second Scaffold: the tab shell already has one. Every widget here
+      // passes bounded constraints down, so the Expanded ListView in
+      // _pageColumn always gets a real height.
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: maxContentWidth,
+                    ),
+                    child: _pageColumn(content),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return AppScaffold(
       onBack: onBack,
       body: Align(
         alignment: AlignmentDirectional.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: maxContentWidth),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Expanded(
-                child: centered
-                    ? LayoutBuilder(
-                        builder: (context, box) => SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: box.maxHeight,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: content,
-                            ),
-                          ),
-                        ),
-                      )
-                    : ListView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        children: content,
-                      ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              ...actions,
-            ],
-          ),
+          child: _pageColumn(content),
         ),
       ),
     );

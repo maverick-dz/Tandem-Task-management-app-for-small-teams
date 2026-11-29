@@ -30,6 +30,9 @@ const List<String> _signedOutOnlyPatterns = <String>[
 /// Screens that need an active team.
 const List<String> _teamPatterns = <String>[
   RouteNames.home,
+  RouteNames.tasks,
+  RouteNames.progress,
+  RouteNames.teamTab,
   RouteNames.newTask,
   RouteNames.boardPattern,
   RouteNames.teamMembersPattern,

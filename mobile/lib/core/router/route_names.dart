@@ -12,6 +12,14 @@ abstract final class RouteNames {
   static const String signUp = '/sign-up';
   static const String home = '/home';
   static const String newTask = '/tasks/new';
+
+  // ---- The four tabs (R builds the shell; N supplies the bodies) ----
+  static const String tasks = '/tasks';
+  static const String progress = '/progress';
+
+  /// The Team tab: Team and roles of the active team.
+  static const String teamTab = '/team';
+
   static const String language = '/settings/language';
   static const String editProfile = '/settings/profile';
   static const String changePassword = '/settings/password';

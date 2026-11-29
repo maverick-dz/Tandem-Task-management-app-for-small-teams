@@ -34,9 +34,17 @@ import 'package:tandem/features/teams/presentation/widgets/teams_snack.dart';
 /// The only Admin of a team opens the last-Admin guard instead of the role
 /// sheet: their role cannot change.
 class TeamAndRolesScreen extends ConsumerStatefulWidget {
-  const TeamAndRolesScreen({required this.teamId, super.key});
+  const TeamAndRolesScreen({
+    required this.teamId,
+    super.key,
+    this.isTab = false,
+  });
 
   final String teamId;
+
+  /// True when shown as the Team tab: no back button, because there is
+  /// nothing to go back to.
+  final bool isTab;
 
   @override
   ConsumerState<TeamAndRolesScreen> createState() => _TeamAndRolesScreenState();
@@ -124,8 +132,9 @@ class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
     return TeamsPage(
       title: l10n.teams_membersTitle,
       subtitle: list == null ? null : l10n.teams_membersCount(list.length),
-      onBack: _goBack,
+      onBack: widget.isTab ? null : _goBack,
       actions: const <Widget>[],
+      embedded: widget.isTab,
       children: <Widget>[
         members.when(
           loading: () => const LoadingSkeleton(),
