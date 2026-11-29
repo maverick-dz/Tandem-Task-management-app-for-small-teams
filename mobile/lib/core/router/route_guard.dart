@@ -75,10 +75,16 @@ String? _firstMatch(String path, Iterable<String> patterns) {
 /// A pure function, evaluated top to bottom. It never replaces the splash
 /// logic (`nextRouteAfterSplash`) and it is UX only: the backend is the real
 /// authority.
+///
+/// [reminderPromptSeen] is `AppSettings.reminderPromptSeen`. A person who has
+/// just signed in or signed up lands on the reminders prompt first when it was
+/// never shown, then on home (contract U-09). It defaults to true so callers
+/// that do not care keep the plain "go home" behaviour.
 String? redirectFor({
   required AuthState auth,
   required ActiveTeamState team,
   required String location,
+  bool reminderPromptSeen = true,
 }) {
   final path = Uri.parse(location).path;
 
@@ -86,7 +92,7 @@ String? redirectFor({
   //    signed in.
   if (_firstMatch(path, _publicPatterns) != null) {
     if (auth.isSignedIn && _firstMatch(path, _signedOutOnlyPatterns) != null) {
-      return RouteNames.home;
+      return reminderPromptSeen ? RouteNames.home : RouteNames.allowReminders;
     }
     return null;
   }

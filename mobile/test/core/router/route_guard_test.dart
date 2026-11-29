@@ -275,6 +275,62 @@ void main() {
     });
   }
 
+  group('after signing in (U-09)', () {
+    for (final path in <String>[
+      RouteNames.signIn,
+      RouteNames.signUp,
+      RouteNames.resetPassword,
+    ]) {
+      test('$path goes to the reminders prompt when it was never shown', () {
+        expect(
+          redirectFor(
+            auth: _in,
+            team: _unresolved,
+            location: path,
+            reminderPromptSeen: false,
+          ),
+          RouteNames.allowReminders,
+        );
+      });
+
+      test('$path goes home once the prompt was shown', () {
+        expect(
+          redirectFor(
+            auth: _in,
+            team: _unresolved,
+            location: path,
+            reminderPromptSeen: true,
+          ),
+          RouteNames.home,
+        );
+      });
+    }
+
+    test('the reminders prompt itself is let through when signed in', () {
+      expect(
+        redirectFor(
+          auth: _in,
+          team: _unresolved,
+          location: RouteNames.allowReminders,
+          reminderPromptSeen: false,
+        ),
+        isNull,
+      );
+    });
+
+    test('signed out people still go to sign-in from the prompt', () {
+      expect(
+        redirectFor(
+          auth: _out,
+          team: _unresolved,
+          location: RouteNames.allowReminders,
+          reminderPromptSeen: false,
+        ),
+        RouteNames.signIn,
+      );
+    });
+  });
+
   test('a redirect target is never redirected again', () {
     // Following redirects must end: no loops for any combination.
     const targets = <String>[
