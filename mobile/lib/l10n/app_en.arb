@@ -96,6 +96,8 @@
       }
     }
   },
+  "notifications_alertsEmptyBody": "New assignments, reminders and overdue notices will appear here.",
+  "notifications_alertsEmptyTitle": "You are all caught up",
   "notifications_alertsHoursAgo": "{count, plural, one{1 hour ago} other{{count} hours ago}}",
   "@notifications_alertsHoursAgo": {
     "placeholders": {
@@ -125,7 +127,10 @@
       }
     }
   },
+  "notifications_alertsNew": "New",
   "notifications_alertsRead": "Read",
+  "notifications_alertsSectionEarlier": "Earlier",
+  "notifications_alertsSectionToday": "Today",
   "notifications_alertsSomeone": "Someone",
   "notifications_alertsTaskAssigned": "{actor} assigned you a task in {team}.",
   "@notifications_alertsTaskAssigned": {

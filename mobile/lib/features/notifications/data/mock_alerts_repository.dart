@@ -57,6 +57,13 @@ class MockAlertsRepository implements AlertsRepository {
     _store.markAllRead(userId);
   }
 
+  @override
+  Future<Set<String>> listMyTeamIds({required String userId}) async {
+    await _controls.simulate();
+    _requireActiveUser(userId);
+    return <String>{for (final entry in _store.teamsOf(userId)) entry.team.id};
+  }
+
   void _requireActiveUser(String userId) {
     final user = _store.findUser(userId);
     if (user == null || !user.isActive) throw _unauthenticated;

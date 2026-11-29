@@ -13,6 +13,7 @@ import 'package:tandem/features/auth/presentation/screens/new_password_screen.da
 import 'package:tandem/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/sign_up_screen.dart';
+import 'package:tandem/features/notifications/presentation/screens/alerts_screen.dart';
 import 'package:tandem/features/notifications/presentation/screens/allow_reminders_screen.dart';
 import 'package:tandem/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:tandem/features/onboarding/presentation/screens/splash_screen.dart';
@@ -136,13 +137,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RouteNames.rolesInfo,
         builder: (_, _) => const RolesInfoScreen(),
       ),
-      // Screens still to come (R: steps 12 to 16, N and M: their own), until
-      // they land.
+      GoRoute(path: RouteNames.alerts, builder: (_, _) => const AlertsScreen()),
+      // Screens still to come (N and M: their own), until they land.
       for (final path in <String>[
         RouteNames.home,
         RouteNames.newTask,
         RouteNames.changePassword,
-        RouteNames.alerts,
       ])
         GoRoute(
           path: path,

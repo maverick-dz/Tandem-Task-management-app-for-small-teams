@@ -281,6 +281,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifications_alertsEmptyBody =>
+      'New assignments, reminders and overdue notices will appear here.';
+
+  @override
+  String get notifications_alertsEmptyTitle => 'You are all caught up';
+
+  @override
   String notifications_alertsHoursAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -314,7 +321,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifications_alertsNew => 'New';
+
+  @override
   String get notifications_alertsRead => 'Read';
+
+  @override
+  String get notifications_alertsSectionEarlier => 'Earlier';
+
+  @override
+  String get notifications_alertsSectionToday => 'Today';
 
   @override
   String get notifications_alertsSomeone => 'Someone';

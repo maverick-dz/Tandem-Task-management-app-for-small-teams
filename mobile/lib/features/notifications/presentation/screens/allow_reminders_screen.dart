@@ -17,7 +17,8 @@ class AllowRemindersScreen extends ConsumerStatefulWidget {
   const AllowRemindersScreen({super.key});
 
   @override
-  ConsumerState<AllowRemindersScreen> createState() => _AllowRemindersScreenState();
+  ConsumerState<AllowRemindersScreen> createState() =>
+      _AllowRemindersScreenState();
 }
 
 class _AllowRemindersScreenState extends ConsumerState<AllowRemindersScreen> {

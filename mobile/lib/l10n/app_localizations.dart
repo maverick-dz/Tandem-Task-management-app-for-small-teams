@@ -592,6 +592,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 day ago} other{{count} days ago}}'**
   String notifications_alertsDaysAgo(int count);
 
+  /// No description provided for @notifications_alertsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New assignments, reminders and overdue notices will appear here.'**
+  String get notifications_alertsEmptyBody;
+
+  /// No description provided for @notifications_alertsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are all caught up'**
+  String get notifications_alertsEmptyTitle;
+
   /// No description provided for @notifications_alertsHoursAgo.
   ///
   /// In en, this message translates to:
@@ -622,11 +634,29 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 minute ago} other{{count} minutes ago}}'**
   String notifications_alertsMinutesAgo(int count);
 
+  /// No description provided for @notifications_alertsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get notifications_alertsNew;
+
   /// No description provided for @notifications_alertsRead.
   ///
   /// In en, this message translates to:
   /// **'Read'**
   String get notifications_alertsRead;
+
+  /// No description provided for @notifications_alertsSectionEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get notifications_alertsSectionEarlier;
+
+  /// No description provided for @notifications_alertsSectionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get notifications_alertsSectionToday;
 
   /// No description provided for @notifications_alertsSomeone.
   ///

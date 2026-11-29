@@ -20,6 +20,13 @@ abstract interface class AlertsRepository {
 
   /// Marks every unread alert of [userId] as read.
   Future<void> markAllRead({required String userId});
+
+  /// The ids of the teams [userId] is in now (archived and deleted teams are
+  /// left out). The Alerts screen uses it to decide whether to show a team
+  /// chip (two or more teams) and whether a tapped alert can still open its
+  /// team. It is here, and not in the teams feature, because features must
+  /// not import each other.
+  Future<Set<String>> listMyTeamIds({required String userId});
 }
 
 /// The prototype uses the in-memory mock.

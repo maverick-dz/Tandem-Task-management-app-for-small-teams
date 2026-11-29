@@ -8,6 +8,8 @@
         }
       }
     },
+    "notifications_alertsEmptyBody": "New assignments, reminders and overdue notices will appear here.",
+    "notifications_alertsEmptyTitle": "You are all caught up",
     "notifications_alertsHoursAgo": "{count, plural, one{1 hour ago} other{{count} hours ago}}",
     "@notifications_alertsHoursAgo": {
       "placeholders": {
@@ -37,7 +39,10 @@
         }
       }
     },
+    "notifications_alertsNew": "New",
     "notifications_alertsRead": "Read",
+    "notifications_alertsSectionEarlier": "Earlier",
+    "notifications_alertsSectionToday": "Today",
     "notifications_alertsSomeone": "Someone",
     "notifications_alertsTaskAssigned": "{actor} assigned you a task in {team}.",
     "@notifications_alertsTaskAssigned": {
@@ -91,12 +96,17 @@
   },
   "fr": {
     "notifications_alertsDaysAgo": "{count, plural, one{il y a {count} jour} other{il y a {count} jours}}",
+    "notifications_alertsEmptyBody": "Les nouvelles assignations, rappels et retards apparaîtront ici.",
+    "notifications_alertsEmptyTitle": "Vous êtes à jour",
     "notifications_alertsHoursAgo": "{count, plural, one{il y a {count} heure} other{il y a {count} heures}}",
     "notifications_alertsJustNow": "À l'instant",
     "notifications_alertsMarkAllRead": "Tout marquer comme lu",
     "notifications_alertsMemberJoined": "{actor} a rejoint {team}.",
     "notifications_alertsMinutesAgo": "{count, plural, one{il y a {count} minute} other{il y a {count} minutes}}",
+    "notifications_alertsNew": "Nouveau",
     "notifications_alertsRead": "Lu",
+    "notifications_alertsSectionEarlier": "Plus tôt",
+    "notifications_alertsSectionToday": "Aujourd’hui",
     "notifications_alertsSomeone": "Quelqu’un",
     "notifications_alertsTaskAssigned": "{actor} vous a assigné une tâche dans {team}.",
     "notifications_alertsTaskCompleted": "{actor} a terminé une tâche dans {team}.",
@@ -109,12 +119,17 @@
   },
   "ar": {
     "notifications_alertsDaysAgo": "{count, plural, zero{اليوم} one{قبل يوم} two{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
+    "notifications_alertsEmptyBody": "ستظهر هنا المهام الجديدة والتذكيرات وإشعارات التأخر.",
+    "notifications_alertsEmptyTitle": "لا جديد لديك",
     "notifications_alertsHoursAgo": "{count, plural, zero{الآن} one{قبل ساعة} two{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
     "notifications_alertsJustNow": "الآن",
     "notifications_alertsMarkAllRead": "تحديد الكل كمقروء",
     "notifications_alertsMemberJoined": "انضم {actor} إلى {team}.",
     "notifications_alertsMinutesAgo": "{count, plural, zero{الآن} one{قبل دقيقة} two{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
+    "notifications_alertsNew": "جديد",
     "notifications_alertsRead": "مقروء",
+    "notifications_alertsSectionEarlier": "سابقًا",
+    "notifications_alertsSectionToday": "اليوم",
     "notifications_alertsSomeone": "شخص ما",
     "notifications_alertsTaskAssigned": "أسند إليك {actor} مهمة في {team}.",
     "notifications_alertsTaskCompleted": "أنجز {actor} مهمة في {team}.",

@@ -280,6 +280,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get notifications_alertsEmptyBody =>
+      'ستظهر هنا المهام الجديدة والتذكيرات وإشعارات التأخر.';
+
+  @override
+  String get notifications_alertsEmptyTitle => 'لا جديد لديك';
+
+  @override
   String notifications_alertsHoursAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -321,7 +328,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get notifications_alertsNew => 'جديد';
+
+  @override
   String get notifications_alertsRead => 'مقروء';
+
+  @override
+  String get notifications_alertsSectionEarlier => 'سابقًا';
+
+  @override
+  String get notifications_alertsSectionToday => 'اليوم';
 
   @override
   String get notifications_alertsSomeone => 'شخص ما';
