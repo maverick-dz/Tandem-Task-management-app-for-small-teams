@@ -1438,11 +1438,23 @@ abstract class AppLocalizations {
   /// **'Team settings'**
   String get teams_settingsTitle;
 
+  /// No description provided for @teams_setupAdminNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be the Admin. Add people and set their roles next.'**
+  String get teams_setupAdminNote;
+
   /// No description provided for @teams_setupBody.
   ///
   /// In en, this message translates to:
   /// **'Create a team for your work, or join one with a code.'**
   String get teams_setupBody;
+
+  /// No description provided for @teams_setupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a team, or join one with a code a teammate sent you.'**
+  String get teams_setupSubtitle;
 
   /// No description provided for @teams_setupTitle.
   ///
@@ -1467,6 +1479,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your teams'**
   String get teams_switcherTitle;
+
+  /// No description provided for @teams_teamNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Studio 4 Capstone'**
+  String get teams_teamNameHint;
 
   /// No description provided for @teams_teamNameLabel.
   ///

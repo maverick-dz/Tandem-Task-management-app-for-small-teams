@@ -23,6 +23,7 @@ import 'package:tandem/features/settings/presentation/screens/privacy_consent_sc
 import 'package:tandem/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:tandem/features/tasks/presentation/screens/board_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_gate_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/team_setup_screen.dart';
 
 /// Owner: R. Created by M with the routes of M's screens, so the app starts;
 /// R adds the guard and the routes of the sign-in, teams and alerts screens.
@@ -92,13 +93,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RouteNames.teamGate,
         builder: (_, _) => const TeamGateScreen(),
       ),
+      GoRoute(
+        path: RouteNames.teamSetup,
+        builder: (_, _) => const TeamSetupScreen(),
+      ),
       // Screens still to come (R: steps 12 to 16, N and M: their own), until
       // they land.
       for (final path in <String>[
         RouteNames.home,
         RouteNames.newTask,
         RouteNames.changePassword,
-        RouteNames.teamSetup,
         RouteNames.joinTeam,
         RouteNames.teamSwitcher,
         RouteNames.rolesInfo,

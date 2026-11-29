@@ -786,8 +786,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teams_settingsTitle => 'Team settings';
 
   @override
+  String get teams_setupAdminNote =>
+      'You will be the Admin. Add people and set their roles next.';
+
+  @override
   String get teams_setupBody =>
       'Create a team for your work, or join one with a code.';
+
+  @override
+  String get teams_setupSubtitle =>
+      'Create a team, or join one with a code a teammate sent you.';
 
   @override
   String get teams_setupTitle => 'Set up your team';
@@ -800,6 +808,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teams_switcherTitle => 'Your teams';
+
+  @override
+  String get teams_teamNameHint => 'For example, Studio 4 Capstone';
 
   @override
   String get teams_teamNameLabel => 'Team name';

@@ -223,11 +223,14 @@
   "teams_settingsSave": "حفظ التغييرات",
   "teams_settingsSaved": "تم تحديث الفريق",
   "teams_settingsTitle": "إعدادات الفريق",
+  "teams_setupAdminNote": "ستكون مسؤول الفريق. أضف الأعضاء وحدد أدوارهم بعد ذلك.",
   "teams_setupBody": "أنشئ فريقًا لعملك، أو انضم إلى فريق برمز.",
+  "teams_setupSubtitle": "أنشئ فريقًا، أو انضم إلى فريق برمز أرسله لك زميلك.",
   "teams_setupTitle": "أعدّ فريقك",
   "teams_switcherAddTeam": "إنشاء فريق أو الانضمام إلى فريق",
   "teams_switcherCurrent": "الفريق الحالي",
   "teams_switcherTitle": "فرقك",
+  "teams_teamNameHint": "مثال: فريق مشروع التخرج",
   "teams_teamNameLabel": "اسم الفريق",
   "teams_youBadge": "أنت"
 }

@@ -790,7 +790,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get teams_settingsTitle => 'إعدادات الفريق';
 
   @override
+  String get teams_setupAdminNote =>
+      'ستكون مسؤول الفريق. أضف الأعضاء وحدد أدوارهم بعد ذلك.';
+
+  @override
   String get teams_setupBody => 'أنشئ فريقًا لعملك، أو انضم إلى فريق برمز.';
+
+  @override
+  String get teams_setupSubtitle =>
+      'أنشئ فريقًا، أو انضم إلى فريق برمز أرسله لك زميلك.';
 
   @override
   String get teams_setupTitle => 'أعدّ فريقك';
@@ -803,6 +811,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teams_switcherTitle => 'فرقك';
+
+  @override
+  String get teams_teamNameHint => 'مثال: فريق مشروع التخرج';
 
   @override
   String get teams_teamNameLabel => 'اسم الفريق';

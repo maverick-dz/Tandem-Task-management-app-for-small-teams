@@ -400,11 +400,14 @@
   "teams_settingsSave": "Save changes",
   "teams_settingsSaved": "Team updated",
   "teams_settingsTitle": "Team settings",
+  "teams_setupAdminNote": "You will be the Admin. Add people and set their roles next.",
   "teams_setupBody": "Create a team for your work, or join one with a code.",
+  "teams_setupSubtitle": "Create a team, or join one with a code a teammate sent you.",
   "teams_setupTitle": "Set up your team",
   "teams_switcherAddTeam": "Create or join a team",
   "teams_switcherCurrent": "Current team",
   "teams_switcherTitle": "Your teams",
+  "teams_teamNameHint": "For example, Studio 4 Capstone",
   "teams_teamNameLabel": "Team name",
   "teams_youBadge": "You"
 }

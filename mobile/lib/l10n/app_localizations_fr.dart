@@ -797,8 +797,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get teams_settingsTitle => 'Réglages de l’équipe';
 
   @override
+  String get teams_setupAdminNote =>
+      'Vous serez l\'administrateur. Ajoutez des personnes, puis définissez leurs rôles.';
+
+  @override
   String get teams_setupBody =>
       'Créez une équipe pour votre travail, ou rejoignez-en une avec un code.';
+
+  @override
+  String get teams_setupSubtitle =>
+      'Créez une équipe, ou rejoignez-en une avec le code envoyé par un coéquipier.';
 
   @override
   String get teams_setupTitle => 'Configurez votre équipe';
@@ -811,6 +819,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get teams_switcherTitle => 'Vos équipes';
+
+  @override
+  String get teams_teamNameHint => 'Par exemple, Projet de fin d\'études';
 
   @override
   String get teams_teamNameLabel => 'Nom de l\'équipe';
