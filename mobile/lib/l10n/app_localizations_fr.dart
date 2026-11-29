@@ -30,13 +30,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_checkEmailResend => 'Renvoyer';
 
   @override
+  String get auth_checkEmailResent => 'Nous avons renvoyé le lien.';
+
+  @override
   String get auth_checkEmailTitle => 'Vérifiez vos e-mails';
+
+  @override
+  String get auth_confirmPasswordHint => 'Répétez le nouveau mot de passe';
 
   @override
   String get auth_confirmPasswordLabel => 'Confirmer le mot de passe';
 
   @override
+  String get auth_emailHint => 'vous@exemple.com';
+
+  @override
   String get auth_emailLabel => 'E-mail';
+
+  @override
+  String get auth_errorConsentRequired =>
+      'Acceptez le traitement de vos données pour continuer.';
 
   @override
   String get auth_errorEmailInvalid => 'Saisissez une adresse e-mail valide.';
@@ -50,7 +63,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les mots de passe ne correspondent pas.';
 
   @override
+  String get auth_errorPasswordRequired => 'Saisissez votre mot de passe.';
+
+  @override
   String get auth_errorPasswordTooShort => 'Utilisez au moins 8 caractères.';
+
+  @override
+  String get auth_fullNameHint => 'Votre nom complet';
 
   @override
   String get auth_fullNameLabel => 'Nom complet';
@@ -69,7 +88,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_newPasswordLabel => 'Nouveau mot de passe';
 
   @override
+  String get auth_newPasswordSubtitle => 'Utilisez au moins 8 caractères.';
+
+  @override
   String get auth_newPasswordTitle => 'Choisissez un nouveau mot de passe';
+
+  @override
+  String get auth_passwordHintSignIn => 'Votre mot de passe';
+
+  @override
+  String get auth_passwordHintSignUp => 'Au moins 8 caractères';
 
   @override
   String get auth_passwordLabel => 'Mot de passe';
@@ -110,6 +138,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auth_signInNoAccount => 'Pas encore de compte ? Créez-en un';
 
   @override
+  String get auth_signInSubtitle =>
+      'Connectez-vous pour voir ce qui est à faire.';
+
+  @override
   String get auth_signInTitle => 'Bon retour';
 
   @override
@@ -118,6 +150,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get auth_signUpHaveAccount =>
       'Vous avez déjà un compte ? Connectez-vous';
+
+  @override
+  String get auth_signUpPrivacyLink => 'Confidentialité';
+
+  @override
+  String get auth_signUpSubtitle =>
+      'Utilisez votre vrai nom pour que vos coéquipiers vous reconnaissent.';
 
   @override
   String get auth_signUpTitle => 'Créez votre compte';

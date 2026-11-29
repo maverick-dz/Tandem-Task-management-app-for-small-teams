@@ -30,13 +30,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_checkEmailResend => 'إعادة الإرسال';
 
   @override
+  String get auth_checkEmailResent => 'أعدنا إرسال الرابط.';
+
+  @override
   String get auth_checkEmailTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String get auth_confirmPasswordHint => 'أعد كتابة كلمة المرور الجديدة';
 
   @override
   String get auth_confirmPasswordLabel => 'تأكيد كلمة المرور';
 
   @override
+  String get auth_emailHint => 'you@example.com';
+
+  @override
   String get auth_emailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get auth_errorConsentRequired => 'وافق على معالجة بياناتك للمتابعة.';
 
   @override
   String get auth_errorEmailInvalid => 'أدخل بريدًا إلكترونيًا صالحًا.';
@@ -48,7 +60,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_errorPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
 
   @override
+  String get auth_errorPasswordRequired => 'أدخل كلمة المرور.';
+
+  @override
   String get auth_errorPasswordTooShort => 'استخدم 8 أحرف على الأقل.';
+
+  @override
+  String get auth_fullNameHint => 'اسمك الكامل';
 
   @override
   String get auth_fullNameLabel => 'الاسم الكامل';
@@ -67,7 +85,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_newPasswordLabel => 'كلمة المرور الجديدة';
 
   @override
+  String get auth_newPasswordSubtitle => 'استخدم 8 أحرف على الأقل.';
+
+  @override
   String get auth_newPasswordTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String get auth_passwordHintSignIn => 'كلمة مرورك';
+
+  @override
+  String get auth_passwordHintSignUp => '8 أحرف على الأقل';
 
   @override
   String get auth_passwordLabel => 'كلمة المرور';
@@ -108,6 +135,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_signInNoAccount => 'ليس لديك حساب؟ أنشئ حسابًا';
 
   @override
+  String get auth_signInSubtitle => 'سجّل الدخول لترى ما هو مستحق قريبًا.';
+
+  @override
   String get auth_signInTitle => 'مرحبًا بعودتك';
 
   @override
@@ -115,6 +145,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get auth_signUpHaveAccount => 'لديك حساب؟ سجّل الدخول';
+
+  @override
+  String get auth_signUpPrivacyLink => 'الخصوصية';
+
+  @override
+  String get auth_signUpSubtitle => 'استخدم اسمك الحقيقي ليعرفك زملاؤك.';
 
   @override
   String get auth_signUpTitle => 'أنشئ حسابك';

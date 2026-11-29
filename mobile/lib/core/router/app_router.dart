@@ -7,6 +7,12 @@ import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/router/route_guard.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/router/router_refresh.dart';
+import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/features/auth/presentation/screens/check_email_screen.dart';
+import 'package:tandem/features/auth/presentation/screens/new_password_screen.dart';
+import 'package:tandem/features/auth/presentation/screens/reset_password_screen.dart';
+import 'package:tandem/features/auth/presentation/screens/sign_in_screen.dart';
+import 'package:tandem/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:tandem/features/notifications/presentation/screens/allow_reminders_screen.dart';
 import 'package:tandem/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:tandem/features/onboarding/presentation/screens/splash_screen.dart';
@@ -31,6 +37,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       auth: ref.read(authStateProvider),
       team: ref.read(activeTeamProvider),
       location: state.uri.toString(),
+      reminderPromptSeen: ref.read(settingsProvider).reminderPromptSeen,
     ),
     routes: <RouteBase>[
       GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashScreen()),
@@ -67,6 +74,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             BoardScreen(teamId: state.pathParameters['teamId']!),
       ),
+      GoRoute(path: RouteNames.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(path: RouteNames.signUp, builder: (_, _) => const SignUpScreen()),
+      GoRoute(
+        path: RouteNames.resetPassword,
+        builder: (_, _) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.checkEmail,
+        builder: (_, _) => const CheckEmailScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.newPassword,
+        builder: (_, _) => const NewPasswordScreen(),
+      ),
       GoRoute(
         path: RouteNames.teamGate,
         builder: (_, _) => const TeamGateScreen(),
@@ -74,11 +95,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Screens still to come (R: steps 12 to 16, N and M: their own), until
       // they land.
       for (final path in <String>[
-        RouteNames.signIn,
-        RouteNames.signUp,
-        RouteNames.resetPassword,
-        RouteNames.checkEmail,
-        RouteNames.newPassword,
         RouteNames.home,
         RouteNames.newTask,
         RouteNames.changePassword,

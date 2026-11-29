@@ -136,11 +136,23 @@ abstract class AppLocalizations {
   /// **'Send again'**
   String get auth_checkEmailResend;
 
+  /// No description provided for @auth_checkEmailResent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent the link again.'**
+  String get auth_checkEmailResent;
+
   /// No description provided for @auth_checkEmailTitle.
   ///
   /// In en, this message translates to:
   /// **'Check your email'**
   String get auth_checkEmailTitle;
+
+  /// No description provided for @auth_confirmPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get auth_confirmPasswordHint;
 
   /// No description provided for @auth_confirmPasswordLabel.
   ///
@@ -148,11 +160,23 @@ abstract class AppLocalizations {
   /// **'Confirm password'**
   String get auth_confirmPasswordLabel;
 
+  /// No description provided for @auth_emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get auth_emailHint;
+
   /// No description provided for @auth_emailLabel.
   ///
   /// In en, this message translates to:
   /// **'Email'**
   String get auth_emailLabel;
+
+  /// No description provided for @auth_errorConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to the processing of your data to continue.'**
+  String get auth_errorConsentRequired;
 
   /// No description provided for @auth_errorEmailInvalid.
   ///
@@ -172,11 +196,23 @@ abstract class AppLocalizations {
   /// **'The passwords do not match.'**
   String get auth_errorPasswordMismatch;
 
+  /// No description provided for @auth_errorPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get auth_errorPasswordRequired;
+
   /// No description provided for @auth_errorPasswordTooShort.
   ///
   /// In en, this message translates to:
   /// **'Use at least 8 characters.'**
   String get auth_errorPasswordTooShort;
+
+  /// No description provided for @auth_fullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full name'**
+  String get auth_fullNameHint;
 
   /// No description provided for @auth_fullNameLabel.
   ///
@@ -208,11 +244,29 @@ abstract class AppLocalizations {
   /// **'New password'**
   String get auth_newPasswordLabel;
 
+  /// No description provided for @auth_newPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get auth_newPasswordSubtitle;
+
   /// No description provided for @auth_newPasswordTitle.
   ///
   /// In en, this message translates to:
   /// **'Choose a new password'**
   String get auth_newPasswordTitle;
+
+  /// No description provided for @auth_passwordHintSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get auth_passwordHintSignIn;
+
+  /// No description provided for @auth_passwordHintSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get auth_passwordHintSignUp;
 
   /// No description provided for @auth_passwordLabel.
   ///
@@ -286,6 +340,12 @@ abstract class AppLocalizations {
   /// **'No account yet? Create one'**
   String get auth_signInNoAccount;
 
+  /// No description provided for @auth_signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see what is due next.'**
+  String get auth_signInSubtitle;
+
   /// No description provided for @auth_signInTitle.
   ///
   /// In en, this message translates to:
@@ -303,6 +363,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already have an account? Sign in'**
   String get auth_signUpHaveAccount;
+
+  /// No description provided for @auth_signUpPrivacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get auth_signUpPrivacyLink;
+
+  /// No description provided for @auth_signUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your real name so teammates know who you are.'**
+  String get auth_signUpSubtitle;
 
   /// No description provided for @auth_signUpTitle.
   ///
