@@ -615,7 +615,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get teams_changeRoleSaved => 'تم تحديث الدور';
 
   @override
+  String get teams_changeRoleSelfNote =>
+      'أنت تغيّر دورك أنت. قد تفقد إمكانية تنفيذ بعض الإجراءات.';
+
+  @override
   String get teams_changeRoleTitle => 'تغيير الدور';
+
+  @override
+  String teams_changeRoleTitleNamed(String name) {
+    return 'دور $name';
+  }
+
+  @override
+  String get teams_chooseNewAdminHint => 'اضغط على عضو لتجعله مسؤولًا.';
 
   @override
   String get teams_codeInvalid =>
@@ -641,10 +653,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'شارك هذا الرمز. يمكن لأي شخص لديه الرمز الانضمام إلى الفريق.';
 
   @override
+  String get teams_inviteCodeLabel => 'الرمز المكوَّن من ستة أحرف';
+
+  @override
   String get teams_inviteCopied => 'تم نسخ الرمز';
 
   @override
   String get teams_inviteCopy => 'نسخ الرمز';
+
+  @override
+  String get teams_inviteCopyLink => 'نسخ الرابط';
+
+  @override
+  String get teams_inviteLinkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get teams_inviteLinkLabel => 'رابط المشاركة';
+
+  @override
+  String get teams_inviteNote =>
+      'من ينضم يبدأ عضوًا في الفريق. يمكن للمسؤول تغيير دوره لاحقًا.';
+
+  @override
+  String get teams_inviteShareLink => 'مشاركة الرابط';
 
   @override
   String get teams_inviteTitle => 'دعوة أعضاء';
@@ -662,7 +693,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get teams_joinCodeLabel => 'رمز الدعوة';
 
   @override
+  String get teams_joinLinkHint => 'الصق الرابط هنا';
+
+  @override
+  String get teams_joinLinkLabel => 'رابط الدعوة';
+
+  @override
   String get teams_joinModeLabel => 'الانضمام برمز';
+
+  @override
+  String get teams_joinOr => 'أو';
+
+  @override
+  String get teams_joinSubtitle =>
+      'اكتب الرمز المكوّن من ستة أحرف من فريقك، أو الصق رابط الدعوة.';
 
   @override
   String get teams_joinTitle => 'الانضمام إلى فريق';
@@ -676,6 +720,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get teams_joinedContinue => 'متابعة';
 
   @override
+  String teams_joinedHeading(String team) {
+    return 'انضممت إلى $team';
+  }
+
+  @override
+  String get teams_joinedMemberNote =>
+      'أنت عضو في الفريق. ستظهر المهام المسندة إليك في قائمتك.';
+
+  @override
+  String get teams_joinedSeeTeam => 'عرض الفريق';
+
+  @override
   String get teams_joinedTitle => 'أصبحت عضوًا';
 
   @override
@@ -686,7 +742,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'عيّن عضوًا آخر مسؤولًا أولًا، ثم حاول مرة أخرى.';
 
   @override
+  String get teams_lastAdminCaption => 'المسؤول الوحيد';
+
+  @override
+  String get teams_lastAdminDismiss => 'حسنًا';
+
+  @override
   String get teams_lastAdminTitle => 'يحتاج الفريق إلى مسؤول واحد على الأقل';
+
+  @override
+  String get teams_memberGone =>
+      'لم يعد هذا الشخص في الفريق. تم تحديث القائمة.';
 
   @override
   String teams_membersCount(int count) {
@@ -702,6 +768,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get teams_membersHeading => 'الأعضاء';
 
   @override
   String get teams_membersTitle => 'الفريق والأدوار';
@@ -730,10 +799,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String teams_removeBodyThisTeam(String name) {
+    return 'سيفقد $name الوصول إلى هذا الفريق.';
+  }
+
+  @override
   String get teams_removeConfirm => 'إزالة العضو';
 
   @override
+  String get teams_removeFromTeam => 'إزالة من الفريق';
+
+  @override
   String get teams_removeKeep => 'إبقاء العضو';
+
+  @override
+  String get teams_removeKeepInTeam => 'إبقاؤه في الفريق';
 
   @override
   String get teams_removeTasksKept =>
@@ -741,6 +821,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teams_removeTitle => 'إزالة هذا العضو؟';
+
+  @override
+  String teams_removeTitleNamed(String name) {
+    return 'إزالة $name من الفريق؟';
+  }
 
   @override
   String get teams_removed => 'تمت إزالة العضو';
@@ -768,6 +853,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get teams_rolesInfoAdminCan =>
       'يستطيع المسؤول كل ما يستطيعه المدير، ويمكنه أيضًا دعوة الأعضاء وإزالتهم وتغيير الأدوار وتعديل الفريق.';
+
+  @override
+  String get teams_rolesInfoIntro =>
+      'يحتفظ كل فريق بمسؤول واحد على الأقل. تُفحص الأدوار على الخادم، لا في التطبيق فقط.';
 
   @override
   String get teams_rolesInfoManagerCan =>
@@ -808,6 +897,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teams_switcherCurrent => 'الفريق الحالي';
+
+  @override
+  String teams_switcherRowDetail(String role, String members) {
+    return '$role، $members';
+  }
 
   @override
   String get teams_switcherTitle => 'فرقك';

@@ -22,8 +22,15 @@ import 'package:tandem/features/settings/presentation/screens/language_screen.da
 import 'package:tandem/features/settings/presentation/screens/privacy_consent_screen.dart';
 import 'package:tandem/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:tandem/features/tasks/presentation/screens/board_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/invite_members_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/join_team_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/joined_team_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/roles_info_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/team_and_roles_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_gate_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/team_settings_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_setup_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/team_switcher_screen.dart';
 
 /// Owner: R. Created by M with the routes of M's screens, so the app starts;
 /// R adds the guard and the routes of the sign-in, teams and alerts screens.
@@ -97,19 +104,44 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RouteNames.teamSetup,
         builder: (_, _) => const TeamSetupScreen(),
       ),
+      GoRoute(
+        path: RouteNames.joinTeam,
+        builder: (_, _) => const JoinTeamScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.joinedTeamPattern,
+        builder: (_, state) =>
+            JoinedTeamScreen(teamId: state.pathParameters['teamId']!),
+      ),
+      GoRoute(
+        path: RouteNames.teamSwitcher,
+        builder: (_, _) => const TeamSwitcherScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.teamMembersPattern,
+        builder: (_, state) =>
+            TeamAndRolesScreen(teamId: state.pathParameters['teamId']!),
+      ),
+      GoRoute(
+        path: RouteNames.invitePattern,
+        builder: (_, state) =>
+            InviteMembersScreen(teamId: state.pathParameters['teamId']!),
+      ),
+      GoRoute(
+        path: RouteNames.teamSettingsPattern,
+        builder: (_, state) =>
+            TeamSettingsScreen(teamId: state.pathParameters['teamId']!),
+      ),
+      GoRoute(
+        path: RouteNames.rolesInfo,
+        builder: (_, _) => const RolesInfoScreen(),
+      ),
       // Screens still to come (R: steps 12 to 16, N and M: their own), until
       // they land.
       for (final path in <String>[
         RouteNames.home,
         RouteNames.newTask,
         RouteNames.changePassword,
-        RouteNames.joinTeam,
-        RouteNames.teamSwitcher,
-        RouteNames.rolesInfo,
-        RouteNames.joinedTeamPattern,
-        RouteNames.teamMembersPattern,
-        RouteNames.invitePattern,
-        RouteNames.teamSettingsPattern,
         RouteNames.alerts,
       ])
         GoRoute(

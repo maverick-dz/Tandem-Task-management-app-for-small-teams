@@ -1138,11 +1138,29 @@ abstract class AppLocalizations {
   /// **'Role updated'**
   String get teams_changeRoleSaved;
 
+  /// No description provided for @teams_changeRoleSelfNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You are changing your own role. You may lose access to some actions.'**
+  String get teams_changeRoleSelfNote;
+
   /// No description provided for @teams_changeRoleTitle.
   ///
   /// In en, this message translates to:
   /// **'Change role'**
   String get teams_changeRoleTitle;
+
+  /// No description provided for @teams_changeRoleTitleNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Role for {name}'**
+  String teams_changeRoleTitleNamed(String name);
+
+  /// No description provided for @teams_chooseNewAdminHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a member to make them an Admin.'**
+  String get teams_chooseNewAdminHint;
 
   /// No description provided for @teams_codeInvalid.
   ///
@@ -1186,6 +1204,12 @@ abstract class AppLocalizations {
   /// **'Share this code. Anyone who has it can join the team.'**
   String get teams_inviteBody;
 
+  /// No description provided for @teams_inviteCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-character code'**
+  String get teams_inviteCodeLabel;
+
   /// No description provided for @teams_inviteCopied.
   ///
   /// In en, this message translates to:
@@ -1197,6 +1221,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy code'**
   String get teams_inviteCopy;
+
+  /// No description provided for @teams_inviteCopyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get teams_inviteCopyLink;
+
+  /// No description provided for @teams_inviteLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get teams_inviteLinkCopied;
+
+  /// No description provided for @teams_inviteLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get teams_inviteLinkLabel;
+
+  /// No description provided for @teams_inviteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'People who join start as Members. An Admin can change their role later.'**
+  String get teams_inviteNote;
+
+  /// No description provided for @teams_inviteShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the link'**
+  String get teams_inviteShareLink;
 
   /// No description provided for @teams_inviteTitle.
   ///
@@ -1228,11 +1282,35 @@ abstract class AppLocalizations {
   /// **'Invite code'**
   String get teams_joinCodeLabel;
 
+  /// No description provided for @teams_joinLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the link here'**
+  String get teams_joinLinkHint;
+
+  /// No description provided for @teams_joinLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link'**
+  String get teams_joinLinkLabel;
+
   /// No description provided for @teams_joinModeLabel.
   ///
   /// In en, this message translates to:
   /// **'Join with a code'**
   String get teams_joinModeLabel;
+
+  /// No description provided for @teams_joinOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get teams_joinOr;
+
+  /// No description provided for @teams_joinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the six-character code from your team, or paste the invite link.'**
+  String get teams_joinSubtitle;
 
   /// No description provided for @teams_joinTitle.
   ///
@@ -1252,6 +1330,24 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get teams_joinedContinue;
 
+  /// No description provided for @teams_joinedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined {team}'**
+  String teams_joinedHeading(String team);
+
+  /// No description provided for @teams_joinedMemberNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a Member. Tasks assigned to you will appear in your list.'**
+  String get teams_joinedMemberNote;
+
+  /// No description provided for @teams_joinedSeeTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'See the team'**
+  String get teams_joinedSeeTeam;
+
   /// No description provided for @teams_joinedTitle.
   ///
   /// In en, this message translates to:
@@ -1270,17 +1366,41 @@ abstract class AppLocalizations {
   /// **'Make another member an Admin first, then try again.'**
   String get teams_lastAdminBody;
 
+  /// No description provided for @teams_lastAdminCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Admin'**
+  String get teams_lastAdminCaption;
+
+  /// No description provided for @teams_lastAdminDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get teams_lastAdminDismiss;
+
   /// No description provided for @teams_lastAdminTitle.
   ///
   /// In en, this message translates to:
   /// **'A team needs at least one Admin'**
   String get teams_lastAdminTitle;
 
+  /// No description provided for @teams_memberGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That person is no longer in the team. The list was refreshed.'**
+  String get teams_memberGone;
+
   /// No description provided for @teams_membersCount.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =0{No members} one{1 member} other{{count} members}}'**
   String teams_membersCount(int count);
+
+  /// No description provided for @teams_membersHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get teams_membersHeading;
 
   /// No description provided for @teams_membersTitle.
   ///
@@ -1330,17 +1450,35 @@ abstract class AppLocalizations {
   /// **'{name} will lose access to {team}.'**
   String teams_removeBody(String name, String team);
 
+  /// No description provided for @teams_removeBodyThisTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will lose access to this team.'**
+  String teams_removeBodyThisTeam(String name);
+
   /// No description provided for @teams_removeConfirm.
   ///
   /// In en, this message translates to:
   /// **'Remove member'**
   String get teams_removeConfirm;
 
+  /// No description provided for @teams_removeFromTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from team'**
+  String get teams_removeFromTeam;
+
   /// No description provided for @teams_removeKeep.
   ///
   /// In en, this message translates to:
   /// **'Keep member'**
   String get teams_removeKeep;
+
+  /// No description provided for @teams_removeKeepInTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in team'**
+  String get teams_removeKeepInTeam;
 
   /// No description provided for @teams_removeTasksKept.
   ///
@@ -1353,6 +1491,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove this member?'**
   String get teams_removeTitle;
+
+  /// No description provided for @teams_removeTitleNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the team?'**
+  String teams_removeTitleNamed(String name);
 
   /// No description provided for @teams_removed.
   ///
@@ -1401,6 +1545,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Admins can do everything a Manager can, and also invite and remove members, change roles and edit the team.'**
   String get teams_rolesInfoAdminCan;
+
+  /// No description provided for @teams_rolesInfoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every team keeps at least one Admin. Roles are checked on the server, not only hidden in the app.'**
+  String get teams_rolesInfoIntro;
 
   /// No description provided for @teams_rolesInfoManagerCan.
   ///
@@ -1473,6 +1623,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current team'**
   String get teams_switcherCurrent;
+
+  /// No description provided for @teams_switcherRowDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{role}, {members}'**
+  String teams_switcherRowDetail(String role, String members);
 
   /// No description provided for @teams_switcherTitle.
   ///

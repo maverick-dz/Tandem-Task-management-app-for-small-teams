@@ -3,7 +3,17 @@
     "teams_alreadyMember": "You are already in this team.",
     "teams_changeRoleAction": "Save role",
     "teams_changeRoleSaved": "Role updated",
+    "teams_changeRoleSelfNote": "You are changing your own role. You may lose access to some actions.",
     "teams_changeRoleTitle": "Change role",
+    "teams_changeRoleTitleNamed": "Role for {name}",
+    "@teams_changeRoleTitleNamed": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
+    "teams_chooseNewAdminHint": "Tap a member to make them an Admin.",
     "teams_codeInvalid": "This code is not valid. Check it and try again.",
     "teams_createAction": "Create team",
     "teams_createModeLabel": "Create a team",
@@ -11,14 +21,24 @@
     "teams_gateLoading": "Loading your teams",
     "teams_inviteAdminOnly": "Only Admins can see the invite code.",
     "teams_inviteBody": "Share this code. Anyone who has it can join the team.",
+    "teams_inviteCodeLabel": "Six-character code",
     "teams_inviteCopied": "Code copied",
     "teams_inviteCopy": "Copy code",
+    "teams_inviteCopyLink": "Copy link",
+    "teams_inviteLinkCopied": "Link copied",
+    "teams_inviteLinkLabel": "Share link",
+    "teams_inviteNote": "People who join start as Members. An Admin can change their role later.",
+    "teams_inviteShareLink": "Share the link",
     "teams_inviteTitle": "Invite members",
     "teams_joinAction": "Join team",
     "teams_joinBody": "Enter the 6-character code you were given.",
     "teams_joinCodeHint": "For example QX47MP",
     "teams_joinCodeLabel": "Invite code",
+    "teams_joinLinkHint": "Paste the link here",
+    "teams_joinLinkLabel": "Invite link",
     "teams_joinModeLabel": "Join with a code",
+    "teams_joinOr": "or",
+    "teams_joinSubtitle": "Type the six-character code from your team, or paste the invite link.",
     "teams_joinTitle": "Join a team",
     "teams_joinedBody": "You joined {team} as {role}.",
     "@teams_joinedBody": {
@@ -32,10 +52,23 @@
       }
     },
     "teams_joinedContinue": "Continue",
+    "teams_joinedHeading": "You joined {team}",
+    "@teams_joinedHeading": {
+      "placeholders": {
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "teams_joinedMemberNote": "You are a Member. Tasks assigned to you will appear in your list.",
+    "teams_joinedSeeTeam": "See the team",
     "teams_joinedTitle": "You are in",
     "teams_lastAdminAction": "Make someone else an Admin",
     "teams_lastAdminBody": "Make another member an Admin first, then try again.",
+    "teams_lastAdminCaption": "Only Admin",
+    "teams_lastAdminDismiss": "Got it",
     "teams_lastAdminTitle": "A team needs at least one Admin",
+    "teams_memberGone": "That person is no longer in the team. The list was refreshed.",
     "teams_membersCount": "{count, plural, =0{No members} one{1 member} other{{count} members}}",
     "@teams_membersCount": {
       "placeholders": {
@@ -44,6 +77,7 @@
         }
       }
     },
+    "teams_membersHeading": "Members",
     "teams_membersTitle": "Team and roles",
     "teams_notAllowed": "You are not allowed to do this.",
     "teams_purposeLabel": "What is the team for?",
@@ -62,10 +96,28 @@
         }
       }
     },
+    "teams_removeBodyThisTeam": "{name} will lose access to this team.",
+    "@teams_removeBodyThisTeam": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
     "teams_removeConfirm": "Remove member",
+    "teams_removeFromTeam": "Remove from team",
     "teams_removeKeep": "Keep member",
+    "teams_removeKeepInTeam": "Keep in team",
     "teams_removeTasksKept": "Tasks they own or are assigned to are not changed.",
     "teams_removeTitle": "Remove this member?",
+    "teams_removeTitleNamed": "Remove {name} from the team?",
+    "@teams_removeTitleNamed": {
+      "placeholders": {
+        "name": {
+          "type": "String"
+        }
+      }
+    },
     "teams_removed": "Member removed",
     "teams_roleAdmin": "Admin",
     "teams_roleAdminDescription": "Manages members, roles and team settings.",
@@ -74,6 +126,7 @@
     "teams_roleMember": "Member",
     "teams_roleMemberDescription": "Sees the team and updates their own tasks.",
     "teams_rolesInfoAdminCan": "Admins can do everything a Manager can, and also invite and remove members, change roles and edit the team.",
+    "teams_rolesInfoIntro": "Every team keeps at least one Admin. Roles are checked on the server, not only hidden in the app.",
     "teams_rolesInfoManagerCan": "Managers can create tasks, assign them, edit them and delete them.",
     "teams_rolesInfoMemberCan": "Members can see the team and change the status of their own tasks.",
     "teams_rolesInfoTitle": "What each role can do",
@@ -86,6 +139,17 @@
     "teams_setupTitle": "Set up your team",
     "teams_switcherAddTeam": "Create or join a team",
     "teams_switcherCurrent": "Current team",
+    "teams_switcherRowDetail": "{role}, {members}",
+    "@teams_switcherRowDetail": {
+      "placeholders": {
+        "role": {
+          "type": "String"
+        },
+        "members": {
+          "type": "String"
+        }
+      }
+    },
     "teams_switcherTitle": "Your teams",
     "teams_teamNameHint": "For example, Studio 4 Capstone",
     "teams_teamNameLabel": "Team name",
@@ -95,7 +159,10 @@
     "teams_alreadyMember": "Vous faites déjà partie de cette équipe.",
     "teams_changeRoleAction": "Enregistrer le rôle",
     "teams_changeRoleSaved": "Rôle mis à jour",
+    "teams_changeRoleSelfNote": "Vous modifiez votre propre rôle. Vous pourriez perdre l’accès à certaines actions.",
     "teams_changeRoleTitle": "Changer le rôle",
+    "teams_changeRoleTitleNamed": "Rôle de {name}",
+    "teams_chooseNewAdminHint": "Touchez un membre pour le nommer administrateur.",
     "teams_codeInvalid": "Ce code n'est pas valide. Vérifiez-le et réessayez.",
     "teams_createAction": "Créer l’équipe",
     "teams_createModeLabel": "Créer une équipe",
@@ -103,22 +170,46 @@
     "teams_gateLoading": "Chargement de vos équipes",
     "teams_inviteAdminOnly": "Seuls les administrateurs peuvent voir le code d'invitation.",
     "teams_inviteBody": "Partagez ce code. Toute personne qui l'a peut rejoindre l'équipe.",
+    "teams_inviteCodeLabel": "Code à six caractères",
     "teams_inviteCopied": "Code copié",
     "teams_inviteCopy": "Copier le code",
+    "teams_inviteCopyLink": "Copier le lien",
+    "teams_inviteLinkCopied": "Lien copié",
+    "teams_inviteLinkLabel": "Lien de partage",
+    "teams_inviteNote": "Les personnes qui rejoignent commencent comme Membres. Un administrateur peut changer leur rôle ensuite.",
+    "teams_inviteShareLink": "Partager le lien",
     "teams_inviteTitle": "Inviter des membres",
     "teams_joinAction": "Rejoindre l’équipe",
     "teams_joinBody": "Saisissez le code à 6 caractères que vous avez reçu.",
     "teams_joinCodeHint": "Par exemple QX47MP",
     "teams_joinCodeLabel": "Code d'invitation",
+    "teams_joinLinkHint": "Collez le lien ici",
+    "teams_joinLinkLabel": "Lien d’invitation",
     "teams_joinModeLabel": "Rejoindre avec un code",
+    "teams_joinOr": "ou",
+    "teams_joinSubtitle": "Saisissez le code à six caractères de votre équipe, ou collez le lien d’invitation.",
     "teams_joinTitle": "Rejoindre une équipe",
     "teams_joinedBody": "Vous avez rejoint {team} en tant que {role}.",
     "teams_joinedContinue": "Continuer",
+    "teams_joinedHeading": "Vous avez rejoint {team}",
+    "@teams_joinedHeading": {
+      "placeholders": {
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "teams_joinedMemberNote": "Vous êtes Membre. Les tâches qui vous sont confiées apparaîtront dans votre liste.",
+    "teams_joinedSeeTeam": "Voir l’équipe",
     "teams_joinedTitle": "Vous y êtes",
     "teams_lastAdminAction": "Nommer un autre administrateur",
     "teams_lastAdminBody": "Nommez d'abord un autre membre administrateur, puis réessayez.",
+    "teams_lastAdminCaption": "Seul administrateur",
+    "teams_lastAdminDismiss": "Compris",
     "teams_lastAdminTitle": "Une équipe a besoin d'au moins un administrateur",
+    "teams_memberGone": "Cette personne n’est plus dans l’équipe. La liste a été actualisée.",
     "teams_membersCount": "{count, plural, =0{Aucun membre} one{{count} membre} other{{count} membres}}",
+    "teams_membersHeading": "Membres",
     "teams_membersTitle": "Équipe et rôles",
     "teams_notAllowed": "Vous n'avez pas le droit de faire cela.",
     "teams_purposeLabel": "À quoi sert l'équipe ?",
@@ -127,10 +218,14 @@
     "teams_purposeStudentProject": "Projet étudiant",
     "teams_purposeVolunteerGroup": "Groupe de bénévoles",
     "teams_removeBody": "{name} perdra l’accès à {team}.",
+    "teams_removeBodyThisTeam": "{name} perdra l’accès à cette équipe.",
     "teams_removeConfirm": "Retirer le membre",
+    "teams_removeFromTeam": "Retirer de l’équipe",
     "teams_removeKeep": "Garder le membre",
+    "teams_removeKeepInTeam": "Garder dans l’équipe",
     "teams_removeTasksKept": "Les tâches qu’il possède ou qui lui sont assignées ne changent pas.",
     "teams_removeTitle": "Retirer ce membre ?",
+    "teams_removeTitleNamed": "Retirer {name} de l’équipe ?",
     "teams_removed": "Membre retiré",
     "teams_roleAdmin": "Administrateur",
     "teams_roleAdminDescription": "Gère les membres, les rôles et les réglages de l’équipe.",
@@ -139,6 +234,7 @@
     "teams_roleMember": "Membre",
     "teams_roleMemberDescription": "Voit l’équipe et met à jour ses propres tâches.",
     "teams_rolesInfoAdminCan": "Les administrateurs peuvent tout ce que fait un gestionnaire, et aussi inviter et retirer des membres, changer les rôles et modifier l’équipe.",
+    "teams_rolesInfoIntro": "Chaque équipe garde au moins un administrateur. Les rôles sont vérifiés sur le serveur, pas seulement masqués dans l’application.",
     "teams_rolesInfoManagerCan": "Les gestionnaires peuvent créer, assigner, modifier et supprimer des tâches.",
     "teams_rolesInfoMemberCan": "Les membres peuvent voir l’équipe et changer le statut de leurs propres tâches.",
     "teams_rolesInfoTitle": "Ce que peut faire chaque rôle",
@@ -151,6 +247,17 @@
     "teams_setupTitle": "Configurez votre équipe",
     "teams_switcherAddTeam": "Créer ou rejoindre une équipe",
     "teams_switcherCurrent": "Équipe actuelle",
+    "teams_switcherRowDetail": "{role}, {members}",
+    "@teams_switcherRowDetail": {
+      "placeholders": {
+        "role": {
+          "type": "String"
+        },
+        "members": {
+          "type": "String"
+        }
+      }
+    },
     "teams_switcherTitle": "Vos équipes",
     "teams_teamNameHint": "Par exemple, Projet de fin d'études",
     "teams_teamNameLabel": "Nom de l'équipe",
@@ -160,7 +267,10 @@
     "teams_alreadyMember": "أنت عضو في هذا الفريق بالفعل.",
     "teams_changeRoleAction": "حفظ الدور",
     "teams_changeRoleSaved": "تم تحديث الدور",
+    "teams_changeRoleSelfNote": "أنت تغيّر دورك أنت. قد تفقد إمكانية تنفيذ بعض الإجراءات.",
     "teams_changeRoleTitle": "تغيير الدور",
+    "teams_changeRoleTitleNamed": "دور {name}",
+    "teams_chooseNewAdminHint": "اضغط على عضو لتجعله مسؤولًا.",
     "teams_codeInvalid": "هذا الرمز غير صالح. تحقق منه وحاول مرة أخرى.",
     "teams_createAction": "إنشاء الفريق",
     "teams_createModeLabel": "إنشاء فريق",
@@ -168,22 +278,46 @@
     "teams_gateLoading": "جارٍ تحميل فرقك",
     "teams_inviteAdminOnly": "يمكن للمسؤولين فقط رؤية رمز الدعوة.",
     "teams_inviteBody": "شارك هذا الرمز. يمكن لأي شخص لديه الرمز الانضمام إلى الفريق.",
+    "teams_inviteCodeLabel": "الرمز المكوَّن من ستة أحرف",
     "teams_inviteCopied": "تم نسخ الرمز",
     "teams_inviteCopy": "نسخ الرمز",
+    "teams_inviteCopyLink": "نسخ الرابط",
+    "teams_inviteLinkCopied": "تم نسخ الرابط",
+    "teams_inviteLinkLabel": "رابط المشاركة",
+    "teams_inviteNote": "من ينضم يبدأ عضوًا في الفريق. يمكن للمسؤول تغيير دوره لاحقًا.",
+    "teams_inviteShareLink": "مشاركة الرابط",
     "teams_inviteTitle": "دعوة أعضاء",
     "teams_joinAction": "الانضمام إلى الفريق",
     "teams_joinBody": "أدخل الرمز المكوّن من 6 أحرف الذي حصلت عليه.",
     "teams_joinCodeHint": "مثال: QX47MP",
     "teams_joinCodeLabel": "رمز الدعوة",
+    "teams_joinLinkHint": "الصق الرابط هنا",
+    "teams_joinLinkLabel": "رابط الدعوة",
     "teams_joinModeLabel": "الانضمام برمز",
+    "teams_joinOr": "أو",
+    "teams_joinSubtitle": "اكتب الرمز المكوّن من ستة أحرف من فريقك، أو الصق رابط الدعوة.",
     "teams_joinTitle": "الانضمام إلى فريق",
     "teams_joinedBody": "انضممت إلى {team} بصفة {role}.",
     "teams_joinedContinue": "متابعة",
+    "teams_joinedHeading": "انضممت إلى {team}",
+    "@teams_joinedHeading": {
+      "placeholders": {
+        "team": {
+          "type": "String"
+        }
+      }
+    },
+    "teams_joinedMemberNote": "أنت عضو في الفريق. ستظهر المهام المسندة إليك في قائمتك.",
+    "teams_joinedSeeTeam": "عرض الفريق",
     "teams_joinedTitle": "أصبحت عضوًا",
     "teams_lastAdminAction": "تعيين مسؤول آخر",
     "teams_lastAdminBody": "عيّن عضوًا آخر مسؤولًا أولًا، ثم حاول مرة أخرى.",
+    "teams_lastAdminCaption": "المسؤول الوحيد",
+    "teams_lastAdminDismiss": "حسنًا",
     "teams_lastAdminTitle": "يحتاج الفريق إلى مسؤول واحد على الأقل",
+    "teams_memberGone": "لم يعد هذا الشخص في الفريق. تم تحديث القائمة.",
     "teams_membersCount": "{count, plural, zero{لا يوجد أعضاء} one{عضو واحد} two{عضوان} few{{count} أعضاء} many{{count} عضوًا} other{{count} عضو}}",
+    "teams_membersHeading": "الأعضاء",
     "teams_membersTitle": "الفريق والأدوار",
     "teams_notAllowed": "غير مسموح لك بذلك.",
     "teams_purposeLabel": "ما الغرض من الفريق؟",
@@ -192,10 +326,14 @@
     "teams_purposeStudentProject": "مشروع طلابي",
     "teams_purposeVolunteerGroup": "مجموعة تطوعية",
     "teams_removeBody": "سيفقد {name} الوصول إلى {team}.",
+    "teams_removeBodyThisTeam": "سيفقد {name} الوصول إلى هذا الفريق.",
     "teams_removeConfirm": "إزالة العضو",
+    "teams_removeFromTeam": "إزالة من الفريق",
     "teams_removeKeep": "إبقاء العضو",
+    "teams_removeKeepInTeam": "إبقاؤه في الفريق",
     "teams_removeTasksKept": "لا تتغير المهام التي يملكها أو المسندة إليه.",
     "teams_removeTitle": "إزالة هذا العضو؟",
+    "teams_removeTitleNamed": "إزالة {name} من الفريق؟",
     "teams_removed": "تمت إزالة العضو",
     "teams_roleAdmin": "مسؤول",
     "teams_roleAdminDescription": "يدير الأعضاء والأدوار وإعدادات الفريق.",
@@ -204,6 +342,7 @@
     "teams_roleMember": "عضو",
     "teams_roleMemberDescription": "يرى الفريق ويحدّث مهامه الخاصة.",
     "teams_rolesInfoAdminCan": "يستطيع المسؤول كل ما يستطيعه المدير، ويمكنه أيضًا دعوة الأعضاء وإزالتهم وتغيير الأدوار وتعديل الفريق.",
+    "teams_rolesInfoIntro": "يحتفظ كل فريق بمسؤول واحد على الأقل. تُفحص الأدوار على الخادم، لا في التطبيق فقط.",
     "teams_rolesInfoManagerCan": "يستطيع المدير إنشاء المهام وإسنادها وتعديلها وحذفها.",
     "teams_rolesInfoMemberCan": "يستطيع العضو رؤية الفريق وتغيير حالة مهامه الخاصة.",
     "teams_rolesInfoTitle": "ما يستطيعه كل دور",
@@ -216,6 +355,17 @@
     "teams_setupTitle": "أعدّ فريقك",
     "teams_switcherAddTeam": "إنشاء فريق أو الانضمام إلى فريق",
     "teams_switcherCurrent": "الفريق الحالي",
+    "teams_switcherRowDetail": "{role}، {members}",
+    "@teams_switcherRowDetail": {
+      "placeholders": {
+        "role": {
+          "type": "String"
+        },
+        "members": {
+          "type": "String"
+        }
+      }
+    },
     "teams_switcherTitle": "فرقك",
     "teams_teamNameHint": "مثال: فريق مشروع التخرج",
     "teams_teamNameLabel": "اسم الفريق",

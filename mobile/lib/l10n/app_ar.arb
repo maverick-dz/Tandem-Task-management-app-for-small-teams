@@ -173,7 +173,10 @@
   "teams_alreadyMember": "أنت عضو في هذا الفريق بالفعل.",
   "teams_changeRoleAction": "حفظ الدور",
   "teams_changeRoleSaved": "تم تحديث الدور",
+  "teams_changeRoleSelfNote": "أنت تغيّر دورك أنت. قد تفقد إمكانية تنفيذ بعض الإجراءات.",
   "teams_changeRoleTitle": "تغيير الدور",
+  "teams_changeRoleTitleNamed": "دور {name}",
+  "teams_chooseNewAdminHint": "اضغط على عضو لتجعله مسؤولًا.",
   "teams_codeInvalid": "هذا الرمز غير صالح. تحقق منه وحاول مرة أخرى.",
   "teams_createAction": "إنشاء الفريق",
   "teams_createModeLabel": "إنشاء فريق",
@@ -181,22 +184,46 @@
   "teams_gateLoading": "جارٍ تحميل فرقك",
   "teams_inviteAdminOnly": "يمكن للمسؤولين فقط رؤية رمز الدعوة.",
   "teams_inviteBody": "شارك هذا الرمز. يمكن لأي شخص لديه الرمز الانضمام إلى الفريق.",
+  "teams_inviteCodeLabel": "الرمز المكوَّن من ستة أحرف",
   "teams_inviteCopied": "تم نسخ الرمز",
   "teams_inviteCopy": "نسخ الرمز",
+  "teams_inviteCopyLink": "نسخ الرابط",
+  "teams_inviteLinkCopied": "تم نسخ الرابط",
+  "teams_inviteLinkLabel": "رابط المشاركة",
+  "teams_inviteNote": "من ينضم يبدأ عضوًا في الفريق. يمكن للمسؤول تغيير دوره لاحقًا.",
+  "teams_inviteShareLink": "مشاركة الرابط",
   "teams_inviteTitle": "دعوة أعضاء",
   "teams_joinAction": "الانضمام إلى الفريق",
   "teams_joinBody": "أدخل الرمز المكوّن من 6 أحرف الذي حصلت عليه.",
   "teams_joinCodeHint": "مثال: QX47MP",
   "teams_joinCodeLabel": "رمز الدعوة",
+  "teams_joinLinkHint": "الصق الرابط هنا",
+  "teams_joinLinkLabel": "رابط الدعوة",
   "teams_joinModeLabel": "الانضمام برمز",
+  "teams_joinOr": "أو",
+  "teams_joinSubtitle": "اكتب الرمز المكوّن من ستة أحرف من فريقك، أو الصق رابط الدعوة.",
   "teams_joinTitle": "الانضمام إلى فريق",
   "teams_joinedBody": "انضممت إلى {team} بصفة {role}.",
   "teams_joinedContinue": "متابعة",
+  "teams_joinedHeading": "انضممت إلى {team}",
+  "@teams_joinedHeading": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_joinedMemberNote": "أنت عضو في الفريق. ستظهر المهام المسندة إليك في قائمتك.",
+  "teams_joinedSeeTeam": "عرض الفريق",
   "teams_joinedTitle": "أصبحت عضوًا",
   "teams_lastAdminAction": "تعيين مسؤول آخر",
   "teams_lastAdminBody": "عيّن عضوًا آخر مسؤولًا أولًا، ثم حاول مرة أخرى.",
+  "teams_lastAdminCaption": "المسؤول الوحيد",
+  "teams_lastAdminDismiss": "حسنًا",
   "teams_lastAdminTitle": "يحتاج الفريق إلى مسؤول واحد على الأقل",
+  "teams_memberGone": "لم يعد هذا الشخص في الفريق. تم تحديث القائمة.",
   "teams_membersCount": "{count, plural, zero{لا يوجد أعضاء} one{عضو واحد} two{عضوان} few{{count} أعضاء} many{{count} عضوًا} other{{count} عضو}}",
+  "teams_membersHeading": "الأعضاء",
   "teams_membersTitle": "الفريق والأدوار",
   "teams_notAllowed": "غير مسموح لك بذلك.",
   "teams_purposeLabel": "ما الغرض من الفريق؟",
@@ -205,10 +232,14 @@
   "teams_purposeStudentProject": "مشروع طلابي",
   "teams_purposeVolunteerGroup": "مجموعة تطوعية",
   "teams_removeBody": "سيفقد {name} الوصول إلى {team}.",
+  "teams_removeBodyThisTeam": "سيفقد {name} الوصول إلى هذا الفريق.",
   "teams_removeConfirm": "إزالة العضو",
+  "teams_removeFromTeam": "إزالة من الفريق",
   "teams_removeKeep": "إبقاء العضو",
+  "teams_removeKeepInTeam": "إبقاؤه في الفريق",
   "teams_removeTasksKept": "لا تتغير المهام التي يملكها أو المسندة إليه.",
   "teams_removeTitle": "إزالة هذا العضو؟",
+  "teams_removeTitleNamed": "إزالة {name} من الفريق؟",
   "teams_removed": "تمت إزالة العضو",
   "teams_roleAdmin": "مسؤول",
   "teams_roleAdminDescription": "يدير الأعضاء والأدوار وإعدادات الفريق.",
@@ -217,6 +248,7 @@
   "teams_roleMember": "عضو",
   "teams_roleMemberDescription": "يرى الفريق ويحدّث مهامه الخاصة.",
   "teams_rolesInfoAdminCan": "يستطيع المسؤول كل ما يستطيعه المدير، ويمكنه أيضًا دعوة الأعضاء وإزالتهم وتغيير الأدوار وتعديل الفريق.",
+  "teams_rolesInfoIntro": "يحتفظ كل فريق بمسؤول واحد على الأقل. تُفحص الأدوار على الخادم، لا في التطبيق فقط.",
   "teams_rolesInfoManagerCan": "يستطيع المدير إنشاء المهام وإسنادها وتعديلها وحذفها.",
   "teams_rolesInfoMemberCan": "يستطيع العضو رؤية الفريق وتغيير حالة مهامه الخاصة.",
   "teams_rolesInfoTitle": "ما يستطيعه كل دور",
@@ -229,6 +261,17 @@
   "teams_setupTitle": "أعدّ فريقك",
   "teams_switcherAddTeam": "إنشاء فريق أو الانضمام إلى فريق",
   "teams_switcherCurrent": "الفريق الحالي",
+  "teams_switcherRowDetail": "{role}، {members}",
+  "@teams_switcherRowDetail": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
   "teams_switcherTitle": "فرقك",
   "teams_teamNameHint": "مثال: فريق مشروع التخرج",
   "teams_teamNameLabel": "اسم الفريق",

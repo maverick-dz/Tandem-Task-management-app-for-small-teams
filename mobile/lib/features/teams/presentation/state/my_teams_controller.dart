@@ -44,7 +44,10 @@ class MyTeamsController extends AsyncNotifier<List<TeamWithRole>> {
   }
 }
 
+/// No automatic retry (Riverpod 3 retries by default): the screens that show a
+/// load failure have their own "Try again" button.
 final myTeamsControllerProvider =
     AsyncNotifierProvider<MyTeamsController, List<TeamWithRole>>(
       MyTeamsController.new,
+      retry: (_, _) => null,
     );

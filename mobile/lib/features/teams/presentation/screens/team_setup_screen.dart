@@ -41,7 +41,7 @@ class _TeamSetupScreenState extends ConsumerState<TeamSetupScreen> {
     final created = await ref
         .read(teamSetupControllerProvider.notifier)
         .submit(name: _name.text);
-    if (created == null || !context.mounted) return;
+    if (created == null || !mounted) return;
     context.go(RouteNames.home);
   }
 

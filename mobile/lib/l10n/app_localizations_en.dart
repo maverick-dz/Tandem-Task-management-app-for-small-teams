@@ -612,7 +612,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teams_changeRoleSaved => 'Role updated';
 
   @override
+  String get teams_changeRoleSelfNote =>
+      'You are changing your own role. You may lose access to some actions.';
+
+  @override
   String get teams_changeRoleTitle => 'Change role';
+
+  @override
+  String teams_changeRoleTitleNamed(String name) {
+    return 'Role for $name';
+  }
+
+  @override
+  String get teams_chooseNewAdminHint => 'Tap a member to make them an Admin.';
 
   @override
   String get teams_codeInvalid =>
@@ -639,10 +651,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share this code. Anyone who has it can join the team.';
 
   @override
+  String get teams_inviteCodeLabel => 'Six-character code';
+
+  @override
   String get teams_inviteCopied => 'Code copied';
 
   @override
   String get teams_inviteCopy => 'Copy code';
+
+  @override
+  String get teams_inviteCopyLink => 'Copy link';
+
+  @override
+  String get teams_inviteLinkCopied => 'Link copied';
+
+  @override
+  String get teams_inviteLinkLabel => 'Share link';
+
+  @override
+  String get teams_inviteNote =>
+      'People who join start as Members. An Admin can change their role later.';
+
+  @override
+  String get teams_inviteShareLink => 'Share the link';
 
   @override
   String get teams_inviteTitle => 'Invite members';
@@ -660,7 +691,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teams_joinCodeLabel => 'Invite code';
 
   @override
+  String get teams_joinLinkHint => 'Paste the link here';
+
+  @override
+  String get teams_joinLinkLabel => 'Invite link';
+
+  @override
   String get teams_joinModeLabel => 'Join with a code';
+
+  @override
+  String get teams_joinOr => 'or';
+
+  @override
+  String get teams_joinSubtitle =>
+      'Type the six-character code from your team, or paste the invite link.';
 
   @override
   String get teams_joinTitle => 'Join a team';
@@ -674,6 +718,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teams_joinedContinue => 'Continue';
 
   @override
+  String teams_joinedHeading(String team) {
+    return 'You joined $team';
+  }
+
+  @override
+  String get teams_joinedMemberNote =>
+      'You are a Member. Tasks assigned to you will appear in your list.';
+
+  @override
+  String get teams_joinedSeeTeam => 'See the team';
+
+  @override
   String get teams_joinedTitle => 'You are in';
 
   @override
@@ -684,7 +740,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Make another member an Admin first, then try again.';
 
   @override
+  String get teams_lastAdminCaption => 'Only Admin';
+
+  @override
+  String get teams_lastAdminDismiss => 'Got it';
+
+  @override
   String get teams_lastAdminTitle => 'A team needs at least one Admin';
+
+  @override
+  String get teams_memberGone =>
+      'That person is no longer in the team. The list was refreshed.';
 
   @override
   String teams_membersCount(int count) {
@@ -697,6 +763,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get teams_membersHeading => 'Members';
 
   @override
   String get teams_membersTitle => 'Team and roles';
@@ -725,10 +794,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String teams_removeBodyThisTeam(String name) {
+    return '$name will lose access to this team.';
+  }
+
+  @override
   String get teams_removeConfirm => 'Remove member';
 
   @override
+  String get teams_removeFromTeam => 'Remove from team';
+
+  @override
   String get teams_removeKeep => 'Keep member';
+
+  @override
+  String get teams_removeKeepInTeam => 'Keep in team';
 
   @override
   String get teams_removeTasksKept =>
@@ -736,6 +816,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teams_removeTitle => 'Remove this member?';
+
+  @override
+  String teams_removeTitleNamed(String name) {
+    return 'Remove $name from the team?';
+  }
 
   @override
   String get teams_removed => 'Member removed';
@@ -764,6 +849,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teams_rolesInfoAdminCan =>
       'Admins can do everything a Manager can, and also invite and remove members, change roles and edit the team.';
+
+  @override
+  String get teams_rolesInfoIntro =>
+      'Every team keeps at least one Admin. Roles are checked on the server, not only hidden in the app.';
 
   @override
   String get teams_rolesInfoManagerCan =>
@@ -805,6 +894,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teams_switcherCurrent => 'Current team';
+
+  @override
+  String teams_switcherRowDetail(String role, String members) {
+    return '$role, $members';
+  }
 
   @override
   String get teams_switcherTitle => 'Your teams';

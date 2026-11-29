@@ -19,6 +19,11 @@ import 'package:tandem/core/router/router_refresh.dart';
 import 'package:tandem/core/storage/app_settings.dart';
 import 'package:tandem/core/storage/storage_providers.dart';
 import 'package:tandem/core/theme/app_theme.dart';
+import 'package:tandem/features/teams/presentation/screens/invite_members_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/joined_team_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/roles_info_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/team_and_roles_screen.dart';
+import 'package:tandem/features/teams/presentation/screens/team_settings_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_setup_screen.dart';
 import 'package:tandem/l10n/app_localizations.dart';
 
@@ -89,8 +94,12 @@ makeTeamsContainer({
 /// Pumps a team screen inside a small router that uses the real guard.
 ///
 /// Pages the team screens lead to are plain text markers: `home-page`,
-/// `gate-page`, `sign-in-page`, `join-page`, `switcher-page`. Pass [screens] to
-/// put a real screen at a route instead.
+/// `gate-page`, `sign-in-page`, `join-page`, `switcher-page`, `members-page`,
+/// `invite-page`. Pass [screens] to put a real screen at a route instead. The
+/// "You joined" screen and the roles information are real by default. Pass
+/// [realMembers] to use the real Team and roles screen at the members route.
+/// Team settings is real. Pass `realInvite: true` for the real Invite members
+/// screen instead of the `invite-page` marker.
 Future<TeamsHarness> pumpTeams(
   WidgetTester tester, {
   required String initialLocation,
@@ -100,6 +109,8 @@ Future<TeamsHarness> pumpTeams(
   double textScale = 1,
   MockControls? controls,
   Map<String, WidgetBuilder> screens = const <String, WidgetBuilder>{},
+  bool realMembers = false,
+  bool realInvite = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -150,6 +161,32 @@ Future<TeamsHarness> pumpTeams(
       route(
         RouteNames.teamSwitcher,
         screens[RouteNames.teamSwitcher] ?? (_) => _marker('switcher-page'),
+      ),
+      GoRoute(
+        path: RouteNames.joinedTeamPattern,
+        builder: (context, state) =>
+            JoinedTeamScreen(teamId: state.pathParameters['teamId']!),
+      ),
+      GoRoute(
+        path: RouteNames.teamMembersPattern,
+        builder: (context, state) => realMembers
+            ? TeamAndRolesScreen(teamId: state.pathParameters['teamId']!)
+            : _marker('members-page'),
+      ),
+      GoRoute(
+        path: RouteNames.invitePattern,
+        builder: (context, state) => realInvite
+            ? InviteMembersScreen(teamId: state.pathParameters['teamId']!)
+            : _marker('invite-page'),
+      ),
+      GoRoute(
+        path: RouteNames.teamSettingsPattern,
+        builder: (context, state) =>
+            TeamSettingsScreen(teamId: state.pathParameters['teamId']!),
+      ),
+      route(
+        RouteNames.rolesInfo,
+        screens[RouteNames.rolesInfo] ?? (_) => const RolesInfoScreen(),
       ),
       route(RouteNames.home, (_) => _marker('home-page')),
       route(RouteNames.teamGate, (_) => _marker('gate-page')),

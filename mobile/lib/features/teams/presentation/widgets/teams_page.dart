@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
 import 'package:tandem/core/widgets/app_scaffold.dart';
+import 'package:tandem/core/widgets/app_text.dart';
 
 /// The frame the team screens share: a heading, an optional subtitle, a
 /// scrollable body, and the primary action pinned at the bottom (spec section
@@ -57,7 +58,7 @@ class TeamsPage extends StatelessWidget {
       ),
       if (subtitle != null) ...<Widget>[
         const SizedBox(height: AppSpacing.xs),
-        Text(subtitle!, textAlign: align, style: type.caption()),
+        AppText(subtitle!, textAlign: align, style: type.caption()),
       ],
       const SizedBox(height: AppSpacing.md),
       ...children,

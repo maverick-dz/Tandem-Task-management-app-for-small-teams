@@ -323,7 +323,17 @@
   "teams_alreadyMember": "You are already in this team.",
   "teams_changeRoleAction": "Save role",
   "teams_changeRoleSaved": "Role updated",
+  "teams_changeRoleSelfNote": "You are changing your own role. You may lose access to some actions.",
   "teams_changeRoleTitle": "Change role",
+  "teams_changeRoleTitleNamed": "Role for {name}",
+  "@teams_changeRoleTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_chooseNewAdminHint": "Tap a member to make them an Admin.",
   "teams_codeInvalid": "This code is not valid. Check it and try again.",
   "teams_createAction": "Create team",
   "teams_createModeLabel": "Create a team",
@@ -331,14 +341,24 @@
   "teams_gateLoading": "Loading your teams",
   "teams_inviteAdminOnly": "Only Admins can see the invite code.",
   "teams_inviteBody": "Share this code. Anyone who has it can join the team.",
+  "teams_inviteCodeLabel": "Six-character code",
   "teams_inviteCopied": "Code copied",
   "teams_inviteCopy": "Copy code",
+  "teams_inviteCopyLink": "Copy link",
+  "teams_inviteLinkCopied": "Link copied",
+  "teams_inviteLinkLabel": "Share link",
+  "teams_inviteNote": "People who join start as Members. An Admin can change their role later.",
+  "teams_inviteShareLink": "Share the link",
   "teams_inviteTitle": "Invite members",
   "teams_joinAction": "Join team",
   "teams_joinBody": "Enter the 6-character code you were given.",
   "teams_joinCodeHint": "For example QX47MP",
   "teams_joinCodeLabel": "Invite code",
+  "teams_joinLinkHint": "Paste the link here",
+  "teams_joinLinkLabel": "Invite link",
   "teams_joinModeLabel": "Join with a code",
+  "teams_joinOr": "or",
+  "teams_joinSubtitle": "Type the six-character code from your team, or paste the invite link.",
   "teams_joinTitle": "Join a team",
   "teams_joinedBody": "You joined {team} as {role}.",
   "@teams_joinedBody": {
@@ -352,10 +372,23 @@
     }
   },
   "teams_joinedContinue": "Continue",
+  "teams_joinedHeading": "You joined {team}",
+  "@teams_joinedHeading": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_joinedMemberNote": "You are a Member. Tasks assigned to you will appear in your list.",
+  "teams_joinedSeeTeam": "See the team",
   "teams_joinedTitle": "You are in",
   "teams_lastAdminAction": "Make someone else an Admin",
   "teams_lastAdminBody": "Make another member an Admin first, then try again.",
+  "teams_lastAdminCaption": "Only Admin",
+  "teams_lastAdminDismiss": "Got it",
   "teams_lastAdminTitle": "A team needs at least one Admin",
+  "teams_memberGone": "That person is no longer in the team. The list was refreshed.",
   "teams_membersCount": "{count, plural, =0{No members} one{1 member} other{{count} members}}",
   "@teams_membersCount": {
     "placeholders": {
@@ -364,6 +397,7 @@
       }
     }
   },
+  "teams_membersHeading": "Members",
   "teams_membersTitle": "Team and roles",
   "teams_notAllowed": "You are not allowed to do this.",
   "teams_purposeLabel": "What is the team for?",
@@ -382,10 +416,28 @@
       }
     }
   },
+  "teams_removeBodyThisTeam": "{name} will lose access to this team.",
+  "@teams_removeBodyThisTeam": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "teams_removeConfirm": "Remove member",
+  "teams_removeFromTeam": "Remove from team",
   "teams_removeKeep": "Keep member",
+  "teams_removeKeepInTeam": "Keep in team",
   "teams_removeTasksKept": "Tasks they own or are assigned to are not changed.",
   "teams_removeTitle": "Remove this member?",
+  "teams_removeTitleNamed": "Remove {name} from the team?",
+  "@teams_removeTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "teams_removed": "Member removed",
   "teams_roleAdmin": "Admin",
   "teams_roleAdminDescription": "Manages members, roles and team settings.",
@@ -394,6 +446,7 @@
   "teams_roleMember": "Member",
   "teams_roleMemberDescription": "Sees the team and updates their own tasks.",
   "teams_rolesInfoAdminCan": "Admins can do everything a Manager can, and also invite and remove members, change roles and edit the team.",
+  "teams_rolesInfoIntro": "Every team keeps at least one Admin. Roles are checked on the server, not only hidden in the app.",
   "teams_rolesInfoManagerCan": "Managers can create tasks, assign them, edit them and delete them.",
   "teams_rolesInfoMemberCan": "Members can see the team and change the status of their own tasks.",
   "teams_rolesInfoTitle": "What each role can do",
@@ -406,6 +459,17 @@
   "teams_setupTitle": "Set up your team",
   "teams_switcherAddTeam": "Create or join a team",
   "teams_switcherCurrent": "Current team",
+  "teams_switcherRowDetail": "{role}, {members}",
+  "@teams_switcherRowDetail": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
   "teams_switcherTitle": "Your teams",
   "teams_teamNameHint": "For example, Studio 4 Capstone",
   "teams_teamNameLabel": "Team name",
