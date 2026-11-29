@@ -1,6 +1,52 @@
 {
   "@@locale": "en",
   "appName": "Tandem",
+  "auth_checkEmailBack": "Back to sign in",
+  "auth_checkEmailBody": "If an account exists for this email, a reset link is on its way.",
+  "auth_checkEmailOpenLink": "Continue with the simulated link",
+  "auth_checkEmailPrototypeNotice": "This is a prototype. No email is sent.",
+  "auth_checkEmailResend": "Send again",
+  "auth_checkEmailResent": "We sent the link again.",
+  "auth_checkEmailTitle": "Check your email",
+  "auth_confirmPasswordHint": "Repeat the new password",
+  "auth_confirmPasswordLabel": "Confirm password",
+  "auth_emailHint": "you@example.com",
+  "auth_emailLabel": "Email",
+  "auth_errorConsentRequired": "Agree to the processing of your data to continue.",
+  "auth_errorEmailInvalid": "Enter a valid email address.",
+  "auth_errorNameTooShort": "Enter your full name (at least 2 characters).",
+  "auth_errorPasswordMismatch": "The passwords do not match.",
+  "auth_errorPasswordRequired": "Enter your password.",
+  "auth_errorPasswordTooShort": "Use at least 8 characters.",
+  "auth_fullNameHint": "Your full name",
+  "auth_fullNameLabel": "Full name",
+  "auth_hidePassword": "Hide password",
+  "auth_newPasswordAction": "Save new password",
+  "auth_newPasswordDone": "Your password was changed. Sign in with the new one.",
+  "auth_newPasswordLabel": "New password",
+  "auth_newPasswordSubtitle": "Use at least 8 characters.",
+  "auth_newPasswordTitle": "Choose a new password",
+  "auth_passwordHintSignIn": "Your password",
+  "auth_passwordHintSignUp": "At least 8 characters",
+  "auth_passwordLabel": "Password",
+  "auth_resetAction": "Send reset link",
+  "auth_resetBack": "Back to sign in",
+  "auth_resetBody": "Enter your email and we will send you a link to choose a new password.",
+  "auth_resetLinkInvalidAction": "Request a new link",
+  "auth_resetLinkInvalidBody": "This link is invalid or has expired. Request a new one.",
+  "auth_resetLinkInvalidTitle": "Link not valid",
+  "auth_resetTitle": "Reset your password",
+  "auth_showPassword": "Show password",
+  "auth_signInAction": "Sign in",
+  "auth_signInForgot": "Forgot your password?",
+  "auth_signInNoAccount": "No account yet? Create one",
+  "auth_signInSubtitle": "Sign in to see what is due next.",
+  "auth_signInTitle": "Welcome back",
+  "auth_signUpAction": "Create account",
+  "auth_signUpHaveAccount": "Already have an account? Sign in",
+  "auth_signUpPrivacyLink": "Privacy",
+  "auth_signUpSubtitle": "Use your real name so teammates know who you are.",
+  "auth_signUpTitle": "Create your account",
   "common_appIconLabel": "{appName} logo",
   "@common_appIconLabel": {
     "placeholders": {
@@ -10,9 +56,12 @@
     }
   },
   "common_back": "Back",
+  "common_cancel": "Cancel",
   "common_close": "Close",
   "common_continue": "Continue",
+  "common_copy": "Copy",
   "common_couldNotSave": "Could not save. Check your connection and try again.",
+  "common_done": "Done",
   "common_getStarted": "Get started",
   "common_loadFailed": "Could not load the data.",
   "common_loading": "Loading",
@@ -23,6 +72,7 @@
   "common_navTeam": "Team",
   "common_offlineBanner": "No connection. You can read the tasks already loaded. Editing needs a connection.",
   "common_retry": "Try again",
+  "common_save": "Save",
   "common_skip": "Skip",
   "common_tagline": "Who does what, by when.",
   "common_weekdaysShort": "Mon|Tue|Wed|Thu|Fri|Sat|Sun",
@@ -38,6 +88,99 @@
   "errors_unauthenticated": "Sign in to continue.",
   "errors_unknown": "Something went wrong. Try again.",
   "errors_validation": "Check the information and try again.",
+  "notifications_alertsDaysAgo": "{count, plural, one{1 day ago} other{{count} days ago}}",
+  "@notifications_alertsDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifications_alertsEmptyBody": "New assignments, reminders and overdue notices will appear here.",
+  "notifications_alertsEmptyTitle": "You are all caught up",
+  "notifications_alertsHoursAgo": "{count, plural, one{1 hour ago} other{{count} hours ago}}",
+  "@notifications_alertsHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifications_alertsJustNow": "Just now",
+  "notifications_alertsMarkAllRead": "Mark all as read",
+  "notifications_alertsMemberJoined": "{actor} joined {team}.",
+  "@notifications_alertsMemberJoined": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_alertsMinutesAgo": "{count, plural, one{1 minute ago} other{{count} minutes ago}}",
+  "@notifications_alertsMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifications_alertsNew": "New",
+  "notifications_alertsRead": "Read",
+  "notifications_alertsSectionEarlier": "Earlier",
+  "notifications_alertsSectionToday": "Today",
+  "notifications_alertsSomeone": "Someone",
+  "notifications_alertsTaskAssigned": "{actor} assigned you a task in {team}.",
+  "@notifications_alertsTaskAssigned": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_alertsTaskCompleted": "{actor} completed a task in {team}.",
+  "@notifications_alertsTaskCompleted": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_alertsTaskOverdue": "A task in {team} is overdue.",
+  "@notifications_alertsTaskOverdue": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_alertsTaskReminder": "A task in {team} is due soon.",
+  "@notifications_alertsTaskReminder": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications_alertsTitle": "Alerts",
+  "notifications_alertsUnknownTeam": "your team",
+  "notifications_alertsUnread": "Unread",
+  "notifications_alertsWeeklySummary": "Your weekly summary for {team} is ready.",
+  "@notifications_alertsWeeklySummary": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
   "notifications_allowAction": "Allow reminders",
   "notifications_allowBody": "{appName} tells you when a task is assigned to you and before a deadline. You can change this in settings.",
   "@notifications_allowBody": {
@@ -181,5 +324,159 @@
   "tasks_statusDone": "Done",
   "tasks_statusInProgress": "In progress",
   "tasks_statusTodo": "To do",
-  "tasks_undo": "Undo"
+  "tasks_undo": "Undo",
+  "teams_alreadyMember": "You are already in this team.",
+  "teams_changeRoleAction": "Save role",
+  "teams_changeRoleSaved": "Role updated",
+  "teams_changeRoleSelfNote": "You are changing your own role. You may lose access to some actions.",
+  "teams_changeRoleTitle": "Change role",
+  "teams_changeRoleTitleNamed": "Role for {name}",
+  "@teams_changeRoleTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_chooseNewAdminHint": "Tap a member to make them an Admin.",
+  "teams_codeInvalid": "This code is not valid. Check it and try again.",
+  "teams_createAction": "Create team",
+  "teams_createModeLabel": "Create a team",
+  "teams_errorNameInvalid": "Enter a team name (1 to 80 characters).",
+  "teams_gateLoading": "Loading your teams",
+  "teams_inviteAdminOnly": "Only Admins can see the invite code.",
+  "teams_inviteBody": "Share this code. Anyone who has it can join the team.",
+  "teams_inviteCodeLabel": "Six-character code",
+  "teams_inviteCopied": "Code copied",
+  "teams_inviteCopy": "Copy code",
+  "teams_inviteCopyLink": "Copy link",
+  "teams_inviteLinkCopied": "Link copied",
+  "teams_inviteLinkLabel": "Share link",
+  "teams_inviteNote": "People who join start as Members. An Admin can change their role later.",
+  "teams_inviteShareLink": "Share the link",
+  "teams_inviteTitle": "Invite members",
+  "teams_joinAction": "Join team",
+  "teams_joinBody": "Enter the 6-character code you were given.",
+  "teams_joinCodeHint": "For example QX47MP",
+  "teams_joinCodeLabel": "Invite code",
+  "teams_joinLinkHint": "Paste the link here",
+  "teams_joinLinkLabel": "Invite link",
+  "teams_joinModeLabel": "Join with a code",
+  "teams_joinOr": "or",
+  "teams_joinSubtitle": "Type the six-character code from your team, or paste the invite link.",
+  "teams_joinTitle": "Join a team",
+  "teams_joinedBody": "You joined {team} as {role}.",
+  "@teams_joinedBody": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_joinedContinue": "Continue",
+  "teams_joinedHeading": "You joined {team}",
+  "@teams_joinedHeading": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_joinedMemberNote": "You are a Member. Tasks assigned to you will appear in your list.",
+  "teams_joinedSeeTeam": "See the team",
+  "teams_joinedTitle": "You are in",
+  "teams_lastAdminAction": "Make someone else an Admin",
+  "teams_lastAdminBody": "Make another member an Admin first, then try again.",
+  "teams_lastAdminCaption": "Only Admin",
+  "teams_lastAdminDismiss": "Got it",
+  "teams_lastAdminTitle": "A team needs at least one Admin",
+  "teams_memberGone": "That person is no longer in the team. The list was refreshed.",
+  "teams_membersCount": "{count, plural, =0{No members} one{1 member} other{{count} members}}",
+  "@teams_membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teams_membersHeading": "Members",
+  "teams_membersTitle": "Team and roles",
+  "teams_notAllowed": "You are not allowed to do this.",
+  "teams_purposeLabel": "What is the team for?",
+  "teams_purposeOther": "Other",
+  "teams_purposeSmallBusiness": "Small business",
+  "teams_purposeStudentProject": "Student project",
+  "teams_purposeVolunteerGroup": "Volunteer group",
+  "teams_removeBody": "{name} will lose access to {team}.",
+  "@teams_removeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_removeBodyThisTeam": "{name} will lose access to this team.",
+  "@teams_removeBodyThisTeam": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_removeConfirm": "Remove member",
+  "teams_removeFromTeam": "Remove from team",
+  "teams_removeKeep": "Keep member",
+  "teams_removeKeepInTeam": "Keep in team",
+  "teams_removeTasksKept": "Tasks they own or are assigned to are not changed.",
+  "teams_removeTitle": "Remove this member?",
+  "teams_removeTitleNamed": "Remove {name} from the team?",
+  "@teams_removeTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_removed": "Member removed",
+  "teams_roleAdmin": "Admin",
+  "teams_roleAdminDescription": "Manages members, roles and team settings.",
+  "teams_roleManager": "Manager",
+  "teams_roleManagerDescription": "Creates, assigns, edits and deletes tasks.",
+  "teams_roleMember": "Member",
+  "teams_roleMemberDescription": "Sees the team and updates their own tasks.",
+  "teams_rolesInfoAdminCan": "Admins can do everything a Manager can, and also invite and remove members, change roles and edit the team.",
+  "teams_rolesInfoIntro": "Every team keeps at least one Admin. Roles are checked on the server, not only hidden in the app.",
+  "teams_rolesInfoManagerCan": "Managers can create tasks, assign them, edit them and delete them.",
+  "teams_rolesInfoMemberCan": "Members can see the team and change the status of their own tasks.",
+  "teams_rolesInfoTitle": "What each role can do",
+  "teams_settingsSave": "Save changes",
+  "teams_settingsSaved": "Team updated",
+  "teams_settingsTitle": "Team settings",
+  "teams_setupAdminNote": "You will be the Admin. Add people and set their roles next.",
+  "teams_setupBody": "Create a team for your work, or join one with a code.",
+  "teams_setupSubtitle": "Create a team, or join one with a code a teammate sent you.",
+  "teams_setupTitle": "Set up your team",
+  "teams_switcherAddTeam": "Create or join a team",
+  "teams_switcherCurrent": "Current team",
+  "teams_switcherRowDetail": "{role}, {members}",
+  "@teams_switcherRowDetail": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
+  "teams_switcherTitle": "Your teams",
+  "teams_teamNameHint": "For example, Studio 4 Capstone",
+  "teams_teamNameLabel": "Team name",
+  "teams_youBadge": "You"
 }
