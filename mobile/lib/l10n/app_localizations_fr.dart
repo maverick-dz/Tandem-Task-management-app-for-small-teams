@@ -233,6 +233,68 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_weekdaysShort => 'lun.|mar.|mer.|jeu.|ven.|sam.|dim.';
 
   @override
+  String get dashboard_addTask => 'Ajouter une tâche';
+
+  @override
+  String dashboard_doneCount(int done, int total) {
+    return '$done sur $total tâches terminées';
+  }
+
+  @override
+  String get dashboard_dueNext => 'Prochaines échéances';
+
+  @override
+  String get dashboard_inviteTeammates => 'Inviter vos coéquipiers';
+
+  @override
+  String get dashboard_newTeamBody =>
+      'Ajoutez trois tâches et invitez vos coéquipiers. Cela prend environ deux minutes.';
+
+  @override
+  String get dashboard_newTeamStepAddTasks => 'Ajouter trois tâches';
+
+  @override
+  String get dashboard_newTeamStepCreate => 'Créer l’équipe';
+
+  @override
+  String get dashboard_newTeamStepInvite => 'Inviter vos coéquipiers';
+
+  @override
+  String get dashboard_newTeamTitle => 'Votre équipe est prête';
+
+  @override
+  String get dashboard_nothingDueYet => 'Rien à faire pour l’instant';
+
+  @override
+  String dashboard_openCount(int count) {
+    return '$count en cours';
+  }
+
+  @override
+  String dashboard_overdueCount(int count) {
+    return '$count en retard';
+  }
+
+  @override
+  String dashboard_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get dashboard_seeAll => 'Tout voir';
+
+  @override
+  String dashboard_stillOpen(int count) {
+    return '$count encore ouvertes';
+  }
+
+  @override
+  String get dashboard_switchTeam => 'Changer d’équipe';
+
+  @override
+  String get dashboard_whoHasWhat => 'Qui s’occupe de quoi';
+
+  @override
   String get errors_emailTaken => 'Cette adresse e-mail est déjà utilisée.';
 
   @override
@@ -415,7 +477,65 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboarding_title3 => 'Un rappel avant l’échéance';
 
   @override
+  String get progress_allTasks => 'Toutes les tâches';
+
+  @override
+  String get progress_byPerson => 'Par personne';
+
+  @override
+  String progress_doneCount(int count) {
+    return '$count terminées';
+  }
+
+  @override
+  String progress_inProgressCount(int count) {
+    return '$count en cours';
+  }
+
+  @override
+  String progress_ofTasksDone(int total) {
+    return 'sur $total tâches terminées';
+  }
+
+  @override
+  String get progress_thisWeek => 'Cette semaine';
+
+  @override
+  String get progress_title => 'Progression';
+
+  @override
+  String progress_todoCount(int count) {
+    return '$count à faire';
+  }
+
+  @override
+  String get settings_assignedToMe => 'Assignées à moi';
+
+  @override
   String get settings_changePassword => 'Changer le mot de passe';
+
+  @override
+  String get settings_defaultReminder => 'Rappel par défaut';
+
+  @override
+  String get settings_deleteAccount => 'Supprimer le compte';
+
+  @override
+  String get settings_deleteAccountBody =>
+      'Votre compte et vos données personnelles seront supprimés. Les comptes de démonstration restent en mémoire dans cet aperçu.';
+
+  @override
+  String get settings_deleteAccountConfirm => 'Supprimer le compte';
+
+  @override
+  String get settings_deleteAccountDone =>
+      'La suppression du compte de démonstration est désactivée dans cet aperçu.';
+
+  @override
+  String get settings_deleteAccountKeep => 'Conserver le compte';
+
+  @override
+  String get settings_deleteAccountTitle => 'Supprimer votre compte ?';
 
   @override
   String get settings_editProfileTitle => 'Modifier le profil';
@@ -474,6 +594,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_languageFrenchSub => 'Français';
 
   @override
+  String get settings_languageLabel => 'Langue';
+
+  @override
   String get settings_languageNote =>
       'L’arabe affiche tous les écrans de droite à gauche.';
 
@@ -482,6 +605,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_nameRequired => 'Saisissez votre nom.';
+
+  @override
+  String get settings_notificationsSection => 'Notifications';
+
+  @override
+  String get settings_overdueAlerts => 'Alertes de retard';
 
   @override
   String get settings_policyDelete =>
@@ -529,6 +658,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_profileSaved => 'Profil enregistré.';
 
   @override
+  String get settings_profileSettingsTitle => 'Profil et paramètres';
+
+  @override
+  String get settings_remindersBeforeDeadlines => 'Rappels avant l’échéance';
+
+  @override
   String get settings_saveChanges => 'Enregistrer les modifications';
 
   @override
@@ -550,6 +685,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_usePhoneLanguage => 'Utiliser la langue du téléphone';
 
   @override
+  String get tasks_assignTo => 'Assigner à';
+
+  @override
+  String get tasks_assigneeRequired =>
+      'Choisissez la personne responsable. Une tâche ne peut pas être enregistrée sans responsable.';
+
+  @override
   String get tasks_backToTasks => 'Retour aux tâches';
 
   @override
@@ -561,6 +703,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tasks_changeStatus => 'Changer le statut';
+
+  @override
+  String get tasks_chooseDate => 'Choisir une date';
+
+  @override
+  String get tasks_createAction => 'Créer la tâche';
+
+  @override
+  String tasks_createdByOn(String name, String date) {
+    return 'Créée par $name le $date.';
+  }
+
+  @override
+  String tasks_dateSelected(String date) {
+    return 'Sélection : $date';
+  }
+
+  @override
+  String get tasks_deadlineLabel => 'Échéance';
+
+  @override
+  String get tasks_deleteAction => 'Supprimer la tâche';
+
+  @override
+  String tasks_deleteBody(String title) {
+    return '$title sera supprimée pour toute l’équipe.';
+  }
+
+  @override
+  String get tasks_deleteKeep => 'Garder la tâche';
+
+  @override
+  String get tasks_deleteTitle => 'Supprimer cette tâche ?';
 
   @override
   String tasks_doneBody(String name, int done, int total) {
@@ -576,7 +751,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get tasks_dueLabel => 'Échéance';
+
+  @override
   String get tasks_dueTomorrowTag => 'Pour demain';
+
+  @override
+  String get tasks_editAction => 'Modifier la tâche';
+
+  @override
+  String get tasks_editTitle => 'Modifier la tâche';
 
   @override
   String get tasks_emptyBodyCreator =>
@@ -590,6 +774,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasks_emptyTitle => 'Aucune tâche ne vous est assignée';
 
   @override
+  String get tasks_filterEveryone => 'Tout le monde';
+
+  @override
+  String get tasks_filterMine => 'Mes tâches';
+
+  @override
   String get tasks_labelDueTomorrow => 'à rendre demain';
 
   @override
@@ -599,10 +789,40 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasks_loading => 'Chargement des tâches';
 
   @override
+  String get tasks_memberBanner =>
+      'Vous pouvez mettre à jour vos propres tâches. Seuls les responsables et administrateurs ajoutent ou assignent des tâches.';
+
+  @override
+  String get tasks_monthsFull =>
+      'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';
+
+  @override
   String get tasks_newTask => 'Nouvelle tâche';
 
   @override
+  String get tasks_noMembers => 'Aucun coéquipier trouvé dans cette équipe.';
+
+  @override
+  String get tasks_notesHint => 'Ajouter des notes ou un lien (facultatif)';
+
+  @override
+  String get tasks_notesLabel => 'Notes';
+
+  @override
+  String tasks_onlyOwnerCanChange(String name) {
+    return 'Seul(e) $name peut modifier le statut de cette tâche.';
+  }
+
+  @override
   String get tasks_overdueTag => 'En retard';
+
+  @override
+  String tasks_ownerAssignedBy(String owner, String creator) {
+    return '$owner, assignée par $creator';
+  }
+
+  @override
+  String get tasks_ownerLabel => 'Responsable';
 
   @override
   String tasks_ownerWithLabel(String name, String label) {
@@ -610,9 +830,44 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get tasks_pickADate => 'Choisir une date';
+
+  @override
+  String get tasks_presetToday => 'Aujourd’hui';
+
+  @override
+  String get tasks_presetTomorrow => 'Demain';
+
+  @override
   String tasks_progressCount(int done, int total) {
     return '$done sur $total';
   }
+
+  @override
+  String get tasks_remindMe => 'Me rappeler';
+
+  @override
+  String get tasks_reminderLabel => 'Rappel';
+
+  @override
+  String tasks_reminderLine(String when) {
+    return 'Rappel $when';
+  }
+
+  @override
+  String get tasks_reminderOnTheDay => 'Le jour même';
+
+  @override
+  String get tasks_reminderOneDayBefore => '1 jour avant';
+
+  @override
+  String get tasks_reminderOneHourBefore => '1 heure avant';
+
+  @override
+  String get tasks_saveChanges => 'Enregistrer les modifications';
+
+  @override
+  String get tasks_setDate => 'Valider la date';
 
   @override
   String get tasks_statusDone => 'Terminée';
@@ -621,7 +876,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasks_statusInProgress => 'En cours';
 
   @override
+  String get tasks_statusLabel => 'Statut';
+
+  @override
   String get tasks_statusTodo => 'À faire';
+
+  @override
+  String get tasks_teamProgress => 'Progression de l’équipe';
+
+  @override
+  String get tasks_title => 'Tâches';
+
+  @override
+  String get tasks_titleHint => 'Rédiger les questions du sondage';
+
+  @override
+  String get tasks_titleLabel => 'Titre';
+
+  @override
+  String get tasks_titleRequired => 'Saisissez un titre de tâche.';
 
   @override
   String get tasks_undo => 'Annuler';

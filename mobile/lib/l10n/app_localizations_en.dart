@@ -230,6 +230,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_weekdaysShort => 'Mon|Tue|Wed|Thu|Fri|Sat|Sun';
 
   @override
+  String get dashboard_addTask => 'Add a task';
+
+  @override
+  String dashboard_doneCount(int done, int total) {
+    return '$done of $total tasks done';
+  }
+
+  @override
+  String get dashboard_dueNext => 'Due next';
+
+  @override
+  String get dashboard_inviteTeammates => 'Invite your teammates';
+
+  @override
+  String get dashboard_newTeamBody =>
+      'Add three tasks and invite your teammates. It takes about two minutes.';
+
+  @override
+  String get dashboard_newTeamStepAddTasks => 'Add three tasks';
+
+  @override
+  String get dashboard_newTeamStepCreate => 'Create the team';
+
+  @override
+  String get dashboard_newTeamStepInvite => 'Invite your teammates';
+
+  @override
+  String get dashboard_newTeamTitle => 'Your team is ready';
+
+  @override
+  String get dashboard_nothingDueYet => 'Nothing due yet';
+
+  @override
+  String dashboard_openCount(int count) {
+    return '$count open';
+  }
+
+  @override
+  String dashboard_overdueCount(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String dashboard_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get dashboard_seeAll => 'See all';
+
+  @override
+  String dashboard_stillOpen(int count) {
+    return '$count still open';
+  }
+
+  @override
+  String get dashboard_switchTeam => 'Switch team';
+
+  @override
+  String get dashboard_whoHasWhat => 'Who has what';
+
+  @override
   String get errors_emailTaken => 'This email is already used.';
 
   @override
@@ -410,7 +472,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboarding_title3 => 'Reminded before it is due';
 
   @override
+  String get progress_allTasks => 'All tasks';
+
+  @override
+  String get progress_byPerson => 'By person';
+
+  @override
+  String progress_doneCount(int count) {
+    return '$count done';
+  }
+
+  @override
+  String progress_inProgressCount(int count) {
+    return '$count in progress';
+  }
+
+  @override
+  String progress_ofTasksDone(int total) {
+    return 'of $total tasks done';
+  }
+
+  @override
+  String get progress_thisWeek => 'This week';
+
+  @override
+  String get progress_title => 'Progress';
+
+  @override
+  String progress_todoCount(int count) {
+    return '$count to do';
+  }
+
+  @override
+  String get settings_assignedToMe => 'Assigned to me';
+
+  @override
   String get settings_changePassword => 'Change password';
+
+  @override
+  String get settings_defaultReminder => 'Default reminder';
+
+  @override
+  String get settings_deleteAccount => 'Delete account';
+
+  @override
+  String get settings_deleteAccountBody =>
+      'Your account and personal data will be deleted. Demo accounts stay in memory in this preview.';
+
+  @override
+  String get settings_deleteAccountConfirm => 'Delete account';
+
+  @override
+  String get settings_deleteAccountDone =>
+      'Demo account deletion is disabled in this preview.';
+
+  @override
+  String get settings_deleteAccountKeep => 'Keep account';
+
+  @override
+  String get settings_deleteAccountTitle => 'Delete your account?';
 
   @override
   String get settings_editProfileTitle => 'Edit profile';
@@ -468,6 +588,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_languageFrenchSub => 'French';
 
   @override
+  String get settings_languageLabel => 'Language';
+
+  @override
   String get settings_languageNote =>
       'Arabic switches every screen to a right-to-left layout.';
 
@@ -476,6 +599,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_nameRequired => 'Enter your name.';
+
+  @override
+  String get settings_notificationsSection => 'Notifications';
+
+  @override
+  String get settings_overdueAlerts => 'Overdue alerts';
 
   @override
   String get settings_policyDelete =>
@@ -522,6 +651,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_profileSaved => 'Profile saved.';
 
   @override
+  String get settings_profileSettingsTitle => 'Profile and settings';
+
+  @override
+  String get settings_remindersBeforeDeadlines => 'Reminders before deadlines';
+
+  @override
   String get settings_saveChanges => 'Save changes';
 
   @override
@@ -543,6 +678,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_usePhoneLanguage => 'Use the phone language';
 
   @override
+  String get tasks_assignTo => 'Assign to';
+
+  @override
+  String get tasks_assigneeRequired =>
+      'Choose who is responsible. A task cannot be saved without an assignee.';
+
+  @override
   String get tasks_backToTasks => 'Back to tasks';
 
   @override
@@ -553,6 +695,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasks_changeStatus => 'Change status';
+
+  @override
+  String get tasks_chooseDate => 'Choose a date';
+
+  @override
+  String get tasks_createAction => 'Create task';
+
+  @override
+  String tasks_createdByOn(String name, String date) {
+    return 'Created by $name on $date.';
+  }
+
+  @override
+  String tasks_dateSelected(String date) {
+    return 'Selected: $date';
+  }
+
+  @override
+  String get tasks_deadlineLabel => 'Deadline';
+
+  @override
+  String get tasks_deleteAction => 'Delete task';
+
+  @override
+  String tasks_deleteBody(String title) {
+    return '$title will be removed for everyone in the team.';
+  }
+
+  @override
+  String get tasks_deleteKeep => 'Keep task';
+
+  @override
+  String get tasks_deleteTitle => 'Delete this task?';
 
   @override
   String tasks_doneBody(String name, int done, int total) {
@@ -568,7 +743,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tasks_dueLabel => 'Due';
+
+  @override
   String get tasks_dueTomorrowTag => 'Due tomorrow';
+
+  @override
+  String get tasks_editAction => 'Edit task';
+
+  @override
+  String get tasks_editTitle => 'Edit task';
 
   @override
   String get tasks_emptyBodyCreator =>
@@ -582,6 +766,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasks_emptyTitle => 'Nothing assigned to you';
 
   @override
+  String get tasks_filterEveryone => 'Everyone';
+
+  @override
+  String get tasks_filterMine => 'Mine';
+
+  @override
   String get tasks_labelDueTomorrow => 'due tomorrow';
 
   @override
@@ -591,10 +781,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasks_loading => 'Loading tasks';
 
   @override
+  String get tasks_memberBanner =>
+      'You can update your own tasks. Only Managers and Admins add or assign tasks.';
+
+  @override
+  String get tasks_monthsFull =>
+      'January|February|March|April|May|June|July|August|September|October|November|December';
+
+  @override
   String get tasks_newTask => 'New task';
 
   @override
+  String get tasks_noMembers => 'No teammates found in this team.';
+
+  @override
+  String get tasks_notesHint => 'Add notes or a link (optional)';
+
+  @override
+  String get tasks_notesLabel => 'Notes';
+
+  @override
+  String tasks_onlyOwnerCanChange(String name) {
+    return 'Only $name can change the status of this task.';
+  }
+
+  @override
   String get tasks_overdueTag => 'Overdue';
+
+  @override
+  String tasks_ownerAssignedBy(String owner, String creator) {
+    return '$owner, assigned by $creator';
+  }
+
+  @override
+  String get tasks_ownerLabel => 'Owner';
 
   @override
   String tasks_ownerWithLabel(String name, String label) {
@@ -602,9 +822,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tasks_pickADate => 'Pick a date';
+
+  @override
+  String get tasks_presetToday => 'Today';
+
+  @override
+  String get tasks_presetTomorrow => 'Tomorrow';
+
+  @override
   String tasks_progressCount(int done, int total) {
     return '$done of $total';
   }
+
+  @override
+  String get tasks_remindMe => 'Remind me';
+
+  @override
+  String get tasks_reminderLabel => 'Reminder';
+
+  @override
+  String tasks_reminderLine(String when) {
+    return 'Reminder $when';
+  }
+
+  @override
+  String get tasks_reminderOnTheDay => 'On the day';
+
+  @override
+  String get tasks_reminderOneDayBefore => '1 day before';
+
+  @override
+  String get tasks_reminderOneHourBefore => '1 hour before';
+
+  @override
+  String get tasks_saveChanges => 'Save changes';
+
+  @override
+  String get tasks_setDate => 'Set date';
 
   @override
   String get tasks_statusDone => 'Done';
@@ -613,7 +868,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasks_statusInProgress => 'In progress';
 
   @override
+  String get tasks_statusLabel => 'Status';
+
+  @override
   String get tasks_statusTodo => 'To do';
+
+  @override
+  String get tasks_teamProgress => 'Team progress';
+
+  @override
+  String get tasks_title => 'Tasks';
+
+  @override
+  String get tasks_titleHint => 'Draft survey questions';
+
+  @override
+  String get tasks_titleLabel => 'Title';
+
+  @override
+  String get tasks_titleRequired => 'Enter a task title.';
 
   @override
   String get tasks_undo => 'Undo';

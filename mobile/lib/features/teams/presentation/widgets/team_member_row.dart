@@ -21,17 +21,7 @@ class TeamMemberRow extends StatelessWidget {
   final TeamMemberView member;
   final VoidCallback? onTap;
 
-  static const List<Color> _tints = <Color>[
-    AppColors.tintRose,
-    AppColors.tintSand,
-    AppColors.tintSky,
-    AppColors.tintLilac,
-  ];
-
-  Color get _tint {
-    final sum = member.userId.codeUnits.fold<int>(0, (a, b) => a + b);
-    return _tints[sum % _tints.length];
-  }
+  Color get _tint => avatarTintForId(member.userId);
 
   @override
   Widget build(BuildContext context) {

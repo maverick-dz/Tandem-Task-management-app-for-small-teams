@@ -14,16 +14,22 @@ import 'package:tandem/features/auth/presentation/screens/new_password_screen.da
 import 'package:tandem/features/auth/presentation/screens/reset_password_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/sign_up_screen.dart';
+import 'package:tandem/features/dashboard/presentation/screens/team_dashboard_screen.dart';
 import 'package:tandem/features/notifications/presentation/screens/alerts_screen.dart';
 import 'package:tandem/features/notifications/presentation/screens/allow_reminders_screen.dart';
 import 'package:tandem/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:tandem/features/onboarding/presentation/screens/splash_screen.dart';
+import 'package:tandem/features/progress/presentation/screens/progress_screen.dart';
 import 'package:tandem/features/settings/presentation/screens/edit_profile_screen.dart';
 import 'package:tandem/features/settings/presentation/screens/feedback_screen.dart';
 import 'package:tandem/features/settings/presentation/screens/language_screen.dart';
 import 'package:tandem/features/settings/presentation/screens/privacy_consent_screen.dart';
 import 'package:tandem/features/settings/presentation/screens/privacy_policy_screen.dart';
+import 'package:tandem/features/settings/presentation/screens/profile_settings_screen.dart';
 import 'package:tandem/features/tasks/presentation/screens/board_screen.dart';
+import 'package:tandem/features/tasks/presentation/screens/task_detail_screen.dart';
+import 'package:tandem/features/tasks/presentation/screens/task_form_screen.dart';
+import 'package:tandem/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/invite_members_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/join_team_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/joined_team_screen.dart';
@@ -139,14 +145,37 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const RolesInfoScreen(),
       ),
       GoRoute(path: RouteNames.alerts, builder: (_, _) => const AlertsScreen()),
-      // Home, Tasks, Progress and Team inside the bottom navigation. When N's
-      // screens land, pass them here: home: (_) => const TeamDashboardScreen().
-      buildTabShellRoute(),
-      // Screens still to come (N and M: their own), until they land.
-      for (final path in <String>[
-        RouteNames.newTask,
-        RouteNames.changePassword,
-      ])
+      GoRoute(
+        path: RouteNames.profileSettings,
+        builder: (_, _) => const ProfileSettingsScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.newTask,
+        builder: (_, _) => const TaskFormScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.taskDetailPattern,
+        builder: (_, state) =>
+            TaskDetailScreen(taskId: state.pathParameters['taskId']!),
+      ),
+      GoRoute(
+        path: RouteNames.taskEditPattern,
+        builder: (_, state) =>
+            TaskFormScreen(taskId: state.pathParameters['taskId']!),
+      ),
+      buildTabShellRoute(
+        home: (_) => const TeamDashboardScreen(),
+        tasks: (context) {
+          final uri = GoRouterState.of(context).uri;
+          return TasksScreen(
+            initialMemberId: uri.queryParameters['memberId'],
+            showEveryone: uri.queryParameters['scope'] == 'everyone',
+          );
+        },
+        progress: (_) => const ProgressScreen(),
+      ),
+      // Screens still to come (M's own), until they land.
+      for (final path in <String>[RouteNames.changePassword])
         GoRoute(
           path: path,
           builder: (_, _) => _Placeholder(path: path),

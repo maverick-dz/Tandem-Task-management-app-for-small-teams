@@ -514,6 +514,108 @@ abstract class AppLocalizations {
   /// **'Mon|Tue|Wed|Thu|Fri|Sat|Sun'**
   String get common_weekdaysShort;
 
+  /// No description provided for @dashboard_addTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task'**
+  String get dashboard_addTask;
+
+  /// No description provided for @dashboard_doneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} tasks done'**
+  String dashboard_doneCount(int done, int total);
+
+  /// No description provided for @dashboard_dueNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Due next'**
+  String get dashboard_dueNext;
+
+  /// No description provided for @dashboard_inviteTeammates.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your teammates'**
+  String get dashboard_inviteTeammates;
+
+  /// No description provided for @dashboard_newTeamBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add three tasks and invite your teammates. It takes about two minutes.'**
+  String get dashboard_newTeamBody;
+
+  /// No description provided for @dashboard_newTeamStepAddTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add three tasks'**
+  String get dashboard_newTeamStepAddTasks;
+
+  /// No description provided for @dashboard_newTeamStepCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the team'**
+  String get dashboard_newTeamStepCreate;
+
+  /// No description provided for @dashboard_newTeamStepInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your teammates'**
+  String get dashboard_newTeamStepInvite;
+
+  /// No description provided for @dashboard_newTeamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team is ready'**
+  String get dashboard_newTeamTitle;
+
+  /// No description provided for @dashboard_nothingDueYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due yet'**
+  String get dashboard_nothingDueYet;
+
+  /// No description provided for @dashboard_openCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String dashboard_openCount(int count);
+
+  /// No description provided for @dashboard_overdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String dashboard_overdueCount(int count);
+
+  /// No description provided for @dashboard_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String dashboard_percent(int percent);
+
+  /// No description provided for @dashboard_seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get dashboard_seeAll;
+
+  /// No description provided for @dashboard_stillOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} still open'**
+  String dashboard_stillOpen(int count);
+
+  /// No description provided for @dashboard_switchTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch team'**
+  String get dashboard_switchTeam;
+
+  /// No description provided for @dashboard_whoHasWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Who has what'**
+  String get dashboard_whoHasWhat;
+
   /// No description provided for @errors_emailTaken.
   ///
   /// In en, this message translates to:
@@ -778,11 +880,107 @@ abstract class AppLocalizations {
   /// **'Reminded before it is due'**
   String get onboarding_title3;
 
+  /// No description provided for @progress_allTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks'**
+  String get progress_allTasks;
+
+  /// No description provided for @progress_byPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'By person'**
+  String get progress_byPerson;
+
+  /// No description provided for @progress_doneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String progress_doneCount(int count);
+
+  /// No description provided for @progress_inProgressCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in progress'**
+  String progress_inProgressCount(int count);
+
+  /// No description provided for @progress_ofTasksDone.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total} tasks done'**
+  String progress_ofTasksDone(int total);
+
+  /// No description provided for @progress_thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get progress_thisWeek;
+
+  /// No description provided for @progress_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progress_title;
+
+  /// No description provided for @progress_todoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to do'**
+  String progress_todoCount(int count);
+
+  /// No description provided for @settings_assignedToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to me'**
+  String get settings_assignedToMe;
+
   /// No description provided for @settings_changePassword.
   ///
   /// In en, this message translates to:
   /// **'Change password'**
   String get settings_changePassword;
+
+  /// No description provided for @settings_defaultReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Default reminder'**
+  String get settings_defaultReminder;
+
+  /// No description provided for @settings_deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settings_deleteAccount;
+
+  /// No description provided for @settings_deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and personal data will be deleted. Demo accounts stay in memory in this preview.'**
+  String get settings_deleteAccountBody;
+
+  /// No description provided for @settings_deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settings_deleteAccountConfirm;
+
+  /// No description provided for @settings_deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo account deletion is disabled in this preview.'**
+  String get settings_deleteAccountDone;
+
+  /// No description provided for @settings_deleteAccountKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep account'**
+  String get settings_deleteAccountKeep;
+
+  /// No description provided for @settings_deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get settings_deleteAccountTitle;
 
   /// No description provided for @settings_editProfileTitle.
   ///
@@ -892,6 +1090,12 @@ abstract class AppLocalizations {
   /// **'French'**
   String get settings_languageFrenchSub;
 
+  /// No description provided for @settings_languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settings_languageLabel;
+
   /// No description provided for @settings_languageNote.
   ///
   /// In en, this message translates to:
@@ -909,6 +1113,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your name.'**
   String get settings_nameRequired;
+
+  /// No description provided for @settings_notificationsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settings_notificationsSection;
+
+  /// No description provided for @settings_overdueAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue alerts'**
+  String get settings_overdueAlerts;
 
   /// No description provided for @settings_policyDelete.
   ///
@@ -982,6 +1198,18 @@ abstract class AppLocalizations {
   /// **'Profile saved.'**
   String get settings_profileSaved;
 
+  /// No description provided for @settings_profileSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and settings'**
+  String get settings_profileSettingsTitle;
+
+  /// No description provided for @settings_remindersBeforeDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders before deadlines'**
+  String get settings_remindersBeforeDeadlines;
+
   /// No description provided for @settings_saveChanges.
   ///
   /// In en, this message translates to:
@@ -1018,6 +1246,18 @@ abstract class AppLocalizations {
   /// **'Use the phone language'**
   String get settings_usePhoneLanguage;
 
+  /// No description provided for @tasks_assignTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to'**
+  String get tasks_assignTo;
+
+  /// No description provided for @tasks_assigneeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who is responsible. A task cannot be saved without an assignee.'**
+  String get tasks_assigneeRequired;
+
   /// No description provided for @tasks_backToTasks.
   ///
   /// In en, this message translates to:
@@ -1042,6 +1282,60 @@ abstract class AppLocalizations {
   /// **'Change status'**
   String get tasks_changeStatus;
 
+  /// No description provided for @tasks_chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get tasks_chooseDate;
+
+  /// No description provided for @tasks_createAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create task'**
+  String get tasks_createAction;
+
+  /// No description provided for @tasks_createdByOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created by {name} on {date}.'**
+  String tasks_createdByOn(String name, String date);
+
+  /// No description provided for @tasks_dateSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {date}'**
+  String tasks_dateSelected(String date);
+
+  /// No description provided for @tasks_deadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get tasks_deadlineLabel;
+
+  /// No description provided for @tasks_deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get tasks_deleteAction;
+
+  /// No description provided for @tasks_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} will be removed for everyone in the team.'**
+  String tasks_deleteBody(String title);
+
+  /// No description provided for @tasks_deleteKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep task'**
+  String get tasks_deleteKeep;
+
+  /// No description provided for @tasks_deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this task?'**
+  String get tasks_deleteTitle;
+
   /// No description provided for @tasks_doneBody.
   ///
   /// In en, this message translates to:
@@ -1060,11 +1354,29 @@ abstract class AppLocalizations {
   /// **'{title} is done'**
   String tasks_doneTitle(String title);
 
+  /// No description provided for @tasks_dueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get tasks_dueLabel;
+
   /// No description provided for @tasks_dueTomorrowTag.
   ///
   /// In en, this message translates to:
   /// **'Due tomorrow'**
   String get tasks_dueTomorrowTag;
+
+  /// No description provided for @tasks_editAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get tasks_editAction;
+
+  /// No description provided for @tasks_editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get tasks_editTitle;
 
   /// No description provided for @tasks_emptyBodyCreator.
   ///
@@ -1084,6 +1396,18 @@ abstract class AppLocalizations {
   /// **'Nothing assigned to you'**
   String get tasks_emptyTitle;
 
+  /// No description provided for @tasks_filterEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get tasks_filterEveryone;
+
+  /// No description provided for @tasks_filterMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get tasks_filterMine;
+
   /// No description provided for @tasks_labelDueTomorrow.
   ///
   /// In en, this message translates to:
@@ -1102,11 +1426,47 @@ abstract class AppLocalizations {
   /// **'Loading tasks'**
   String get tasks_loading;
 
+  /// No description provided for @tasks_memberBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You can update your own tasks. Only Managers and Admins add or assign tasks.'**
+  String get tasks_memberBanner;
+
+  /// No description provided for @tasks_monthsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'January|February|March|April|May|June|July|August|September|October|November|December'**
+  String get tasks_monthsFull;
+
   /// No description provided for @tasks_newTask.
   ///
   /// In en, this message translates to:
   /// **'New task'**
   String get tasks_newTask;
+
+  /// No description provided for @tasks_noMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No teammates found in this team.'**
+  String get tasks_noMembers;
+
+  /// No description provided for @tasks_notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add notes or a link (optional)'**
+  String get tasks_notesHint;
+
+  /// No description provided for @tasks_notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get tasks_notesLabel;
+
+  /// No description provided for @tasks_onlyOwnerCanChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} can change the status of this task.'**
+  String tasks_onlyOwnerCanChange(String name);
 
   /// No description provided for @tasks_overdueTag.
   ///
@@ -1114,17 +1474,95 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get tasks_overdueTag;
 
+  /// No description provided for @tasks_ownerAssignedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner}, assigned by {creator}'**
+  String tasks_ownerAssignedBy(String owner, String creator);
+
+  /// No description provided for @tasks_ownerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get tasks_ownerLabel;
+
   /// No description provided for @tasks_ownerWithLabel.
   ///
   /// In en, this message translates to:
   /// **'{name}, {label}'**
   String tasks_ownerWithLabel(String name, String label);
 
+  /// No description provided for @tasks_pickADate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get tasks_pickADate;
+
+  /// No description provided for @tasks_presetToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tasks_presetToday;
+
+  /// No description provided for @tasks_presetTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tasks_presetTomorrow;
+
   /// No description provided for @tasks_progressCount.
   ///
   /// In en, this message translates to:
   /// **'{done} of {total}'**
   String tasks_progressCount(int done, int total);
+
+  /// No description provided for @tasks_remindMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get tasks_remindMe;
+
+  /// No description provided for @tasks_reminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get tasks_reminderLabel;
+
+  /// No description provided for @tasks_reminderLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder {when}'**
+  String tasks_reminderLine(String when);
+
+  /// No description provided for @tasks_reminderOnTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the day'**
+  String get tasks_reminderOnTheDay;
+
+  /// No description provided for @tasks_reminderOneDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get tasks_reminderOneDayBefore;
+
+  /// No description provided for @tasks_reminderOneHourBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get tasks_reminderOneHourBefore;
+
+  /// No description provided for @tasks_saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get tasks_saveChanges;
+
+  /// No description provided for @tasks_setDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set date'**
+  String get tasks_setDate;
 
   /// No description provided for @tasks_statusDone.
   ///
@@ -1138,11 +1576,47 @@ abstract class AppLocalizations {
   /// **'In progress'**
   String get tasks_statusInProgress;
 
+  /// No description provided for @tasks_statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get tasks_statusLabel;
+
   /// No description provided for @tasks_statusTodo.
   ///
   /// In en, this message translates to:
   /// **'To do'**
   String get tasks_statusTodo;
+
+  /// No description provided for @tasks_teamProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Team progress'**
+  String get tasks_teamProgress;
+
+  /// No description provided for @tasks_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasks_title;
+
+  /// No description provided for @tasks_titleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft survey questions'**
+  String get tasks_titleHint;
+
+  /// No description provided for @tasks_titleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tasks_titleLabel;
+
+  /// No description provided for @tasks_titleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a task title.'**
+  String get tasks_titleRequired;
 
   /// No description provided for @tasks_undo.
   ///

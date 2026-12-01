@@ -2,6 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/theme_context.dart';
 
+const List<Color> _avatarTints = <Color>[
+  AppColors.tintRose,
+  AppColors.tintSand,
+  AppColors.tintSky,
+  AppColors.tintLilac,
+];
+
+/// Consistent pastel tint for a user across all screens, derived from [id].
+Color avatarTintForId(String id) {
+  final sum = id.codeUnits.fold<int>(0, (a, b) => a + b);
+  return _avatarTints[sum % _avatarTints.length];
+}
+
 /// A round avatar with an initial. The tint identifies a person, never a state.
 class AvatarInitial extends StatelessWidget {
   const AvatarInitial({

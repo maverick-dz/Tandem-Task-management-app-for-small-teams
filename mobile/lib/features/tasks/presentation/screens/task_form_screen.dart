@@ -1,69 +1,97 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tandem/core/data/task_store.dart';
+import 'package:tandem/core/domain/enums/reminder_offset.dart';
+import 'package:tandem/core/domain/models/task_view_model.dart';
+import 'package:tandem/core/domain/models/team_member_view_model.dart';
+import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/core/network/connectivity.dart';
+import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/permissions/can_provider.dart';
+import 'package:tandem/core/permissions/permission.dart';
+import 'package:tandem/core/router/route_names.dart';
+import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/theme/app_colors.dart';
+import 'package:tandem/core/theme/app_spacing.dart';
+import 'package:tandem/core/theme/theme_context.dart';
+import 'package:tandem/core/utils/date_text.dart';
+import 'package:tandem/core/utils/task_labels.dart';
+import 'package:tandem/core/widgets/app_button.dart';
+import 'package:tandem/core/widgets/app_chip.dart';
+import 'package:tandem/core/widgets/app_text_field.dart';
+import 'package:tandem/core/widgets/avatar_initial.dart';
+import 'package:tandem/core/widgets/info_banner.dart';
+import 'package:tandem/features/tasks/presentation/widgets/date_picker_sheet.dart';
+import 'package:tandem/features/tasks/presentation/widgets/delete_task_dialog.dart';
 
-import '../../data/models/task_model.dart';
-import '../../data/task_repository.dart';
-import '../widgets/task_ui.dart';
-import '../widgets/date_picker_sheet.dart';
-import 'save_failed_screen.dart';
+/// Screens 008 (New task), 024 (Edit task), 048 (No assignee),
+/// and 060 (Save failed).
+class TaskFormScreen extends ConsumerStatefulWidget {
+  const TaskFormScreen({super.key, this.taskId});
 
-class TaskFormScreen extends StatefulWidget {
-  const TaskFormScreen({
-    super.key,
-    required this.repository,
-    required this.currentUserId,
-    this.initialTask,
-  });
-
-  final TaskRepository repository;
-  final String currentUserId;
-  final TaskModel? initialTask;
+  final String? taskId;
 
   @override
-  State<TaskFormScreen> createState() => _TaskFormScreenState();
+  ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
 }
 
-class _TaskFormScreenState extends State<TaskFormScreen> {
-  static const _members = <({String id, String name})>[
-    (id: 'lina', name: 'Lina'),
-    (id: 'omar', name: 'Omar'),
-    (id: 'sara', name: 'Sara'),
-    (id: 'yacine', name: 'Yacine'),
-  ];
-  static const _reminders = ['On the day', '1 day before', '1 hour before'];
+class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
+  final TextEditingController _title = TextEditingController();
+  final TextEditingController _notes = TextEditingController();
 
-  late final TextEditingController _titleController;
-  late final TextEditingController _notesController;
+  bool _initialized = false;
   String? _assigneeId;
-  late String _assigneeName;
+  bool _titleError = false;
   bool _assigneeError = false;
   late DateTime _deadline;
-  late String _reminder;
-  bool _isSaving = false;
+  late ReminderOffset _reminder;
+  bool _saving = false;
+  String? _saveError;
 
-  bool get _isEditing => widget.initialTask != null;
+  bool get _isEditing => widget.taskId != null;
 
   @override
   void initState() {
     super.initState();
-    final task = widget.initialTask;
-    _titleController = TextEditingController(text: task?.title ?? '');
-    _notesController = TextEditingController(text: task?.notes ?? '');
-    _assigneeId = task?.assigneeId ?? 'sara';
-    _assigneeName = task?.assigneeName ?? 'Sara';
-    _deadline = task?.dueAt ?? DateTime.now().add(const Duration(days: 5));
-    _reminder = task?.reminder ?? '1 day before';
+    final now = DateTime.now();
+    _deadline = DateTime(now.year, now.month, now.day + 5, 17);
+    _reminder = ref.read(settingsProvider).defaultReminder;
   }
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _notesController.dispose();
+    _title.dispose();
+    _notes.dispose();
     super.dispose();
+  }
+
+  void _initFromTask(TaskView? task) {
+    if (_initialized) return;
+    _initialized = true;
+    if (task == null) return;
+    _title.text = task.title;
+    _notes.text = task.notes;
+    _assigneeId = task.assigneeId;
+    _deadline = task.deadline.toLocal();
+    _reminder = task.reminderOffset;
+  }
+
+  void _goBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(RouteNames.tasks);
+    }
   }
 
   void _selectPreset(int days) {
     final now = DateTime.now();
-    setState(() => _deadline = DateTime(now.year, now.month, now.day + days, 17));
+    setState(() {
+      _deadline = DateTime(now.year, now.month, now.day + days, 17);
+      _saveError = null;
+    });
   }
 
   Future<void> _pickDate() async {
@@ -71,195 +99,315 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       context: context,
       initialDate: _deadline,
     );
-    if (picked != null && mounted) setState(() => _deadline = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _deadline = picked;
+        _saveError = null;
+      });
+    }
   }
 
-  void _toggleAssignee(String id, String name) {
+  Future<void> _save(TaskView? existing) async {
+    final l10n = context.l10n;
+    final title = _title.text.trim();
+    final missingTitle = title.isEmpty;
+    final missingAssignee = _assigneeId == null || _assigneeId!.isEmpty;
+    if (missingTitle || missingAssignee) {
+      setState(() {
+        _titleError = missingTitle;
+        _assigneeError = missingAssignee;
+      });
+      return;
+    }
+
+    final offline = ref.read(isOnlineProvider).value == false;
+    if (offline) {
+      setState(() => _saveError = l10n.common_couldNotSave);
+      return;
+    }
+
     setState(() {
-      if (_assigneeId == id) {
-        _assigneeId = null;
-        _assigneeName = '';
-      } else {
-        _assigneeId = id;
-        _assigneeName = name;
-      }
-      _assigneeError = false;
+      _saving = true;
+      _saveError = null;
     });
-  }
 
-  Future<void> _showSaveFailed(Object error) async {
-    await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => SaveFailedScreen(
-        message: 'Your task could not be saved. $error',
-        onRetry: () {
-          Navigator.of(context).pop();
-          _save();
-        },
-        onKeepDraft: () => Navigator.of(context).pop(),
-      ),
-    ));
-  }
-
-  Future<void> _save() async {
-    final title = _titleController.text.trim();
-    if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a task title.')));
-      return;
-    }
-    if (_assigneeId == null || _assigneeId!.isEmpty) {
-      setState(() => _assigneeError = true);
-      return;
-    }
-
-    setState(() => _isSaving = true);
     try {
-      final old = widget.initialTask;
-      final draft = TaskModel(
-        id: old?.id ?? 'draft',
-        title: title,
-        notes: _notesController.text.trim(),
-        assigneeId: _assigneeId!,
-        assigneeName: _assigneeName,
-        assignedBy: old?.assignedBy ?? 'You',
-        dueAt: _deadline,
-        reminder: _reminder,
-        status: old?.status ?? TaskStatus.todo,
-        checklist: old?.checklist ?? const [],
-        comments: old?.comments ?? const [],
-      );
-      final saved = old == null
-          ? await widget.repository.createTask(draft)
-          : await widget.repository.updateTask(draft);
+      final store = ref.read(taskStoreProvider.notifier);
+      if (existing == null) {
+        await store.createTask(
+          title: title,
+          notes: _notes.text.trim(),
+          assigneeId: _assigneeId!,
+          deadline: _deadline.toUtc(),
+          reminderOffset: _reminder,
+        );
+      } else {
+        await store.updateTask(
+          taskId: existing.id,
+          title: title,
+          notes: _notes.text.trim(),
+          assigneeId: _assigneeId!,
+          deadline: _deadline.toUtc(),
+          reminderOffset: _reminder,
+        );
+      }
+      if (mounted) _goBack();
+    } on ApiError catch (error) {
       if (!mounted) return;
-      Navigator.of(context).pop(saved);
-    } catch (error) {
-      if (!mounted) return;
-      await _showSaveFailed(error);
+      setState(() => _saveError = apiErrorMessage(l10n, error));
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _delete(TaskView task) async {
+    final confirmed = await showDeleteTaskDialog(
+      context,
+      taskTitle: task.title,
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await ref.read(taskStoreProvider.notifier).deleteTask(task.id);
+      if (mounted) {
+        context.go(RouteNames.tasks);
+      }
+    } on ApiError catch (error) {
+      if (!mounted) return;
+      setState(() => _saveError = apiErrorMessage(context.l10n, error));
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final type = context.type;
+    final tasks = ref.watch(taskStoreProvider).value ?? const <TaskView>[];
+    final existing = widget.taskId == null
+        ? null
+        : tasks.where((t) => t.id == widget.taskId).firstOrNull;
+    _initFromTask(existing);
+
+    final members =
+        ref.watch(activeTeamMembersProvider).value ?? const <TeamMemberView>[];
+    final canDelete = ref.watch(canProvider(Permission.deleteTask));
+    final dates = DateText.fromArb(
+      weekdaysShort: l10n.common_weekdaysShort,
+      monthsShort: l10n.common_monthsShort,
+    );
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = today.add(const Duration(days: 1));
+    final isToday = _isSameDay(_deadline, today);
+    final isTomorrow = _isSameDay(_deadline, tomorrow);
+
     return Scaffold(
-      backgroundColor: TandemColors.background,
+      backgroundColor: AppColors.paper,
       body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 9, 16, 8),
-            child: Row(children: [
-              _CircleIconButton(icon: Icons.close, onTap: () => Navigator.of(context).maybePop()),
-              const Spacer(),
-              Text(_isEditing ? 'Edit task' : 'New task', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: TandemColors.ink)),
-              const Spacer(),
-              const SizedBox(width: 42),
-            ]),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            AppSpacing.md,
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(17, 10, 17, 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const _FieldLabel('Title'),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _titleController,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _inputDecoration(hint: 'Task title'),
-                ),
-                const SizedBox(height: 15),
-                const _FieldLabel('Notes'),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _notesController,
-                  minLines: 3,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _inputDecoration(hint: 'Add notes or a link (optional)'),
-                ),
-                const SizedBox(height: 16),
-                const _FieldLabel('Assign to'),
-                const SizedBox(height: 7),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: _members.map((member) => ChoicePill(
-                    label: member.name,
-                    selected: _assigneeId == member.id,
-                    onTap: () => _toggleAssignee(member.id, member.name),
-                    leading: MemberAvatar(name: member.name, size: 23),
-                  )).toList(),
-                ),
-                if (_assigneeError) ...[
-                  const SizedBox(height: 7),
-                  const Text(
-                    'Choose one teammate to own this task.',
-                    style: TextStyle(color: Color(0xFFB64B42), fontSize: 11),
+          child: Align(
+            alignment: AlignmentDirectional.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SizedBox(
+                    height: AppSpacing.minTap + AppSpacing.sm,
+                    child: Row(
+                      children: <Widget>[
+                        Semantics(
+                          button: true,
+                          label: l10n.common_close,
+                          excludeSemantics: true,
+                          child: Material(
+                            color: AppColors.light,
+                            shape: const CircleBorder(
+                              side: BorderSide(color: AppColors.rule),
+                            ),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: _goBack,
+                              child: const SizedBox(
+                                width: AppSpacing.minTap,
+                                height: AppSpacing.minTap,
+                                child: Icon(Icons.close_rounded, size: 22),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              _isEditing
+                                  ? l10n.tasks_editTitle
+                                  : l10n.tasks_newTask,
+                              textAlign: TextAlign.center,
+                              style: type.heading(type.lg),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.minTap),
+                      ],
+                    ),
                   ),
+                  Expanded(
+                    child: ListView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      children: <Widget>[
+                        AppTextField(
+                          label: l10n.tasks_titleLabel,
+                          controller: _title,
+                          hint: l10n.tasks_titleHint,
+                          textInputAction: TextInputAction.next,
+                          errorText: _titleError
+                              ? l10n.tasks_titleRequired
+                              : null,
+                          onChanged: (_) {
+                            if (_titleError || _saveError != null) {
+                              setState(() {
+                                _titleError = false;
+                                _saveError = null;
+                              });
+                            }
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppTextField(
+                          label: l10n.tasks_notesLabel,
+                          controller: _notes,
+                          hint: l10n.tasks_notesHint,
+                          minLines: 3,
+                          maxLines: 4,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(l10n.tasks_assignTo, style: type.label()),
+                        const SizedBox(height: AppSpacing.xs),
+                        if (members.isEmpty)
+                          Text(l10n.tasks_noMembers, style: type.caption())
+                        else
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: <Widget>[
+                              for (final member in members)
+                                AppChoiceChip(
+                                  label: member.fullName,
+                                  selected: _assigneeId == member.userId,
+                                  leading: AvatarInitial(
+                                    initial: member.initial,
+                                    tint: avatarTintForId(member.userId),
+                                    size: 24,
+                                  ),
+                                  onTap: () => setState(() {
+                                    _assigneeId = _assigneeId == member.userId
+                                        ? null
+                                        : member.userId;
+                                    _assigneeError = false;
+                                    _saveError = null;
+                                  }),
+                                ),
+                            ],
+                          ),
+                        if (_assigneeError) ...<Widget>[
+                          const SizedBox(height: AppSpacing.xs),
+                          InfoBanner(
+                            icon: Icons.person_outline_rounded,
+                            text: l10n.tasks_assigneeRequired,
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        Text(l10n.tasks_deadlineLabel, style: type.label()),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: <Widget>[
+                            AppChoiceChip(
+                              label: l10n.tasks_presetToday,
+                              selected: isToday,
+                              onTap: () => _selectPreset(0),
+                            ),
+                            AppChoiceChip(
+                              label: l10n.tasks_presetTomorrow,
+                              selected: isTomorrow,
+                              onTap: () => _selectPreset(1),
+                            ),
+                            if (!isToday && !isTomorrow)
+                              AppChoiceChip(
+                                label: dates.short(_deadline),
+                                selected: true,
+                                onTap: _pickDate,
+                              ),
+                            AppChoiceChip(
+                              label: l10n.tasks_pickADate,
+                              selected: false,
+                              onTap: _pickDate,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(l10n.tasks_remindMe, style: type.label()),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: <Widget>[
+                            for (final offset in ReminderOffset.values)
+                              AppChoiceChip(
+                                label: reminderOffsetLabel(l10n, offset),
+                                selected: _reminder == offset,
+                                onTap: () => setState(() {
+                                  _reminder = offset;
+                                  _saveError = null;
+                                }),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_saveError != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.sm),
+                    InfoBanner(icon: Icons.wifi_off_rounded, text: _saveError!),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    label: _saveError != null
+                        ? l10n.common_retry
+                        : _isEditing
+                        ? l10n.tasks_saveChanges
+                        : l10n.tasks_createAction,
+                    isLoading: _saving,
+                    onPressed: _saving ? null : () => _save(existing),
+                  ),
+                  if (_isEditing && existing != null && canDelete)
+                    Center(
+                      child: AppLinkButton(
+                        label: l10n.tasks_deleteAction,
+                        onPressed: _saving ? null : () => _delete(existing),
+                      ),
+                    ),
                 ],
-                const SizedBox(height: 17),
-                const _FieldLabel('Deadline'),
-                const SizedBox(height: 7),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  ChoicePill(label: 'Today', selected: _isSameDay(_deadline, DateTime.now()), onTap: () => _selectPreset(0)),
-                  ChoicePill(label: 'Tomorrow', selected: _isSameDay(_deadline, DateTime.now().add(const Duration(days: 1))), onTap: () => _selectPreset(1)),
-                  ChoicePill(label: longDate(_deadline), selected: !_isSameDay(_deadline, DateTime.now()) && !_isSameDay(_deadline, DateTime.now().add(const Duration(days: 1))), onTap: _pickDate),
-                  ChoicePill(label: 'Pick a date', selected: false, onTap: _pickDate),
-                ]),
-                const SizedBox(height: 17),
-                const _FieldLabel('Remind me'),
-                const SizedBox(height: 7),
-                Wrap(spacing: 6, runSpacing: 6, children: _reminders.map((item) => ChoicePill(
-                  label: item,
-                  selected: _reminder == item,
-                  onTap: () => setState(() => _reminder = item),
-                )).toList()),
-              ]),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(17, 8, 17, 12),
-            child: SizedBox(
-              width: double.infinity,
-              child: PrimaryActionButton(
-                label: _isSaving ? 'Saving...' : (_isEditing ? 'Save changes' : 'Create task'),
-                onPressed: _isSaving ? () {} : _save,
               ),
             ),
           ),
-        ]),
+        ),
       ),
     );
   }
 
-  bool _isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
-
-  InputDecoration _inputDecoration({required String hint}) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(fontSize: 12, color: TandemColors.muted),
-        filled: true,
-        fillColor: TandemColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: TandemColors.muted, width: .8)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: TandemColors.green, width: 1.3)),
-      );
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-  final String text;
-  @override
-  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: TandemColors.ink));
-}
-
-class _CircleIconButton extends StatelessWidget {
-  const _CircleIconButton({required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-        color: TandemColors.surface,
-        shape: const CircleBorder(side: BorderSide(color: TandemColors.border)),
-        child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 19, color: TandemColors.ink))),
-      );
+  static bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 }

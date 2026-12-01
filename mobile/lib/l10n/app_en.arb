@@ -76,6 +76,61 @@
   "common_skip": "Skip",
   "common_tagline": "Who does what, by when.",
   "common_weekdaysShort": "Mon|Tue|Wed|Thu|Fri|Sat|Sun",
+  "dashboard_addTask": "Add a task",
+  "dashboard_doneCount": "{done} of {total} tasks done",
+  "@dashboard_doneCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_dueNext": "Due next",
+  "dashboard_inviteTeammates": "Invite your teammates",
+  "dashboard_newTeamBody": "Add three tasks and invite your teammates. It takes about two minutes.",
+  "dashboard_newTeamStepAddTasks": "Add three tasks",
+  "dashboard_newTeamStepCreate": "Create the team",
+  "dashboard_newTeamStepInvite": "Invite your teammates",
+  "dashboard_newTeamTitle": "Your team is ready",
+  "dashboard_nothingDueYet": "Nothing due yet",
+  "dashboard_openCount": "{count} open",
+  "@dashboard_openCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_overdueCount": "{count} overdue",
+  "@dashboard_overdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_percent": "{percent}%",
+  "@dashboard_percent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_seeAll": "See all",
+  "dashboard_stillOpen": "{count} still open",
+  "@dashboard_stillOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboard_switchTeam": "Switch team",
+  "dashboard_whoHasWhat": "Who has what",
   "errors_emailTaken": "This email is already used.",
   "errors_forbidden": "You are not allowed to do this.",
   "errors_invalidCredentials": "The email or password is not right. Try again, or reset your password.",
@@ -209,7 +264,51 @@
   "onboarding_title1": "Everyone sees who owns what",
   "onboarding_title2": "Progress at a glance",
   "onboarding_title3": "Reminded before it is due",
+  "progress_allTasks": "All tasks",
+  "progress_byPerson": "By person",
+  "progress_doneCount": "{count} done",
+  "@progress_doneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progress_inProgressCount": "{count} in progress",
+  "@progress_inProgressCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progress_ofTasksDone": "of {total} tasks done",
+  "@progress_ofTasksDone": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "progress_thisWeek": "This week",
+  "progress_title": "Progress",
+  "progress_todoCount": "{count} to do",
+  "@progress_todoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_assignedToMe": "Assigned to me",
   "settings_changePassword": "Change password",
+  "settings_defaultReminder": "Default reminder",
+  "settings_deleteAccount": "Delete account",
+  "settings_deleteAccountBody": "Your account and personal data will be deleted. Demo accounts stay in memory in this preview.",
+  "settings_deleteAccountConfirm": "Delete account",
+  "settings_deleteAccountDone": "Demo account deletion is disabled in this preview.",
+  "settings_deleteAccountKeep": "Keep account",
+  "settings_deleteAccountTitle": "Delete your account?",
   "settings_editProfileTitle": "Edit profile",
   "settings_email": "Email",
   "settings_emailInvalid": "Enter a valid email address.",
@@ -228,9 +327,12 @@
   "settings_languageArabicSub": "Arabic, right to left",
   "settings_languageEnglishSub": "English",
   "settings_languageFrenchSub": "French",
+  "settings_languageLabel": "Language",
   "settings_languageNote": "Arabic switches every screen to a right-to-left layout.",
   "settings_languageTitle": "Language",
   "settings_nameRequired": "Enter your name.",
+  "settings_notificationsSection": "Notifications",
+  "settings_overdueAlerts": "Overdue alerts",
   "settings_policyDelete": "You can ask us to delete your account and data at any time.",
   "settings_policyPush": "Push notifications carry generic text, never a task title.",
   "settings_policyServer": "The data is stored on a server in Algeria.",
@@ -250,6 +352,8 @@
   "settings_privacyStorage": "Your data is stored on a server in Algeria. Notifications never show task text. You can ask us to delete your account and data at any time.",
   "settings_privacyTitle": "Privacy and your data",
   "settings_profileSaved": "Profile saved.",
+  "settings_profileSettingsTitle": "Profile and settings",
+  "settings_remindersBeforeDeadlines": "Reminders before deadlines",
   "settings_saveChanges": "Save changes",
   "settings_signOut": "Sign out",
   "settings_signOutBody": "You will need your email and password to come back.",
@@ -263,10 +367,45 @@
   },
   "settings_staySignedIn": "Stay signed in",
   "settings_usePhoneLanguage": "Use the phone language",
+  "tasks_assignTo": "Assign to",
+  "tasks_assigneeRequired": "Choose who is responsible. A task cannot be saved without an assignee.",
   "tasks_backToTasks": "Back to tasks",
   "tasks_boardTitle": "Board",
   "tasks_cannotMoveCard": "Only the assignee can move this card.",
   "tasks_changeStatus": "Change status",
+  "tasks_chooseDate": "Choose a date",
+  "tasks_createAction": "Create task",
+  "tasks_createdByOn": "Created by {name} on {date}.",
+  "@tasks_createdByOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tasks_dateSelected": "Selected: {date}",
+  "@tasks_dateSelected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tasks_deadlineLabel": "Deadline",
+  "tasks_deleteAction": "Delete task",
+  "tasks_deleteBody": "{title} will be removed for everyone in the team.",
+  "@tasks_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tasks_deleteKeep": "Keep task",
+  "tasks_deleteTitle": "Delete this task?",
   "tasks_doneBody": "Thank you, {name}. The team is at {done} of {total} tasks.",
   "@tasks_doneBody": {
     "placeholders": {
@@ -290,15 +429,45 @@
       }
     }
   },
+  "tasks_dueLabel": "Due",
   "tasks_dueTomorrowTag": "Due tomorrow",
+  "tasks_editAction": "Edit task",
+  "tasks_editTitle": "Edit task",
   "tasks_emptyBodyCreator": "Tasks you own appear here with a date. Add one, or ask a teammate to assign you one.",
   "tasks_emptyBodyMember": "Tasks you own appear here with a date. Ask a Manager or an Admin to assign you one.",
   "tasks_emptyTitle": "Nothing assigned to you",
+  "tasks_filterEveryone": "Everyone",
+  "tasks_filterMine": "Mine",
   "tasks_labelDueTomorrow": "due tomorrow",
   "tasks_labelOverdue": "overdue",
   "tasks_loading": "Loading tasks",
+  "tasks_memberBanner": "You can update your own tasks. Only Managers and Admins add or assign tasks.",
+  "tasks_monthsFull": "January|February|March|April|May|June|July|August|September|October|November|December",
   "tasks_newTask": "New task",
+  "tasks_noMembers": "No teammates found in this team.",
+  "tasks_notesHint": "Add notes or a link (optional)",
+  "tasks_notesLabel": "Notes",
+  "tasks_onlyOwnerCanChange": "Only {name} can change the status of this task.",
+  "@tasks_onlyOwnerCanChange": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "tasks_overdueTag": "Overdue",
+  "tasks_ownerAssignedBy": "{owner}, assigned by {creator}",
+  "@tasks_ownerAssignedBy": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "creator": {
+        "type": "String"
+      }
+    }
+  },
+  "tasks_ownerLabel": "Owner",
   "tasks_ownerWithLabel": "{name}, {label}",
   "@tasks_ownerWithLabel": {
     "placeholders": {
@@ -310,6 +479,9 @@
       }
     }
   },
+  "tasks_pickADate": "Pick a date",
+  "tasks_presetToday": "Today",
+  "tasks_presetTomorrow": "Tomorrow",
   "tasks_progressCount": "{done} of {total}",
   "@tasks_progressCount": {
     "placeholders": {
@@ -321,9 +493,30 @@
       }
     }
   },
+  "tasks_remindMe": "Remind me",
+  "tasks_reminderLabel": "Reminder",
+  "tasks_reminderLine": "Reminder {when}",
+  "@tasks_reminderLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tasks_reminderOnTheDay": "On the day",
+  "tasks_reminderOneDayBefore": "1 day before",
+  "tasks_reminderOneHourBefore": "1 hour before",
+  "tasks_saveChanges": "Save changes",
+  "tasks_setDate": "Set date",
   "tasks_statusDone": "Done",
   "tasks_statusInProgress": "In progress",
+  "tasks_statusLabel": "Status",
   "tasks_statusTodo": "To do",
+  "tasks_teamProgress": "Team progress",
+  "tasks_title": "Tasks",
+  "tasks_titleHint": "Draft survey questions",
+  "tasks_titleLabel": "Title",
+  "tasks_titleRequired": "Enter a task title.",
   "tasks_undo": "Undo",
   "teams_alreadyMember": "You are already in this team.",
   "teams_changeRoleAction": "Save role",

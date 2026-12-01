@@ -32,7 +32,9 @@ class AppChoiceChip extends StatelessWidget {
           borderRadius: radius,
           color: selected ? AppColors.accentSoft : AppColors.light,
           border: Border.all(color: edge),
-          boxShadow: <BoxShadow>[BoxShadow(color: edge, offset: const Offset(0, 2))],
+          boxShadow: <BoxShadow>[
+            BoxShadow(color: edge, offset: const Offset(0, 2)),
+          ],
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -42,7 +44,9 @@ class AppChoiceChip extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppSpacing.minTap),
               child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.md),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.md,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
@@ -50,7 +54,9 @@ class AppChoiceChip extends StatelessWidget {
                       leading!,
                       const SizedBox(width: AppSpacing.xs),
                     ],
-                    Text(label, style: context.type.bodyMedium()),
+                    Flexible(
+                      child: Text(label, style: context.type.bodyMedium()),
+                    ),
                   ],
                 ),
               ),

@@ -34,6 +34,8 @@ const List<String> _teamPatterns = <String>[
   RouteNames.progress,
   RouteNames.teamTab,
   RouteNames.newTask,
+  RouteNames.taskDetailPattern,
+  RouteNames.taskEditPattern,
   RouteNames.boardPattern,
   RouteNames.teamMembersPattern,
   RouteNames.rolesInfo,

@@ -1,26 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/theme/app_colors.dart';
+import 'package:tandem/core/theme/app_spacing.dart';
+import 'package:tandem/core/theme/theme_context.dart';
+import 'package:tandem/core/utils/date_text.dart';
+import 'package:tandem/core/widgets/app_bottom_sheet.dart';
+import 'package:tandem/core/widgets/app_button.dart';
+import 'package:tandem/core/widgets/app_text.dart';
 
-import 'task_ui.dart';
-
-/// A lightweight date-picker sheet that can be replaced by a native/API-driven
-/// calendar later without changing the task form.
+/// Screen 049: month calendar bottom sheet for picking a task deadline.
 Future<DateTime?> showTandemDatePickerSheet({
   required BuildContext context,
   required DateTime initialDate,
 }) {
-  return showModalBottomSheet<DateTime>(
+  return showAppSheet<DateTime>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: TandemColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-    ),
-    builder: (context) => _TandemDatePickerSheet(initialDate: initialDate),
+    builder: (_) => _TandemDatePickerSheet(initialDate: initialDate),
   );
 }
 
 class _TandemDatePickerSheet extends StatefulWidget {
   const _TandemDatePickerSheet({required this.initialDate});
+
   final DateTime initialDate;
 
   @override
@@ -34,11 +35,8 @@ class _TandemDatePickerSheetState extends State<_TandemDatePickerSheet> {
   @override
   void initState() {
     super.initState();
-    _selected = DateTime(
-      widget.initialDate.year,
-      widget.initialDate.month,
-      widget.initialDate.day,
-    );
+    final local = widget.initialDate.toLocal();
+    _selected = DateTime(local.year, local.month, local.day);
     _month = DateTime(_selected.year, _selected.month);
   }
 
@@ -48,186 +46,192 @@ class _TandemDatePickerSheetState extends State<_TandemDatePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final type = context.type;
+    final dates = DateText.fromArb(
+      weekdaysShort: l10n.common_weekdaysShort,
+      monthsShort: l10n.common_monthsShort,
+    );
+    final fullMonths = l10n.tasks_monthsFull.split('|');
+    final monthName = '${fullMonths[_month.month - 1]} ${_month.year}';
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final firstWeekday = DateTime(_month.year, _month.month, 1).weekday;
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
-    final cells = <Widget>[];
 
-    for (var i = 1; i < firstWeekday; i++) {
-      cells.add(const SizedBox.shrink());
-    }
-    for (var day = 1; day <= daysInMonth; day++) {
-      final date = DateTime(_month.year, _month.month, day);
-      final selected = date.year == _selected.year &&
-          date.month == _selected.month &&
-          date.day == _selected.day;
-      final isToday = date.year == DateTime.now().year &&
-          date.month == DateTime.now().month &&
-          date.day == DateTime.now().day;
-      cells.add(
-        InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => setState(() => _selected = date),
+    final cells = <Widget>[
+      for (var i = 1; i < firstWeekday; i++) const SizedBox.shrink(),
+      for (var day = 1; day <= daysInMonth; day++)
+        _DayCell(
+          day: day,
+          selected: _isSameDay(
+            DateTime(_month.year, _month.month, day),
+            _selected,
+          ),
+          isToday: _isSameDay(DateTime(_month.year, _month.month, day), today),
+          onTap: () => setState(
+            () => _selected = DateTime(_month.year, _month.month, day),
+          ),
+        ),
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Center(
           child: Container(
-            alignment: Alignment.center,
+            width: 38,
+            height: 4,
             decoration: BoxDecoration(
-              color: selected ? TandemColors.greenLight : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected
-                    ? TandemColors.green
-                    : isToday
-                        ? TandemColors.greenLight
-                        : Colors.transparent,
-              ),
-            ),
-            child: Text(
-              '$day',
-              style: TextStyle(
-                color: TandemColors.ink,
-                fontWeight: selected || isToday ? FontWeight.w800 : FontWeight.w500,
-              ),
+              color: AppColors.rule,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
           ),
         ),
-      );
-    }
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: TandemColors.border,
-                  borderRadius: BorderRadius.circular(8),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.tasks_chooseDate,
+                  style: type.heading(type.lg),
                 ),
               ),
             ),
-            const SizedBox(height: 17),
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Choose a date',
-                    style: TextStyle(
-                      color: TandemColors.ink,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => _changeMonth(-1),
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                IconButton(
-                  onPressed: () => _changeMonth(1),
-                  icon: const Icon(Icons.chevron_right),
-                ),
-              ],
+            _MonthArrow(
+              icon: Icons.chevron_left_rounded,
+              onTap: () => _changeMonth(-1),
             ),
-            Center(
-              child: Text(
-                _monthLabel(_month),
-                style: const TextStyle(
-                  color: TandemColors.ink,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Row(
-              children: [
-                _WeekdayLabel('Mon'),
-                _WeekdayLabel('Tue'),
-                _WeekdayLabel('Wed'),
-                _WeekdayLabel('Thu'),
-                _WeekdayLabel('Fri'),
-                _WeekdayLabel('Sat'),
-                _WeekdayLabel('Sun'),
-              ],
-            ),
-            const SizedBox(height: 7),
-            GridView.count(
-              crossAxisCount: 7,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 5,
-              mainAxisSpacing: 5,
-              childAspectRatio: 1.12,
-              children: cells,
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Selected: ${longDate(_selected)}',
-              style: const TextStyle(color: TandemColors.muted, fontSize: 12),
-            ),
-            const SizedBox(height: 13),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: TandemColors.ink,
-                      side: const BorderSide(color: TandemColors.border),
-                      minimumSize: const Size.fromHeight(46),
-                    ),
-                    child: const Text('Cancel'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(
-                      DateTime(_selected.year, _selected.month, _selected.day, 17),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: TandemColors.green,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(46),
-                    ),
-                    child: const Text('Choose date'),
-                  ),
-                ),
-              ],
+            const SizedBox(width: AppSpacing.xs),
+            _MonthArrow(
+              icon: Icons.chevron_right_rounded,
+              onTap: () => _changeMonth(1),
             ),
           ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Center(child: AppText(monthName, style: type.bodyMedium())),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: <Widget>[
+            for (final wd in dates.weekdays)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    wd,
+                    style: type.caption(),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        GridView.count(
+          crossAxisCount: 7,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: AppSpacing.xxs,
+          mainAxisSpacing: AppSpacing.xxs,
+          childAspectRatio: 1.0,
+          children: cells,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppText(
+          l10n.tasks_dateSelected(dates.short(_selected)),
+          style: type.caption(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppButton(
+          label: l10n.tasks_setDate,
+          onPressed: () => Navigator.of(
+            context,
+          ).pop(DateTime(_selected.year, _selected.month, _selected.day, 17)),
+        ),
+        Center(
+          child: AppLinkButton(
+            label: l10n.common_cancel,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+class _MonthArrow extends StatelessWidget {
+  const _MonthArrow({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.light,
+      shape: const CircleBorder(side: BorderSide(color: AppColors.rule)),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: AppSpacing.minTap,
+          height: AppSpacing.minTap,
+          child: Icon(icon, size: 22, color: AppColors.ink),
         ),
       ),
     );
   }
-
-  String _monthLabel(DateTime date) {
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
-    ];
-    return '${months[date.month - 1]} ${date.year}';
-  }
 }
 
-class _WeekdayLabel extends StatelessWidget {
-  const _WeekdayLabel(this.label);
-  final String label;
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.selected,
+    required this.isToday,
+    required this.onTap,
+  });
+
+  final int day;
+  final bool selected;
+  final bool isToday;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-        child: Center(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: TandemColors.muted,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.input);
+    return Material(
+      color: selected ? AppColors.accentSoft : Colors.transparent,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: selected
+                  ? AppColors.accent
+                  : isToday
+                  ? AppColors.accentSoft
+                  : Colors.transparent,
             ),
           ),
+          child: AppText(
+            '$day',
+            style: selected || isToday
+                ? context.type.bodyMedium()
+                : context.type.body(),
+          ),
         ),
-      );
+      ),
+    );
+  }
 }

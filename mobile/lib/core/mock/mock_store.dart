@@ -1,5 +1,7 @@
 import 'package:tandem/core/domain/constraints/neon_constraints.dart';
 import 'package:tandem/core/domain/enums/notification_type.dart';
+import 'package:tandem/core/domain/enums/reminder_offset.dart';
+import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
@@ -8,6 +10,7 @@ import 'package:tandem/core/mock/mock_ids.dart';
 import 'package:tandem/core/mock/records/membership_record.dart';
 import 'package:tandem/core/mock/records/notification_record.dart';
 import 'package:tandem/core/mock/records/password_reset_record.dart';
+import 'package:tandem/core/mock/records/task_record.dart';
 import 'package:tandem/core/mock/records/team_record.dart';
 import 'package:tandem/core/mock/records/user_record.dart';
 import 'package:tandem/core/permissions/role.dart';
@@ -36,6 +39,7 @@ class MockStore {
   final List<MembershipRecord> _memberships = <MembershipRecord>[];
   final List<NotificationRecord> _notifications = <NotificationRecord>[];
   final List<PasswordResetRecord> _resets = <PasswordResetRecord>[];
+  final List<TaskRecord> _tasks = <TaskRecord>[];
 
   // ---------------------------------------------------------------- users
 
@@ -384,5 +388,119 @@ class MockStore {
       }
     }
     throw mockNotFound();
+  }
+
+  // ------------------------------------------------------------------ tasks
+
+  /// Live (non-deleted) tasks of [teamId].
+  List<TaskRecord> tasksOfTeam(String teamId) {
+    if (findTeam(teamId) == null) return const <TaskRecord>[];
+    return <TaskRecord>[
+      for (final task in _tasks)
+        if (task.teamId == teamId && task.isLive) task,
+    ];
+  }
+
+  /// A live task by id, or null when missing or soft-deleted.
+  TaskRecord? findTask(String taskId) {
+    for (final task in _tasks) {
+      if (task.id == taskId && task.isLive) return task;
+    }
+    return null;
+  }
+
+  /// Creates a task in [teamId]. Requires a non-empty title and an active
+  /// assignee in that team.
+  TaskRecord addTask({
+    required String teamId,
+    required String title,
+    required String assigneeId,
+    required String createdById,
+    required DateTime deadline,
+    String? id,
+    String notes = '',
+    ReminderOffset reminderOffset = ReminderOffset.defaultValue,
+    TaskStatus status = TaskStatus.todo,
+    DateTime? createdAt,
+    DateTime? completedAt,
+  }) {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty || trimmed.runes.length > 200) {
+      throw mockValidationError('title');
+    }
+    _requireActiveMembership(teamId, assigneeId);
+    final creator = _users[createdById];
+    if (creator == null || !creator.isActive) throw mockNotFound();
+    final now = createdAt ?? clock.now();
+    final task = TaskRecord(
+      id: id ?? ids.next(),
+      teamId: teamId,
+      title: trimmed,
+      notes: notes.trim(),
+      assigneeId: assigneeId,
+      createdById: createdById,
+      deadline: deadline,
+      reminderOffset: reminderOffset,
+      status: status,
+      createdAt: now,
+      updatedAt: now,
+      completedAt: status == TaskStatus.done ? (completedAt ?? now) : null,
+    );
+    _tasks.add(task);
+    return task;
+  }
+
+  TaskRecord updateTask(
+    String taskId, {
+    required String title,
+    required String notes,
+    required String assigneeId,
+    required DateTime deadline,
+    required ReminderOffset reminderOffset,
+    TaskStatus? status,
+  }) {
+    final task = findTask(taskId);
+    if (task == null) throw mockTaskNotFound();
+    final trimmed = title.trim();
+    if (trimmed.isEmpty || trimmed.runes.length > 200) {
+      throw mockValidationError('title');
+    }
+    _requireActiveMembership(task.teamId, assigneeId);
+    final now = clock.now();
+    task
+      ..title = trimmed
+      ..notes = notes.trim()
+      ..assigneeId = assigneeId
+      ..deadline = deadline
+      ..reminderOffset = reminderOffset
+      ..updatedAt = now
+      ..version = task.version + 1;
+    if (status != null) {
+      task.status = status;
+      task.completedAt = status == TaskStatus.done
+          ? (task.completedAt ?? now)
+          : null;
+    }
+    return task;
+  }
+
+  TaskRecord setTaskStatus(String taskId, TaskStatus status) {
+    final task = findTask(taskId);
+    if (task == null) throw mockTaskNotFound();
+    final now = clock.now();
+    task
+      ..status = status
+      ..completedAt = status == TaskStatus.done ? now : null
+      ..updatedAt = now
+      ..version = task.version + 1;
+    return task;
+  }
+
+  void deleteTask(String taskId) {
+    final task = findTask(taskId);
+    if (task == null) throw mockTaskNotFound();
+    task
+      ..deletedAt = clock.now()
+      ..updatedAt = clock.now();
   }
 }

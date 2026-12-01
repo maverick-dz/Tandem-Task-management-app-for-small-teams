@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
 import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/core/storage/storage_providers.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
 
 /// What the sign-up screen shows (screen 003).
@@ -80,6 +81,7 @@ class SignUpController extends Notifier<SignUpState> {
           );
       if (!ref.mounted || epoch != _epoch) return false;
       ref.read(authStateProvider.notifier).signIn(user);
+      await ref.read(settingsProvider.notifier).saveSignedInUser(user);
       state = const SignUpState();
       return true;
     } on ApiError catch (error) {

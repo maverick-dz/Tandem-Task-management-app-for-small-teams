@@ -1,405 +1,466 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/data/task_store.dart';
+import 'package:tandem/core/domain/enums/task_status.dart';
+import 'package:tandem/core/domain/models/task_view_model.dart';
+import 'package:tandem/core/domain/models/team_member_view_model.dart';
+import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/core/network/connectivity.dart';
+import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/permissions/can_provider.dart';
+import 'package:tandem/core/permissions/permission.dart';
+import 'package:tandem/core/router/route_names.dart';
+import 'package:tandem/core/theme/app_colors.dart';
+import 'package:tandem/core/theme/app_spacing.dart';
+import 'package:tandem/core/theme/theme_context.dart';
+import 'package:tandem/core/utils/task_labels.dart';
+import 'package:tandem/core/widgets/app_button.dart';
+import 'package:tandem/core/widgets/app_chip.dart';
+import 'package:tandem/core/widgets/app_text.dart';
+import 'package:tandem/core/widgets/empty_state.dart';
+import 'package:tandem/core/widgets/info_banner.dart';
+import 'package:tandem/core/widgets/loading_skeleton.dart';
+import 'package:tandem/core/widgets/offline_banner.dart';
+import 'package:tandem/core/widgets/progress_bar.dart';
+import 'package:tandem/core/widgets/segmented_filter.dart';
+import 'package:tandem/features/tasks/presentation/widgets/task_completed_sheet.dart';
+import 'package:tandem/features/tasks/presentation/widgets/task_row_card.dart';
 
-import '../../data/models/task_model.dart';
-import '../../data/task_repository.dart';
-import '../widgets/task_ui.dart';
-import 'task_detail_screen.dart';
-import 'task_form_screen.dart';
+enum _TaskScope { mine, everyone }
 
-class TasksScreen extends StatefulWidget {
+/// Screens 007 (My tasks), 010 (Empty state), 022 (One-member filter),
+/// 029 (Offline) and 057 (Member view).
+///
+/// Embedded inside `AppShell` (which owns the bottom navigation bar).
+class TasksScreen extends ConsumerStatefulWidget {
   const TasksScreen({
     super.key,
-    required this.repository,
-    required this.currentUserId,
-    this.onTabSelected,
-    this.memberView = false,
-    this.showMemberViewPreview = false,
+    this.initialMemberId,
+    this.showEveryone = false,
   });
 
-  final TaskRepository repository;
-  final String currentUserId;
-  final ValueChanged<int>? onTabSelected;
-  final bool memberView;
-  final bool showMemberViewPreview;
+  final String? initialMemberId;
+  final bool showEveryone;
 
   @override
-  State<TasksScreen> createState() => _TasksScreenState();
+  ConsumerState<TasksScreen> createState() => _TasksScreenState();
 }
 
-class _TasksScreenState extends State<TasksScreen> {
-  bool _showEveryone = false;
-  late bool _memberView;
-  late Future<List<TaskModel>> _tasksFuture;
+class _TasksScreenState extends ConsumerState<TasksScreen> {
+  late _TaskScope _scope;
+  String? _selectedMemberId;
+  bool _memberFilterMode = false;
 
   @override
   void initState() {
     super.initState();
-    _memberView = widget.memberView;
-    _loadTasks();
+    _syncFromWidget();
   }
 
-  void _loadTasks() {
-    // Fetch once; the Mine / Everyone filter is applied locally.
-    _tasksFuture = widget.repository.getTasks();
+  @override
+  void didUpdateWidget(covariant TasksScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialMemberId != widget.initialMemberId ||
+        oldWidget.showEveryone != widget.showEveryone) {
+      _syncFromWidget();
+    }
   }
 
-  Future<void> _openNewTask() async {
-    await Navigator.of(context).push<TaskModel>(
-      MaterialPageRoute(
-        builder: (_) => TaskFormScreen(
-          repository: widget.repository,
-          currentUserId: widget.currentUserId,
-        ),
-      ),
-    );
-    if (mounted) setState(_loadTasks);
+  void _syncFromWidget() {
+    if (widget.initialMemberId != null && widget.initialMemberId!.isNotEmpty) {
+      _memberFilterMode = true;
+      _selectedMemberId = widget.initialMemberId;
+      _scope = _TaskScope.everyone;
+    } else {
+      _memberFilterMode = false;
+      _selectedMemberId = null;
+      _scope = widget.showEveryone ? _TaskScope.everyone : _TaskScope.mine;
+    }
   }
 
-  Future<void> _openTask(TaskModel task) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => TaskDetailScreen(
-          task: task,
-          repository: widget.repository,
-          currentUserId: widget.currentUserId,
-          memberView: _memberView,
-          onTaskChanged: () {
-            if (mounted) setState(_loadTasks);
-          },
-        ),
-      ),
-    );
-    if (mounted) setState(_loadTasks);
-  }
+  Future<void> _toggleDone(
+    TaskView task,
+    bool checked,
+    String currentUserName,
+  ) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final previous = task.status;
+    final next = checked ? TaskStatus.done : TaskStatus.todo;
+    final store = ref.read(taskStoreProvider.notifier);
 
-  Future<void> _setDone(TaskModel task, bool checked) async {
-    await widget.repository.updateTask(
-      task.copyWith(status: checked ? TaskStatus.done : TaskStatus.todo),
-    );
-    if (mounted) setState(_loadTasks);
+    try {
+      final updated = await store.setStatus(task.id, next);
+      if (!mounted || next != TaskStatus.done) return;
+      final all = ref.read(taskStoreProvider).value ?? const <TaskView>[];
+      final done = all.where((t) => t.isDone).length;
+      final undo = await showTaskCompletedSheet(
+        context,
+        taskTitle: task.title,
+        personName: currentUserName,
+        completedAt: updated.completedAt ?? DateTime.now(),
+        done: done,
+        total: all.length,
+      );
+      if (undo == true && mounted) {
+        await store.setStatus(task.id, previous);
+      }
+    } on ApiError catch (error) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(apiErrorMessage(l10n, error))),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: TandemColors.background,
-      appBar: AppBar(
-        backgroundColor: TandemColors.background,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        titleSpacing: 20,
-        title: Text(_memberView ? 'My tasks' : 'Tasks', style: const TextStyle(color: TandemColors.ink, fontWeight: FontWeight.w800, fontSize: 20)),
-        actions: [
-          if (widget.showMemberViewPreview) PopupMenuButton<String>(
-            icon: const Icon(Icons.more_horiz, color: TandemColors.ink),
-            color: TandemColors.surface,
-            onSelected: (value) => setState(() {
-              _memberView = value == 'member';
-              _showEveryone = false;
-            }),
-            itemBuilder: (_) => [
-              if (!_memberView) const PopupMenuItem(value: 'member', child: Text('Preview Member view')),
-              if (_memberView) const PopupMenuItem(value: 'manager', child: Text('Back to manager view')),
-            ],
-          ),
-        ],
-      ),
-      body: FutureBuilder<List<TaskModel>>(
-        future: _tasksFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: TandemColors.green));
-          }
-          if (snapshot.hasError) {
-            return _ErrorState(message: 'Could not load tasks.', onRetry: () => setState(_loadTasks));
-          }
-          final teamTasks = snapshot.data ?? const <TaskModel>[];
-          final tasks = !_memberView && _showEveryone
-              ? teamTasks
-              : teamTasks.where((task) => task.assigneeId == widget.currentUserId).toList();
-          return RefreshIndicator(
-            color: TandemColors.green,
-            onRefresh: () async => setState(_loadTasks),
-            child: tasks.isEmpty
-                ? _EmptyTasksView(
-                    showEveryone: _memberView ? false : _showEveryone,
-                    memberView: _memberView,
-                    onFilterChanged: (value) => setState(() => _showEveryone = value),
-                    onNewTask: _openNewTask,
-                  )
-                : _TasksListContent(
-                    tasks: tasks,
-                    teamTasks: teamTasks,
-                    showEveryone: _memberView ? false : _showEveryone,
-                    memberView: _memberView,
-                    onFilterChanged: (value) => setState(() => _showEveryone = value),
-                    onNewTask: _openNewTask,
-                    onOpenTask: _openTask,
-                    onDoneChanged: _setDone,
+    final l10n = context.l10n;
+    final type = context.type;
+    final user = ref.watch(signedInUserProvider);
+    final canCreate = ref.watch(canProvider(Permission.createTask));
+    final canEditAny = ref.watch(canProvider(Permission.editTask));
+    final tasksAsync = ref.watch(taskStoreProvider);
+    final members =
+        ref.watch(activeTeamMembersProvider).value ?? const <TeamMemberView>[];
+    final offline = ref.watch(isOnlineProvider).value == false;
+    final currentUserId = user?.id ?? '';
+    final currentUserName = user?.fullName ?? '';
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: Text(l10n.tasks_title, style: type.heading(type.xxl)),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Expanded(
+                  child: tasksAsync.when(
+                    loading: () => ListView(
+                      children: <Widget>[
+                        LoadingSkeleton(
+                          rows: 4,
+                          semanticsLabel: l10n.tasks_loading,
+                        ),
+                      ],
+                    ),
+                    error: (error, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        InfoBanner(
+                          text: error is ApiError
+                              ? apiErrorMessage(l10n, error)
+                              : l10n.common_loadFailed,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppButton(
+                          label: l10n.common_retry,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () => ref.invalidate(taskStoreProvider),
+                        ),
+                      ],
+                    ),
+                    data: (teamTasks) {
+                      final doneCount = teamTasks
+                          .where((task) => task.isDone)
+                          .length;
+                      final List<TaskView> filtered;
+                      if (!canCreate) {
+                        filtered = teamTasks
+                            .where((t) => t.assigneeId == currentUserId)
+                            .toList();
+                      } else if (_memberFilterMode) {
+                        filtered = _selectedMemberId == null
+                            ? teamTasks
+                            : teamTasks
+                                  .where(
+                                    (t) => t.assigneeId == _selectedMemberId,
+                                  )
+                                  .toList();
+                      } else if (_scope == _TaskScope.everyone) {
+                        filtered = teamTasks;
+                      } else {
+                        filtered = teamTasks
+                            .where((t) => t.assigneeId == currentUserId)
+                            .toList();
+                      }
+
+                      final inProgress = filtered
+                          .where((t) => t.status == TaskStatus.inProgress)
+                          .toList();
+                      final todo = filtered
+                          .where((t) => t.status == TaskStatus.todo)
+                          .toList();
+                      final done = filtered
+                          .where((t) => t.status == TaskStatus.done)
+                          .toList();
+
+                      return RefreshIndicator(
+                        onRefresh: () =>
+                            ref.read(taskStoreProvider.notifier).reload(),
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: <Widget>[
+                            if (offline) ...<Widget>[
+                              const OfflineBanner(),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                            _TeamProgressCard(
+                              done: doneCount,
+                              total: teamTasks.length,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            if (!canCreate) ...<Widget>[
+                              InfoBanner(
+                                icon: Icons.lock_outline,
+                                text: l10n.tasks_memberBanner,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                            ] else if (_memberFilterMode) ...<Widget>[
+                              Wrap(
+                                spacing: AppSpacing.xs,
+                                runSpacing: AppSpacing.xs,
+                                children: <Widget>[
+                                  AppChoiceChip(
+                                    label: l10n.tasks_filterEveryone,
+                                    selected: _selectedMemberId == null,
+                                    onTap: () => setState(
+                                      () => _selectedMemberId = null,
+                                    ),
+                                  ),
+                                  for (final member in members)
+                                    AppChoiceChip(
+                                      label: member.fullName,
+                                      selected:
+                                          _selectedMemberId == member.userId,
+                                      onTap: () => setState(
+                                        () => _selectedMemberId = member.userId,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                            ] else ...<Widget>[
+                              SegmentedFilter<_TaskScope>(
+                                value: _scope,
+                                options: <SegmentOption<_TaskScope>>[
+                                  SegmentOption<_TaskScope>(
+                                    value: _TaskScope.mine,
+                                    label: l10n.tasks_filterMine,
+                                  ),
+                                  SegmentOption<_TaskScope>(
+                                    value: _TaskScope.everyone,
+                                    label: l10n.tasks_filterEveryone,
+                                  ),
+                                ],
+                                onChanged: (value) =>
+                                    setState(() => _scope = value),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                            ],
+                            if (filtered.isEmpty)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  top: AppSpacing.xl,
+                                ),
+                                child: EmptyState(
+                                  title: l10n.tasks_emptyTitle,
+                                  body: canCreate
+                                      ? l10n.tasks_emptyBodyCreator
+                                      : l10n.tasks_emptyBodyMember,
+                                  action: canCreate
+                                      ? AppButton(
+                                          label: l10n.tasks_newTask,
+                                          icon: Icons.add_rounded,
+                                          expand: false,
+                                          onPressed: offline
+                                              ? null
+                                              : () => context.push(
+                                                  RouteNames.newTask,
+                                                ),
+                                        )
+                                      : null,
+                                ),
+                              )
+                            else ...<Widget>[
+                              if (inProgress.isNotEmpty)
+                                _TaskGroup(
+                                  heading: taskStatusLabel(
+                                    l10n,
+                                    TaskStatus.inProgress,
+                                  ),
+                                  tasks: inProgress,
+                                  canEditAny: canEditAny,
+                                  currentUserId: currentUserId,
+                                  offline: offline,
+                                  onTapTask: (t) =>
+                                      context.push(RouteNames.taskDetail(t.id)),
+                                  onToggleDone: (t, v) =>
+                                      _toggleDone(t, v, currentUserName),
+                                ),
+                              if (todo.isNotEmpty)
+                                _TaskGroup(
+                                  heading: taskStatusLabel(
+                                    l10n,
+                                    TaskStatus.todo,
+                                  ),
+                                  tasks: todo,
+                                  canEditAny: canEditAny,
+                                  currentUserId: currentUserId,
+                                  offline: offline,
+                                  onTapTask: (t) =>
+                                      context.push(RouteNames.taskDetail(t.id)),
+                                  onToggleDone: (t, v) =>
+                                      _toggleDone(t, v, currentUserName),
+                                ),
+                              if (done.isNotEmpty)
+                                _TaskGroup(
+                                  heading: taskStatusLabel(
+                                    l10n,
+                                    TaskStatus.done,
+                                  ),
+                                  tasks: done,
+                                  canEditAny: canEditAny,
+                                  currentUserId: currentUserId,
+                                  offline: offline,
+                                  onTapTask: (t) =>
+                                      context.push(RouteNames.taskDetail(t.id)),
+                                  onToggleDone: (t, v) =>
+                                      _toggleDone(t, v, currentUserName),
+                                ),
+                              if (canCreate) ...<Widget>[
+                                const SizedBox(height: AppSpacing.xs),
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: AppButton(
+                                    label: l10n.tasks_newTask,
+                                    icon: Icons.add_rounded,
+                                    expand: false,
+                                    onPressed: offline
+                                        ? null
+                                        : () =>
+                                              context.push(RouteNames.newTask),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ],
+                        ),
+                      );
+                    },
                   ),
-          );
-        },
-      ),
-      bottomNavigationBar: _TasksBottomNavigation(
-        selectedIndex: 1,
-        onSelected: widget.onTabSelected,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _TasksListContent extends StatelessWidget {
-  const _TasksListContent({
+class _TeamProgressCard extends StatelessWidget {
+  const _TeamProgressCard({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final type = context.type;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.light,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.rule),
+        boxShadow: AppShadows.card,
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
+              children: <Widget>[
+                Text(l10n.tasks_teamProgress, style: type.label()),
+                AppText(
+                  l10n.tasks_progressCount(done, total),
+                  style: type.caption(),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AppProgressBar(fraction: total == 0 ? 0 : done / total),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TaskGroup extends StatelessWidget {
+  const _TaskGroup({
+    required this.heading,
     required this.tasks,
-    required this.teamTasks,
-    required this.showEveryone,
-    required this.memberView,
-    required this.onFilterChanged,
-    required this.onNewTask,
-    required this.onOpenTask,
-    required this.onDoneChanged,
+    required this.canEditAny,
+    required this.currentUserId,
+    required this.offline,
+    required this.onTapTask,
+    required this.onToggleDone,
   });
 
-  final List<TaskModel> tasks;
-  final List<TaskModel> teamTasks;
-  final bool showEveryone;
-  final bool memberView;
-  final ValueChanged<bool> onFilterChanged;
-  final VoidCallback onNewTask;
-  final ValueChanged<TaskModel> onOpenTask;
-  final Future<void> Function(TaskModel, bool) onDoneChanged;
+  final String heading;
+  final List<TaskView> tasks;
+  final bool canEditAny;
+  final String currentUserId;
+  final bool offline;
+  final ValueChanged<TaskView> onTapTask;
+  final void Function(TaskView task, bool done) onToggleDone;
 
   @override
   Widget build(BuildContext context) {
-    final done = teamTasks.where((task) => task.status == TaskStatus.done).length;
-    final inProgress = tasks.where((task) => task.status == TaskStatus.inProgress).toList();
-    final todo = tasks.where((task) => task.status == TaskStatus.todo).toList();
-    final completed = tasks.where((task) => task.status == TaskStatus.done).toList();
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 18),
-      children: [
-        TandemPanel(
-          padding: const EdgeInsets.all(13),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Text('Team progress', style: TextStyle(fontSize: 12, color: TandemColors.ink)),
-              const Spacer(),
-              Text('$done of ${teamTasks.length}', style: const TextStyle(fontSize: 11, color: TandemColors.muted)),
-            ]),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: LinearProgressIndicator(
-                value: teamTasks.isEmpty ? 0 : done / teamTasks.length,
-                minHeight: 7,
-                backgroundColor: TandemColors.greenPale,
-                color: TandemColors.green,
-              ),
-            ),
-          ]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(heading, style: context.type.label()),
         ),
-        const SizedBox(height: 13),
-        if (!memberView)
-          Row(children: [
-            ChoicePill(label: 'Mine', selected: !showEveryone, onTap: () => onFilterChanged(false)),
-            const SizedBox(width: 7),
-            ChoicePill(label: 'Everyone', selected: showEveryone, onTap: () => onFilterChanged(true)),
-          ]),
-        const SizedBox(height: 17),
-        if (inProgress.isNotEmpty) ...[
-          const SectionLabel('In progress'),
-          const SizedBox(height: 8),
-          ...inProgress.map((task) => _TaskRow(task: task, onTap: () => onOpenTask(task), onDoneChanged: (v) => onDoneChanged(task, v))),
-          const SizedBox(height: 13),
-        ],
-        if (todo.isNotEmpty) ...[
-          const SectionLabel('To do'),
-          const SizedBox(height: 8),
-          ...todo.map((task) => _TaskRow(task: task, onTap: () => onOpenTask(task), onDoneChanged: (v) => onDoneChanged(task, v))),
-          const SizedBox(height: 13),
-        ],
-        if (completed.isNotEmpty) ...[
-          const SectionLabel('Done'),
-          const SizedBox(height: 8),
-          ...completed.map((task) => _TaskRow(task: task, onTap: () => onOpenTask(task), onDoneChanged: (v) => onDoneChanged(task, v))),
-        ],
-        const SizedBox(height: 10),
-        if (!memberView)
-          Align(
-            alignment: Alignment.centerRight,
-            child: PrimaryActionButton(label: 'New task', icon: Icons.add, onPressed: onNewTask),
+        const SizedBox(height: AppSpacing.xs),
+        for (final task in tasks) ...<Widget>[
+          TaskRowCard(
+            key: ValueKey<String>('task-row-${task.id}'),
+            task: task,
+            canToggle:
+                !offline && (canEditAny || task.assigneeId == currentUserId),
+            onTap: () => onTapTask(task),
+            onToggleDone: (value) => onToggleDone(task, value),
           ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        const SizedBox(height: AppSpacing.sm),
       ],
-    );
-  }
-}
-
-class _TaskRow extends StatelessWidget {
-  const _TaskRow({required this.task, required this.onTap, required this.onDoneChanged});
-
-  final TaskModel task;
-  final VoidCallback onTap;
-  final ValueChanged<bool> onDoneChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDone = task.status == TaskStatus.done;
-    final overdue = !isDone && task.dueAt.isBefore(DateTime.now());
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: Material(
-        color: overdue ? TandemColors.overdue : TandemColors.surface,
-        borderRadius: BorderRadius.circular(13),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(13),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), border: Border.all(color: TandemColors.border)),
-            child: Row(children: [
-              SizedBox(
-                width: 28,
-                height: 28,
-                child: Checkbox(
-                  value: isDone,
-                  onChanged: (value) => onDoneChanged(value ?? false),
-                  activeColor: TandemColors.greenLight,
-                  checkColor: TandemColors.greenDark,
-                  side: const BorderSide(color: TandemColors.muted, width: 1),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ),
-              const SizedBox(width: 8),
-              MemberAvatar(name: task.assigneeName, size: 27),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: TandemColors.ink, decoration: isDone ? TextDecoration.lineThrough : null)),
-                  const SizedBox(height: 3),
-                  Text(task.assigneeName, style: const TextStyle(fontSize: 10, color: TandemColors.muted)),
-                ]),
-              ),
-              Container(width: 1, height: 31, margin: const EdgeInsets.symmetric(horizontal: 9), color: TandemColors.border),
-              SizedBox(
-                width: 47,
-                child: Text(isDone ? 'Done' : shortDate(task.dueAt), textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: overdue ? TandemColors.greenDark : TandemColors.ink, fontWeight: FontWeight.w600)),
-              ),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyTasksView extends StatelessWidget {
-  const _EmptyTasksView({required this.showEveryone, required this.memberView, required this.onFilterChanged, required this.onNewTask});
-  final bool showEveryone;
-  final bool memberView;
-  final ValueChanged<bool> onFilterChanged;
-  final VoidCallback onNewTask;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        const SizedBox(height: 8),
-        if (!memberView)
-          Row(children: [
-            ChoicePill(label: 'Mine', selected: !showEveryone, onTap: () => onFilterChanged(false)),
-            const SizedBox(width: 7),
-            ChoicePill(label: 'Everyone', selected: showEveryone, onTap: () => onFilterChanged(true)),
-          ]),
-        const SizedBox(height: 135),
-        Center(
-          child: Container(
-            width: 230,
-            height: 55,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: TandemColors.muted.withOpacity(.55), style: BorderStyle.solid),
-            ),
-            child: Row(children: [
-              Container(width: 23, height: 23, decoration: BoxDecoration(border: Border.all(color: TandemColors.muted), borderRadius: BorderRadius.circular(6))),
-              const SizedBox(width: 9),
-              Container(width: 25, height: 25, decoration: const BoxDecoration(color: TandemColors.greenPale, shape: BoxShape.circle)),
-              const SizedBox(width: 10),
-              Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Container(height: 7, decoration: BoxDecoration(color: TandemColors.greenPale, borderRadius: BorderRadius.circular(8))),
-                const SizedBox(height: 5),
-                Align(alignment: Alignment.centerLeft, child: Container(width: 52, height: 7, decoration: BoxDecoration(color: TandemColors.greenPale, borderRadius: BorderRadius.circular(8)))),
-              ])),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 10),
-        const Text('Nothing assigned to you', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: TandemColors.ink)),
-        const SizedBox(height: 7),
-        const Text('Tasks you own appear here with a date. Add one, or ask a teammate to assign you one.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, height: 1.5, color: TandemColors.muted)),
-        const SizedBox(height: 16),
-        if (!memberView)
-          Center(child: SizedBox(width: 112, child: PrimaryActionButton(label: 'New task', onPressed: onNewTask))),
-      ],
-    );
-  }
-}
-
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry});
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(message, style: const TextStyle(color: TandemColors.ink)),
-          const SizedBox(height: 10),
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
-        ]),
-      );
-}
-
-class _TasksBottomNavigation extends StatelessWidget {
-  const _TasksBottomNavigation({required this.selectedIndex, this.onSelected});
-  final int selectedIndex;
-  final ValueChanged<int>? onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    const items = [
-      (Icons.home_outlined, 'Home'),
-      (Icons.format_list_bulleted, 'Tasks'),
-      (Icons.bar_chart_outlined, 'Progress'),
-      (Icons.people_outline, 'Team'),
-    ];
-    return Container(
-      decoration: const BoxDecoration(color: TandemColors.greenPale, border: Border(top: BorderSide(color: TandemColors.border))),
-      padding: const EdgeInsets.fromLTRB(7, 6, 7, 7),
-      child: SafeArea(
-        top: false,
-        child: Row(children: [
-          for (var i = 0; i < items.length; i++)
-            Expanded(
-              child: InkWell(
-                onTap: onSelected == null ? null : () => onSelected!(i),
-                borderRadius: BorderRadius.circular(12),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(color: selectedIndex == i ? TandemColors.greenLight : Colors.transparent, borderRadius: BorderRadius.circular(20)),
-                    child: Icon(items[i].$1, size: 18, color: selectedIndex == i ? TandemColors.greenDark : TandemColors.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(items[i].$2, style: TextStyle(fontSize: 9, fontWeight: selectedIndex == i ? FontWeight.w700 : FontWeight.w500, color: selectedIndex == i ? TandemColors.greenDark : TandemColors.muted)),
-                ]),
-              ),
-            ),
-        ]),
-      ),
     );
   }
 }

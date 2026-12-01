@@ -6,7 +6,11 @@ import 'package:tandem/core/theme/theme_context.dart';
 
 /// Home, Tasks, Progress, Team. The current tab has a mint pill behind its icon.
 class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({required this.currentIndex, required this.onSelect, super.key});
+  const AppBottomNav({
+    required this.currentIndex,
+    required this.onSelect,
+    super.key,
+  });
 
   final int currentIndex;
   final ValueChanged<int> onSelect;
@@ -78,6 +82,7 @@ class _NavItem extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Container(
@@ -91,7 +96,17 @@ class _NavItem extends StatelessWidget {
                 child: Icon(icon, size: 22, color: color),
               ),
               const SizedBox(height: 2),
-              Text(label, style: context.type.bodyMedium(size: context.type.xs, color: color)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: context.type.bodyMedium(
+                    size: context.type.xs,
+                    color: color,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

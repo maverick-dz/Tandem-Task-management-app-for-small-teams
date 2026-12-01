@@ -1,334 +1,451 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/data/task_store.dart';
+import 'package:tandem/core/domain/enums/task_status.dart';
+import 'package:tandem/core/domain/models/task_view_model.dart';
+import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/core/network/connectivity.dart';
+import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/permissions/can_provider.dart';
+import 'package:tandem/core/permissions/permission.dart';
+import 'package:tandem/core/router/route_names.dart';
+import 'package:tandem/core/theme/app_colors.dart';
+import 'package:tandem/core/theme/app_spacing.dart';
+import 'package:tandem/core/theme/theme_context.dart';
+import 'package:tandem/core/utils/date_text.dart';
+import 'package:tandem/core/utils/task_labels.dart';
+import 'package:tandem/core/widgets/app_button.dart';
+import 'package:tandem/core/widgets/app_chip.dart';
+import 'package:tandem/core/widgets/app_scaffold.dart';
+import 'package:tandem/core/widgets/app_text.dart';
+import 'package:tandem/core/widgets/avatar_initial.dart';
+import 'package:tandem/core/widgets/info_banner.dart';
+import 'package:tandem/core/widgets/loading_skeleton.dart';
+import 'package:tandem/features/tasks/presentation/widgets/change_status_sheet.dart';
+import 'package:tandem/features/tasks/presentation/widgets/delete_task_dialog.dart';
+import 'package:tandem/features/tasks/presentation/widgets/task_completed_sheet.dart';
 
-import '../../data/models/task_model.dart';
-import '../../data/task_repository.dart';
-import '../widgets/task_ui.dart';
-import 'task_form_screen.dart';
+/// Screens 023 (Task detail) and 058 (Task detail, Member view).
+///
+/// Version 1 shows only the status buttons, owner, deadline and reminder
+/// (comments, checklists and attachments are after v1).
+class TaskDetailScreen extends ConsumerStatefulWidget {
+  const TaskDetailScreen({required this.taskId, super.key});
 
-/// Task detail UI. Checklist and comments are included as local UI scaffolding;
-/// keep them optional until the team ships the post-v1 API endpoints.
-class TaskDetailScreen extends StatefulWidget {
-  const TaskDetailScreen({
-    super.key,
-    required this.task,
-    required this.repository,
-    required this.currentUserId,
-    this.onTaskChanged,
-    this.memberView = false,
-  });
-
-  final TaskModel task;
-  final TaskRepository repository;
-  final String currentUserId;
-  final VoidCallback? onTaskChanged;
-  final bool memberView;
+  final String taskId;
 
   @override
-  State<TaskDetailScreen> createState() => _TaskDetailScreenState();
+  ConsumerState<TaskDetailScreen> createState() => _TaskDetailScreenState();
 }
 
-class _TaskDetailScreenState extends State<TaskDetailScreen> {
-  late TaskModel _task;
-  final TextEditingController _commentController = TextEditingController();
+class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   bool _busy = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _task = widget.task;
+  void _goBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(RouteNames.tasks);
+    }
   }
 
-  @override
-  void dispose() {
-    _commentController.dispose();
-    super.dispose();
-  }
+  Future<void> _changeStatus(
+    TaskView task,
+    TaskStatus status,
+    String currentUserName,
+  ) async {
+    if (_busy || task.status == status) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final previous = task.status;
+    final store = ref.read(taskStoreProvider.notifier);
 
-  Future<void> _saveTask(TaskModel updated) async {
     setState(() => _busy = true);
     try {
-      final saved = await widget.repository.updateTask(updated);
+      final updated = await store.setStatus(task.id, status);
       if (!mounted) return;
-      setState(() => _task = saved);
-      widget.onTaskChanged?.call();
-    } catch (error) {
+      if (status == TaskStatus.done) {
+        final all = ref.read(taskStoreProvider).value ?? const <TaskView>[];
+        final done = all.where((t) => t.isDone).length;
+        final undo = await showTaskCompletedSheet(
+          context,
+          taskTitle: task.title,
+          personName: currentUserName,
+          completedAt: updated.completedAt ?? DateTime.now(),
+          done: done,
+          total: all.length,
+        );
+        if (undo == true && mounted) {
+          await store.setStatus(task.id, previous);
+        }
+      }
+    } on ApiError catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not update task: $error')));
+      messenger.showSnackBar(
+        SnackBar(content: Text(apiErrorMessage(l10n, error))),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _changeStatus(TaskStatus status) async {
-    await _saveTask(_task.copyWith(status: status));
+  Future<void> _openStatusSheet(TaskView task, String currentUserName) async {
+    final chosen = await showChangeStatusSheet(context, current: task.status);
+    if (chosen == null || !mounted) return;
+    await _changeStatus(task, chosen, currentUserName);
   }
 
-  Future<void> _toggleChecklist(int index, bool value) async {
-    final updated = [..._task.checklist];
-    updated[index] = updated[index].copyWith(isDone: value);
-    await _saveTask(_task.copyWith(checklist: updated));
-  }
-
-  Future<void> _addComment() async {
-    final message = _commentController.text.trim();
-    if (message.isEmpty) return;
-    final comments = [..._task.comments, TaskComment(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      authorId: widget.currentUserId,
-      authorName: 'You',
-      message: message,
-      createdAt: DateTime.now(),
-    )];
-    _commentController.clear();
-    await _saveTask(_task.copyWith(comments: comments));
-  }
-
-  Future<void> _editTask() async {
-    final result = await Navigator.of(context).push<TaskModel>(MaterialPageRoute(
-      builder: (_) => TaskFormScreen(
-        repository: widget.repository,
-        currentUserId: widget.currentUserId,
-        initialTask: _task,
-      ),
-    ));
-    if (result != null && mounted) {
-      setState(() => _task = result);
-      widget.onTaskChanged?.call();
+  Future<void> _deleteTask(TaskView task) async {
+    final confirmed = await showDeleteTaskDialog(
+      context,
+      taskTitle: task.title,
+    );
+    if (confirmed != true || !mounted) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref.read(taskStoreProvider.notifier).deleteTask(task.id);
+      if (mounted) _goBack();
+    } on ApiError catch (error) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(apiErrorMessage(l10n, error))),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _deleteTask() async {
-    final confirmed = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: TandemColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Delete this task?',
-                style: TextStyle(
-                  color: TandemColors.ink,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '“${_task.title}” will be removed from everyone in the team.',
-                style: const TextStyle(
-                  color: TandemColors.muted,
-                  fontSize: 12,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 17),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(false),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: TandemColors.green,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(46),
-                    elevation: 0,
-                  ),
-                  child: const Text('Keep task'),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(true),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: TandemColors.ink,
-                    backgroundColor: TandemColors.surface,
-                    side: const BorderSide(color: TandemColors.border),
-                    minimumSize: const Size.fromHeight(44),
-                  ),
-                  child: const Text('Delete task'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (confirmed != true) return;
-    await widget.repository.deleteTask(_task.id);
-    if (mounted) Navigator.of(context).pop();
-    widget.onTaskChanged?.call();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: TandemColors.background,
-      body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(15, 8, 15, 6),
-            child: Row(children: [
-              _CircleAction(icon: Icons.chevron_left, onTap: () => Navigator.of(context).maybePop()),
-              const Spacer(),
-              if (!widget.memberView)
-                PopupMenuButton<String>(
-                  color: TandemColors.surface,
-                  icon: const Icon(Icons.more_horiz, color: TandemColors.ink),
-                  onSelected: (value) => value == 'edit' ? _editTask() : _deleteTask(),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit task')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete task')),
-                  ],
-                )
-              else
-                const SizedBox(width: 40),
-            ]),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 5, 16, 18),
-              children: [
-                Text(_task.title, style: const TextStyle(fontSize: 21, height: 1.2, fontWeight: FontWeight.w800, color: TandemColors.ink)),
-                if (_task.notes.isNotEmpty) ...[
-                  const SizedBox(height: 7),
-                  Text(_task.notes, style: const TextStyle(fontSize: 12, height: 1.4, color: TandemColors.muted)),
-                ],
-                const SizedBox(height: 13),
-                TandemPanel(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      MemberAvatar(name: _task.assigneeName, size: 29),
-                      const SizedBox(width: 11),
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Owner', style: TextStyle(fontSize: 10, color: TandemColors.muted)),
-                        const SizedBox(height: 3),
-                        Text('${_task.assigneeName}, assigned by ${_task.assignedBy}', style: const TextStyle(fontSize: 12, color: TandemColors.ink)),
-                      ])),
-                    ]),
-                    const SizedBox(height: 13),
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Container(width: 29, height: 29, decoration: const BoxDecoration(color: TandemColors.greenPale, shape: BoxShape.circle), child: const Icon(Icons.calendar_today_outlined, size: 14, color: TandemColors.ink)),
-                      const SizedBox(width: 11),
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Due', style: TextStyle(fontSize: 10, color: TandemColors.muted)),
-                        const SizedBox(height: 3),
-                        Text('${longDate(_task.dueAt)}, ${_task.dueAt.hour.toString().padLeft(2, '0')}:${_task.dueAt.minute.toString().padLeft(2, '0')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: TandemColors.ink)),
-                        const SizedBox(height: 3),
-                        Text('Reminder ${_task.reminder.toLowerCase()}', style: const TextStyle(fontSize: 10, color: TandemColors.muted)),
-                      ])),
-                    ]),
-                  ]),
+    final l10n = context.l10n;
+    final type = context.type;
+    final user = ref.watch(signedInUserProvider);
+    final canEdit = ref.watch(canProvider(Permission.editTask));
+    final canDelete = ref.watch(canProvider(Permission.deleteTask));
+    final offline = ref.watch(isOnlineProvider).value == false;
+    final tasksAsync = ref.watch(taskStoreProvider);
+    final currentUserId = user?.id ?? '';
+    final currentUserName = user?.fullName ?? '';
+
+    final task = tasksAsync.value
+        ?.where((t) => t.id == widget.taskId)
+        .firstOrNull;
+
+    return AppScaffold(
+      onBack: _goBack,
+      trailing: task != null && (canEdit || canDelete)
+          ? PopupMenuButton<String>(
+              color: AppColors.light,
+              icon: const Icon(Icons.more_horiz, color: AppColors.ink),
+              onSelected: (value) {
+                if (value == 'edit') {
+                  context.push(RouteNames.taskEdit(task.id));
+                } else if (value == 'delete') {
+                  _deleteTask(task);
+                }
+              },
+              itemBuilder: (_) => <PopupMenuEntry<String>>[
+                if (canEdit)
+                  PopupMenuItem<String>(
+                    value: 'edit',
+                    child: Text(l10n.tasks_editAction),
+                  ),
+                if (canDelete)
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Text(l10n.tasks_deleteAction),
+                  ),
+              ],
+            )
+          : null,
+      body: tasksAsync.when(
+        loading: () => const LoadingSkeleton(rows: 2),
+        error: (error, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            InfoBanner(
+              text: error is ApiError
+                  ? apiErrorMessage(l10n, error)
+                  : l10n.common_loadFailed,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: l10n.common_retry,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => ref.invalidate(taskStoreProvider),
+            ),
+          ],
+        ),
+        data: (_) {
+          if (task == null) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                InfoBanner(text: l10n.errors_taskNotFound),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: l10n.tasks_backToTasks,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: _goBack,
                 ),
-                const SizedBox(height: 11),
-                Wrap(spacing: 6, runSpacing: 6, children: TaskStatus.values.map((status) => ChoicePill(
-                  label: taskStatusLabel(status),
-                  selected: _task.status == status,
-                  onTap: _busy ? () {} : () => _changeStatus(status),
-                )).toList()),
-                const SizedBox(height: 17),
-                if (!widget.memberView && _task.checklist.isNotEmpty) ...[
-                  const Text('Checklist', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: TandemColors.muted)),
-                  const SizedBox(height: 5),
-                  ...List.generate(_task.checklist.length, (index) {
-                    final item = _task.checklist[index];
-                    return InkWell(
-                      onTap: () => _toggleChecklist(index, !item.isDone),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(children: [
-                          Icon(item.isDone ? Icons.check : Icons.circle_outlined, size: 22, color: TandemColors.greenDark),
-                          const SizedBox(width: 18),
-                          Expanded(child: Text(item.title, style: const TextStyle(fontSize: 12, color: TandemColors.ink))),
-                        ]),
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: 7),
-                ],
-                if (!widget.memberView && _task.comments.isNotEmpty) ...[
-                  const Text('Comments', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: TandemColors.muted)),
-                  const SizedBox(height: 4),
-                  ..._task.comments.map((comment) => _CommentRow(comment: comment)),
-                ],
-                if (!widget.memberView) ...[
-                  const SizedBox(height: 8),
-                  Row(children: [
+              ],
+            );
+          }
+
+          final dates = DateText.fromArb(
+            weekdaysShort: l10n.common_weekdaysShort,
+            monthsShort: l10n.common_monthsShort,
+          );
+          final localDeadline = task.deadline.toLocal();
+          final localCreated = task.createdAt.toLocal();
+          final canChangeStatus =
+              !offline && (canEdit || task.assigneeId == currentUserId);
+          final initial = task.assigneeName.trim().isEmpty
+              ? '?'
+              : String.fromCharCode(task.assigneeName.trim().runes.first);
+
+          final ownerText = task.createdByName.isEmpty
+              ? task.assigneeName
+              : l10n.tasks_ownerAssignedBy(
+                  task.assigneeName,
+                  task.createdByName,
+                );
+
+          return Align(
+            alignment: AlignmentDirectional.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
                   Expanded(
-                    child: TextField(
-                      controller: _commentController,
-                      minLines: 1,
-                      maxLines: 3,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        hintText: 'Write a comment',
-                        hintStyle: const TextStyle(fontSize: 12, color: TandemColors.muted),
-                        filled: true,
-                        fillColor: TandemColors.surface,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: TandemColors.muted, width: .8)),
-                        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: TandemColors.green)),
-                      ),
+                    child: ListView(
+                      children: <Widget>[
+                        Semantics(
+                          header: true,
+                          child: AppText(
+                            task.title,
+                            style: type.heading(type.xxl),
+                          ),
+                        ),
+                        if (task.notes.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpacing.xs),
+                          AppText(task.notes, style: type.caption()),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.light,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            border: Border.all(color: AppColors.rule),
+                            boxShadow: AppShadows.card,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.all(
+                              AppSpacing.md,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    AvatarInitial(
+                                      initial: initial,
+                                      tint: avatarTintForId(task.assigneeId),
+                                      size: 32,
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            l10n.tasks_ownerLabel,
+                                            style: type.caption(),
+                                          ),
+                                          const SizedBox(
+                                            height: AppSpacing.xxs,
+                                          ),
+                                          AppText(
+                                            ownerText,
+                                            style: type.bodyMedium(),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.paper2,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.calendar_today_outlined,
+                                        size: 16,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            l10n.tasks_deadlineLabel,
+                                            style: type.caption(),
+                                          ),
+                                          const SizedBox(
+                                            height: AppSpacing.xxs,
+                                          ),
+                                          AppText(
+                                            '${dates.short(localDeadline)}, ${dates.time(localDeadline)}',
+                                            style: type.bodyMedium(),
+                                          ),
+                                          const SizedBox(
+                                            height: AppSpacing.xxs,
+                                          ),
+                                          AppText(
+                                            l10n.tasks_reminderLine(
+                                              reminderOffsetLabel(
+                                                l10n,
+                                                task.reminderOffset,
+                                              ),
+                                            ),
+                                            style: type.caption(),
+                                          ),
+                                          if (task.isOverdue ||
+                                              task.dueTomorrow) ...<Widget>[
+                                            const SizedBox(
+                                              height: AppSpacing.xxs,
+                                            ),
+                                            Text(
+                                              task.isOverdue
+                                                  ? l10n.tasks_overdueTag
+                                                  : l10n.tasks_dueTomorrowTag,
+                                              style: type.label(
+                                                color: task.isOverdue
+                                                    ? AppColors.lateInk
+                                                    : AppColors.accentDeep,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  l10n.tasks_statusLabel,
+                                  style: type.label(),
+                                ),
+                              ),
+                            ),
+                            if (canChangeStatus)
+                              AppLinkButton(
+                                label: l10n.tasks_changeStatus,
+                                onPressed: _busy
+                                    ? null
+                                    : () => _openStatusSheet(
+                                        task,
+                                        currentUserName,
+                                      ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: <Widget>[
+                            for (final status in TaskStatus.values)
+                              AppChoiceChip(
+                                label: taskStatusLabel(l10n, status),
+                                selected: task.status == status,
+                                onTap: canChangeStatus && !_busy
+                                    ? () => _changeStatus(
+                                        task,
+                                        status,
+                                        currentUserName,
+                                      )
+                                    : null,
+                              ),
+                          ],
+                        ),
+                        if (!canChangeStatus && !offline) ...<Widget>[
+                          const SizedBox(height: AppSpacing.sm),
+                          InfoBanner(
+                            icon: Icons.lock_outline,
+                            text: l10n.tasks_onlyOwnerCanChange(
+                              task.assigneeName,
+                            ),
+                          ),
+                        ],
+                        if (task.createdByName.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpacing.md),
+                          AppText(
+                            l10n.tasks_createdByOn(
+                              task.createdByName,
+                              dates.short(localCreated),
+                            ),
+                            style: type.caption(),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 9),
-                  Material(
-                    color: TandemColors.surface,
-                    shape: const CircleBorder(side: BorderSide(color: TandemColors.border)),
-                    child: InkWell(onTap: _busy ? null : _addComment, customBorder: const CircleBorder(), child: const SizedBox(width: 40, height: 40, child: Icon(Icons.send_outlined, size: 18, color: TandemColors.ink))),
-                  ),
-                  ]),
+                  if (canEdit || canDelete) ...<Widget>[
+                    const SizedBox(height: AppSpacing.sm),
+                    if (canEdit)
+                      AppButton(
+                        label: l10n.tasks_editAction,
+                        icon: Icons.edit_outlined,
+                        onPressed: _busy || offline
+                            ? null
+                            : () => context.push(RouteNames.taskEdit(task.id)),
+                      ),
+                    if (canEdit && canDelete)
+                      const SizedBox(height: AppSpacing.xs),
+                    if (canDelete)
+                      AppButton(
+                        label: l10n.tasks_deleteAction,
+                        icon: Icons.delete_outline,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: _busy || offline
+                            ? null
+                            : () => _deleteTask(task),
+                      ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ]),
+          );
+        },
       ),
     );
   }
-}
-
-class _CommentRow extends StatelessWidget {
-  const _CommentRow({required this.comment});
-  final TaskComment comment;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: TandemColors.border))),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        MemberAvatar(name: comment.authorName, size: 27),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Text(comment.authorName, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: TandemColors.muted)),
-            const SizedBox(width: 5),
-            Text(commentTime(comment.createdAt), style: const TextStyle(fontSize: 9, color: TandemColors.muted)),
-          ]),
-          const SizedBox(height: 4),
-          Text(comment.message, style: const TextStyle(fontSize: 12, color: TandemColors.ink)),
-        ])),
-      ]),
-    );
-  }
-}
-
-class _CircleAction extends StatelessWidget {
-  const _CircleAction({required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-        color: TandemColors.surface,
-        shape: const CircleBorder(side: BorderSide(color: TandemColors.border)),
-        child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: SizedBox(width: 40, height: 40, child: Icon(icon, color: TandemColors.ink))),
-      );
 }
