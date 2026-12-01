@@ -1,32 +1,21 @@
-/// A task is To do, In progress or Done (spec F4).
-enum TaskStatus {
-  todo('todo'),
-  inProgress('in_progress'),
-  done('done');
-
-  const TaskStatus(this.apiValue);
-
-  /// The value the API uses.
-  final String apiValue;
-
-  static TaskStatus fromApi(String value) {
-    for (final status in values) {
-      if (status.apiValue == value) return status;
-    }
-    throw FormatException('Unknown task status: $value');
-  }
-}
+import 'package:tandem/core/domain/enums/task_status.dart';
+export 'package:tandem/core/domain/enums/task_status.dart';
 
 class BoardAssignee {
   const BoardAssignee({required this.id, required this.fullName});
 
-  factory BoardAssignee.fromJson(Map<String, dynamic> json) =>
-      BoardAssignee(id: json['id'] as String, fullName: json['full_name'] as String);
+  factory BoardAssignee.fromJson(Map<String, dynamic> json) => BoardAssignee(
+    id: json['id'] as String,
+    fullName: json['full_name'] as String,
+  );
 
   final String id;
   final String fullName;
 
-  Map<String, dynamic> toJson() => <String, dynamic>{'id': id, 'full_name': fullName};
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'full_name': fullName,
+  };
 }
 
 /// One card of the board: a task with its owner and its deadline flags.
@@ -49,7 +38,9 @@ class BoardCardModel {
       title: json['title'] as String,
       status: TaskStatus.fromApi(json['status'] as String),
       deadline: DateTime.parse(json['deadline'] as String),
-      assignee: assignee is Map<String, dynamic> ? BoardAssignee.fromJson(assignee) : null,
+      assignee: assignee is Map<String, dynamic>
+          ? BoardAssignee.fromJson(assignee)
+          : null,
       isOverdue: json['is_overdue'] as bool,
       dueTomorrow: json['due_tomorrow'] as bool,
       version: json['version'] as int,
@@ -89,15 +80,15 @@ class BoardCardModel {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'title': title,
-        'status': status.apiValue,
-        'deadline': deadline.toUtc().toIso8601String(),
-        'assignee': assignee?.toJson(),
-        'is_overdue': isOverdue,
-        'due_tomorrow': dueTomorrow,
-        'version': version,
-      };
+    'id': id,
+    'title': title,
+    'status': status.apiValue,
+    'deadline': deadline.toUtc().toIso8601String(),
+    'assignee': assignee?.toJson(),
+    'is_overdue': isOverdue,
+    'due_tomorrow': dueTomorrow,
+    'version': version,
+  };
 }
 
 class BoardProgress {
@@ -112,13 +103,17 @@ class BoardProgress {
 
 /// The board of a team: three columns and the team progress (spec F10).
 class BoardModel {
-  const BoardModel({required this.todo, required this.inProgress, required this.done});
+  const BoardModel({
+    required this.todo,
+    required this.inProgress,
+    required this.done,
+  });
 
   factory BoardModel.fromJson(Map<String, dynamic> json) {
     List<BoardCardModel> cards(String key) => <BoardCardModel>[
-          for (final item in json[key] as List<dynamic>)
-            BoardCardModel.fromJson(item as Map<String, dynamic>),
-        ];
+      for (final item in json[key] as List<dynamic>)
+        BoardCardModel.fromJson(item as Map<String, dynamic>),
+    ];
     return BoardModel(
       todo: cards('todo'),
       inProgress: cards('in_progress'),
@@ -131,16 +126,16 @@ class BoardModel {
   final List<BoardCardModel> done;
 
   List<BoardCardModel> column(TaskStatus status) => switch (status) {
-        TaskStatus.todo => todo,
-        TaskStatus.inProgress => inProgress,
-        TaskStatus.done => done,
-      };
+    TaskStatus.todo => todo,
+    TaskStatus.inProgress => inProgress,
+    TaskStatus.done => done,
+  };
 
   /// Tasks done out of total, counted from the columns.
   BoardProgress get progress => BoardProgress(
-        done: done.length,
-        total: todo.length + inProgress.length + done.length,
-      );
+    done: done.length,
+    total: todo.length + inProgress.length + done.length,
+  );
 
   BoardCardModel? cardById(String id) {
     for (final status in TaskStatus.values) {
@@ -152,10 +147,12 @@ class BoardModel {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'todo': <Map<String, dynamic>>[for (final c in todo) c.toJson()],
-        'in_progress': <Map<String, dynamic>>[for (final c in inProgress) c.toJson()],
-        'done': <Map<String, dynamic>>[for (final c in done) c.toJson()],
-      };
+    'todo': <Map<String, dynamic>>[for (final c in todo) c.toJson()],
+    'in_progress': <Map<String, dynamic>>[
+      for (final c in inProgress) c.toJson(),
+    ],
+    'done': <Map<String, dynamic>>[for (final c in done) c.toJson()],
+  };
 }
 
 /// The answer of `PATCH /tasks/{id}/status`.

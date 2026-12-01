@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/session.dart';
 import 'package:tandem/core/storage/storage_providers.dart';
@@ -14,7 +15,10 @@ import 'package:tandem/features/onboarding/presentation/widgets/app_icon_tile.da
 /// Screen 001. Shows the icon while the stored sign-in is looked up, then goes
 /// on to the right first screen.
 class SplashScreen extends ConsumerStatefulWidget {
-  const SplashScreen({super.key, this.minimumDuration = const Duration(milliseconds: 1200)});
+  const SplashScreen({
+    super.key,
+    this.minimumDuration = const Duration(milliseconds: 1200),
+  });
 
   /// The splash stays at least this long, so that it never flashes.
   final Duration minimumDuration;
@@ -42,7 +46,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (!mounted) return;
     final route = nextRouteAfterSplash(
       settings: ref.read(settingsProvider),
-      signedIn: ref.read(sessionProvider).signedIn,
+      signedIn:
+          ref.read(sessionProvider).signedIn ||
+          ref.read(authStateProvider).isSignedIn,
     );
     context.go(route);
   }
@@ -83,7 +89,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               ),
               child: AnimatedBuilder(
                 animation: _progress,
-                builder: (context, _) => AppProgressBar(fraction: _progress.value),
+                builder: (context, _) =>
+                    AppProgressBar(fraction: _progress.value),
               ),
             ),
           ],

@@ -9,11 +9,11 @@ import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
-import 'package:tandem/core/widgets/empty_state.dart';
 import 'package:tandem/core/widgets/loading_skeleton.dart';
 import 'package:tandem/features/notifications/presentation/state/alert_target.dart';
 import 'package:tandem/features/notifications/presentation/state/alerts_controller.dart';
 import 'package:tandem/features/notifications/presentation/widgets/alert_row.dart';
+import 'package:tandem/features/notifications/presentation/widgets/alerts_empty_view.dart';
 import 'package:tandem/features/notifications/presentation/widgets/alerts_load_error.dart';
 import 'package:tandem/features/notifications/presentation/widgets/alerts_page.dart';
 import 'package:tandem/features/notifications/presentation/widgets/alerts_snack.dart';
@@ -138,7 +138,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               child: RefreshIndicator(
                 onRefresh: _pullToRefresh,
                 child: data.alerts.isEmpty
-                    ? const _AlertsAllCaughtUp()
+                    ? const AlertsEmptyView()
                     : _AlertsList(data: data, onOpen: _open),
               ),
             ),
@@ -261,35 +261,6 @@ class _SectionHeading extends StatelessWidget {
       child: Semantics(
         header: true,
         child: Text(text, style: context.type.label()),
-      ),
-    );
-  }
-}
-
-/// Screen 028 (Arabic 097): nothing yet.
-///
-/// A feature-private stand-in for N's `AlertsEmptyView`, which is still an
-/// empty file (contract U-07). When N's widget lands, replace this class by
-/// it. It scrolls so that pull to refresh works on an empty list too.
-class _AlertsAllCaughtUp extends StatelessWidget {
-  const _AlertsAllCaughtUp();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return LayoutBuilder(
-      builder: (context, box) => ListView(
-        key: const ValueKey<String>('alerts-empty'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: <Widget>[
-          ConstrainedBox(
-            constraints: BoxConstraints(minHeight: box.maxHeight),
-            child: EmptyState(
-              title: l10n.notifications_alertsEmptyTitle,
-              body: l10n.notifications_alertsEmptyBody,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -74,3 +74,21 @@ ApiError mockResetLinkInvalid() => const ApiError(
   code: codeResetLinkInvalid,
   statusCode: 400,
 );
+
+ApiError mockTaskNotFound() => const ApiError(
+  kind: ApiErrorKind.taskNotFound,
+  code: 'TASK_NOT_FOUND',
+  statusCode: 404,
+);
+
+ApiError mockNotAssignee() => const ApiError(
+  kind: ApiErrorKind.notAssignee,
+  code: 'NOT_ASSIGNEE',
+  statusCode: 403,
+);
+
+ApiError mockTaskConflict() => const ApiError(
+  kind: ApiErrorKind.taskConflict,
+  code: 'TASK_CONFLICT',
+  statusCode: 409,
+);

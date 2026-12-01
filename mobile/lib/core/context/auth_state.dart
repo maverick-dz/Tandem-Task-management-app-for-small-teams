@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tandem/core/mock/fixtures/demo_users.dart';
+import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/network/current_user.dart';
+import 'package:tandem/core/storage/storage_providers.dart';
 
 enum AuthStatus { signedOut, signedIn }
 
@@ -42,11 +45,46 @@ class AuthState {
 /// sign-out flow must also call `AuthRepository.signOut()`.
 class AuthNotifier extends Notifier<AuthState> {
   @override
-  AuthState build() => const AuthState.signedOut();
+  AuthState build() {
+    final settings = ref.read(initialSettingsProvider);
+    final email = settings.signedInEmail;
+    if (email == null || email.trim().isEmpty) {
+      return const AuthState.signedOut();
+    }
+    try {
+      final store = ref.read(mockStoreProvider);
+      var user = store.findUserByEmail(email);
+      if (user == null) {
+        final fullName = settings.signedInFullName;
+        if (fullName == null || fullName.trim().isEmpty) {
+          return const AuthState.signedOut();
+        }
+        user = store.addUser(
+          fullName: fullName,
+          email: email,
+          password: demoPassword,
+        );
+      }
+      if (!user.isActive) return const AuthState.signedOut();
+      return AuthState.signedIn(
+        CurrentUser(
+          id: user.id,
+          email: user.email,
+          fullName: user.fullName,
+          language: user.language,
+        ),
+      );
+    } on Object {
+      return const AuthState.signedOut();
+    }
+  }
 
   void signIn(CurrentUser user) => state = AuthState.signedIn(user);
 
-  void signOut() => state = const AuthState.signedOut();
+  void signOut() {
+    state = const AuthState.signedOut();
+    ref.read(settingsProvider.notifier).clearSignedInUser();
+  }
 }
 
 final authStateProvider = NotifierProvider<AuthNotifier, AuthState>(
