@@ -4,10 +4,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # Neon: the pooled URL (-pooler host) for the app ...
+    # Neon: the pooled URL (-pooler host). The schema is created from the models
+    # (`python -m app.db.init_db`); there are no migrations.
     database_url: str
-    # ... and the direct URL for migrations. Falls back to the pooled URL.
-    database_url_direct: str | None = None
 
     jwt_secret: str
     jwt_algorithm: str = "HS256"
@@ -24,9 +23,8 @@ class Settings(BaseSettings):
     # Version of the privacy policy a person consents to (screen 054).
     policy_version: str = "2026-11"
 
-    @property
-    def migrations_url(self) -> str:
-        return self.database_url_direct or self.database_url
+    # How long a password-reset link stays usable (the app shows "expired" after this).
+    password_reset_minutes: int = 30
 
 
 settings = Settings()

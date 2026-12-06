@@ -10,6 +10,7 @@ from app.models.notification import Notification
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
 from app.models.user import User
+from app.schemas.notifications import AlertOut
 from app.services.membership_service import team_leaders
 from app.services.push_sender import get_push_sender
 
@@ -107,3 +108,28 @@ async def send_push(tokens: list[str], title: str, body: str, data: dict) -> lis
         return []
     result = await get_push_sender().send(tokens, title, body, {k: str(v) for k, v in data.items()})
     return list(result.invalid_tokens)
+
+
+# ---------------------------------------------------------------------------------------------
+# CONTRACT ONLY: the functions below (the Alerts screen) are not written yet. They use
+# NotificationRepo. Every function acts only on the caller's own alerts.
+# ---------------------------------------------------------------------------------------------
+
+
+async def list_alerts(session: AsyncSession, user: User) -> list[AlertOut]:
+    """The person's alerts from all their teams, newest first.
+
+    `type` is the API value (`NOTIFICATION_API_TYPE[kind]`). Team name and actor name are joined;
+    a missing team, task or actor is null.
+    """
+    raise NotImplementedError
+
+
+async def mark_alert_read(session: AsyncSession, user: User, alert_id: uuid.UUID) -> None:
+    """Idempotent. Errors: NOT_FOUND (404) for an unknown alert and for somebody else's alike."""
+    raise NotImplementedError
+
+
+async def mark_all_alerts_read(session: AsyncSession, user: User) -> None:
+    """Marks every unread alert of the person as read."""
+    raise NotImplementedError
