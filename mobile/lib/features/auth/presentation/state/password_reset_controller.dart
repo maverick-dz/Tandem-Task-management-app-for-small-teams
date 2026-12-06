@@ -1,8 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
 import 'package:tandem/core/mock/mock_errors.dart';
 import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/core/state/subscriptions_mixin.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/features/auth/data/models/reset_status.dart';
 
@@ -29,7 +30,7 @@ class PasswordResetState {
   final FieldIssue? passwordIssue;
   final FieldIssue? confirmIssue;
 
-  /// Null until [PasswordResetController.loadStatus] has answered.
+  /// Null until [PasswordResetCubit.loadStatus] has answered.
   final ResetStatus? status;
 
   bool get statusKnown => status != null;
@@ -66,17 +67,30 @@ class PasswordResetState {
 
 /// Drives the simulated reset (contract D.4). Nothing is sent: the screens say
 /// so. It starts again from nothing whenever the signed-in account changes.
-class PasswordResetController extends Notifier<PasswordResetState> {
-  int _epoch = 0;
-
-  @override
-  PasswordResetState build() {
-    ref.watch(authStateProvider.select((s) => s.user?.id));
-    _epoch++;
-    return const PasswordResetState();
+class PasswordResetCubit extends Cubit<PasswordResetState>
+    with SubscriptionsMixin<PasswordResetState> {
+  PasswordResetCubit({
+    required AuthRepository repository,
+    required AuthCubit authCubit,
+  }) : _repository = repository,
+       _lastUserId = authCubit.state.user?.id,
+       super(const PasswordResetState()) {
+    track(
+      authCubit.stream.listen((auth) {
+        final nextUserId = auth.user?.id;
+        if (nextUserId == _lastUserId) return;
+        _lastUserId = nextUserId;
+        _epoch++;
+        if (!isClosed) emit(const PasswordResetState());
+      }),
+    );
   }
 
-  bool _stale(int epoch) => !ref.mounted || epoch != _epoch;
+  final AuthRepository _repository;
+  String? _lastUserId;
+  int _epoch = 0;
+
+  bool _stale(int epoch) => isClosed || epoch != _epoch;
 
   /// Starts (or restarts) the request for [email]. Returns true when the
   /// person should move on to "Check your email". The result is the same
@@ -86,31 +100,35 @@ class PasswordResetController extends Notifier<PasswordResetState> {
 
     final issue = validateEmail(email);
     if (issue != null) {
-      state = state.copyWith(emailIssue: issue, error: null);
+      emit(state.copyWith(emailIssue: issue, error: null));
       return false;
     }
 
     final epoch = _epoch;
-    state = state.copyWith(
-      submitting: true,
-      error: null,
-      emailIssue: null,
-      status: null,
+    emit(
+      state.copyWith(
+        submitting: true,
+        error: null,
+        emailIssue: null,
+        status: null,
+      ),
     );
     try {
-      await ref.read(authRepositoryProvider).requestPasswordReset(email.trim());
+      await _repository.requestPasswordReset(email.trim());
       if (_stale(epoch)) return false;
-      state = state.copyWith(email: email.trim(), submitting: false);
+      emit(state.copyWith(email: email.trim(), submitting: false));
       return true;
     } on ApiError catch (error) {
       if (_stale(epoch)) return false;
-      state = state.copyWith(submitting: false, error: error);
+      emit(state.copyWith(submitting: false, error: error));
       return false;
     } on Object {
       if (_stale(epoch)) return false;
-      state = state.copyWith(
-        submitting: false,
-        error: const ApiError(kind: ApiErrorKind.unknown),
+      emit(
+        state.copyWith(
+          submitting: false,
+          error: const ApiError(kind: ApiErrorKind.unknown),
+        ),
       );
       return false;
     }
@@ -122,9 +140,9 @@ class PasswordResetController extends Notifier<PasswordResetState> {
   /// Reads where the current request stands. Never fails.
   Future<void> loadStatus() async {
     final epoch = _epoch;
-    final status = await ref.read(authRepositoryProvider).resetStatus();
+    final status = await _repository.resetStatus();
     if (_stale(epoch)) return;
-    state = state.copyWith(status: status);
+    emit(state.copyWith(status: status));
   }
 
   /// Saves the new password. Returns true on success.
@@ -142,45 +160,53 @@ class PasswordResetController extends Notifier<PasswordResetState> {
         ? validatePasswordConfirmation(password, confirmation)
         : null;
     if (passwordIssue != null || confirmIssue != null) {
-      state = state.copyWith(
-        passwordIssue: passwordIssue,
-        confirmIssue: confirmIssue,
-        error: null,
+      emit(
+        state.copyWith(
+          passwordIssue: passwordIssue,
+          confirmIssue: confirmIssue,
+          error: null,
+        ),
       );
       return false;
     }
 
     final epoch = _epoch;
-    state = state.copyWith(
-      submitting: true,
-      error: null,
-      passwordIssue: null,
-      confirmIssue: null,
+    emit(
+      state.copyWith(
+        submitting: true,
+        error: null,
+        passwordIssue: null,
+        confirmIssue: null,
+      ),
     );
     try {
-      await ref.read(authRepositoryProvider).completePasswordReset(password);
+      await _repository.completePasswordReset(password);
       if (_stale(epoch)) return false;
-      state = state.copyWith(submitting: false, status: ResetStatus.used);
+      emit(state.copyWith(submitting: false, status: ResetStatus.used));
       return true;
     } on ApiError catch (error) {
       if (_stale(epoch)) return false;
       if (error.code == codeResetLinkInvalid) {
         // Re-read the real status so "expired" and "used" stay accurate.
-        final status = await ref.read(authRepositoryProvider).resetStatus();
+        final status = await _repository.resetStatus();
         if (_stale(epoch)) return false;
-        state = state.copyWith(
-          submitting: false,
-          status: status == ResetStatus.pending ? ResetStatus.none : status,
+        emit(
+          state.copyWith(
+            submitting: false,
+            status: status == ResetStatus.pending ? ResetStatus.none : status,
+          ),
         );
       } else {
-        state = state.copyWith(submitting: false, error: error);
+        emit(state.copyWith(submitting: false, error: error));
       }
       return false;
     } on Object {
       if (_stale(epoch)) return false;
-      state = state.copyWith(
-        submitting: false,
-        error: const ApiError(kind: ApiErrorKind.unknown),
+      emit(
+        state.copyWith(
+          submitting: false,
+          error: const ApiError(kind: ApiErrorKind.unknown),
+        ),
       );
       return false;
     }
@@ -195,24 +221,21 @@ class PasswordResetController extends Notifier<PasswordResetState> {
         s.confirmIssue == null) {
       return;
     }
-    state = s.copyWith(
-      error: null,
-      emailIssue: null,
-      passwordIssue: null,
-      confirmIssue: null,
+    emit(
+      s.copyWith(
+        error: null,
+        emailIssue: null,
+        passwordIssue: null,
+        confirmIssue: null,
+      ),
     );
   }
 
   /// Forgets the whole request ("Back to sign in").
   Future<void> reset() async {
     _epoch++;
-    await ref.read(authRepositoryProvider).signOut();
-    if (!ref.mounted) return;
-    state = const PasswordResetState();
+    await _repository.signOut();
+    if (isClosed) return;
+    emit(const PasswordResetState());
   }
 }
-
-final passwordResetControllerProvider =
-    NotifierProvider<PasswordResetController, PasswordResetState>(
-      PasswordResetController.new,
-    );

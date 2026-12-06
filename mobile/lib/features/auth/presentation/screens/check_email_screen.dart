@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -19,14 +19,14 @@ import 'package:tandem/features/auth/presentation/widgets/auth_page.dart';
 /// in the prototype, the screen carries a visible notice and a "Continue with
 /// the simulated link" action that stands in for opening the email (contract
 /// D.4).
-class CheckEmailScreen extends ConsumerStatefulWidget {
+class CheckEmailScreen extends StatefulWidget {
   const CheckEmailScreen({super.key});
 
   @override
-  ConsumerState<CheckEmailScreen> createState() => _CheckEmailScreenState();
+  State<CheckEmailScreen> createState() => _CheckEmailScreenState();
 }
 
-class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
+class _CheckEmailScreenState extends State<CheckEmailScreen> {
   /// True after "Send the link again" worked, until the next attempt.
   bool _resent = false;
 
@@ -37,32 +37,30 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
     // address). Start from the form instead of showing an empty page.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (ref.read(passwordResetControllerProvider).email.isEmpty) {
-        context.go(RouteNames.resetPassword);
+      if (context.read<PasswordResetCubit>().state.email.isEmpty) {
+        context.goTo<void>(RouteNames.resetPassword);
       }
     });
   }
 
   Future<void> _resend() async {
     setState(() => _resent = false);
-    final ok = await ref
-        .read(passwordResetControllerProvider.notifier)
-        .resend();
+    final ok = await context.read<PasswordResetCubit>().resend();
     if (!mounted) return;
     setState(() => _resent = ok);
   }
 
   Future<void> _backToSignIn() async {
-    await ref.read(passwordResetControllerProvider.notifier).reset();
+    await context.read<PasswordResetCubit>().reset();
     if (!mounted) return;
-    context.go(RouteNames.signIn);
+    await context.goTo<void>(RouteNames.signIn);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
-    final state = ref.watch(passwordResetControllerProvider);
+    final state = context.watch<PasswordResetCubit>().state;
 
     return AuthPage(
       centered: true,
@@ -126,7 +124,7 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
           variant: AppButtonVariant.secondary,
           onPressed: state.submitting
               ? null
-              : () => context.push(RouteNames.newPassword),
+              : () => context.pushTo<void>(RouteNames.newPassword),
         ),
       ],
     );

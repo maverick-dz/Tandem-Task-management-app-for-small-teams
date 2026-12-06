@@ -21,6 +21,8 @@ import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/storage/settings_store.dart';
 import 'package:tandem/core/storage/token_storage.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
+import 'package:tandem/features/auth/presentation/state/password_changed_notice.dart';
+import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 import 'package:tandem/features/notifications/data/alerts_repository.dart';
 import 'package:tandem/features/settings/data/consent_sync.dart';
 import 'package:tandem/features/settings/data/feedback_repository.dart';
@@ -131,6 +133,15 @@ class AppProviders extends StatelessWidget {
               authCubit: context.read<AuthCubit>(),
               activeTeamCubit: context.read<ActiveTeamCubit>(),
             ),
+          ),
+          BlocProvider<PasswordResetCubit>(
+            create: (context) => PasswordResetCubit(
+              repository: d.authRepository,
+              authCubit: context.read<AuthCubit>(),
+            ),
+          ),
+          BlocProvider<PasswordChangedNoticeCubit>(
+            create: (_) => PasswordChangedNoticeCubit(),
           ),
         ],
         child: RepositoryProvider<ConsentSync>(

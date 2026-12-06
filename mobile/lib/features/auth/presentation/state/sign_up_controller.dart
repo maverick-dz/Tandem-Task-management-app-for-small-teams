@@ -1,8 +1,8 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
 
 /// What the sign-up screen shows (screen 003).
@@ -33,15 +33,20 @@ class SignUpState {
 }
 
 /// Creates an in-memory account and signs the person in. Like sign-in it
-/// writes [authStateProvider] only (contract G.1).
-class SignUpController extends Notifier<SignUpState> {
-  int _epoch = 0;
+/// writes [AuthCubit] only (contract G.1).
+class SignUpCubit extends Cubit<SignUpState> {
+  SignUpCubit({
+    required AuthRepository repository,
+    required AuthCubit authCubit,
+    required SettingsCubit settingsCubit,
+  }) : _repository = repository,
+       _authCubit = authCubit,
+       _settingsCubit = settingsCubit,
+       super(const SignUpState());
 
-  @override
-  SignUpState build() {
-    _epoch++;
-    return const SignUpState();
-  }
+  final AuthRepository _repository;
+  final AuthCubit _authCubit;
+  final SettingsCubit _settingsCubit;
 
   /// [consent] is the state of the checkbox. Returns true when the account was
   /// created and the person is signed in.
@@ -60,37 +65,37 @@ class SignUpController extends Notifier<SignUpState> {
         emailIssue != null ||
         passwordIssue != null ||
         !consent) {
-      state = SignUpState(
-        nameIssue: nameIssue,
-        emailIssue: emailIssue,
-        passwordIssue: passwordIssue,
-        consentMissing: !consent,
+      emit(
+        SignUpState(
+          nameIssue: nameIssue,
+          emailIssue: emailIssue,
+          passwordIssue: passwordIssue,
+          consentMissing: !consent,
+        ),
       );
       return false;
     }
 
-    final epoch = _epoch;
-    state = const SignUpState(submitting: true);
+    emit(const SignUpState(submitting: true));
     try {
-      final user = await ref
-          .read(authRepositoryProvider)
-          .signUp(
-            fullName: fullName.trim(),
-            email: email.trim(),
-            password: password,
-          );
-      if (!ref.mounted || epoch != _epoch) return false;
-      ref.read(authStateProvider.notifier).signIn(user);
-      await ref.read(settingsProvider.notifier).saveSignedInUser(user);
-      state = const SignUpState();
+      final user = await _repository.signUp(
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password: password,
+      );
+      if (isClosed) return false;
+      _authCubit.signIn(user);
+      await _settingsCubit.saveSignedInUser(user);
+      if (isClosed) return false;
+      emit(const SignUpState());
       return true;
     } on ApiError catch (error) {
-      if (!ref.mounted || epoch != _epoch) return false;
-      state = SignUpState(error: error);
+      if (isClosed) return false;
+      emit(SignUpState(error: error));
       return false;
     } on Object {
-      if (!ref.mounted || epoch != _epoch) return false;
-      state = const SignUpState(error: ApiError(kind: ApiErrorKind.unknown));
+      if (isClosed) return false;
+      emit(const SignUpState(error: ApiError(kind: ApiErrorKind.unknown)));
       return false;
     }
   }
@@ -105,11 +110,6 @@ class SignUpController extends Notifier<SignUpState> {
         !s.consentMissing) {
       return;
     }
-    state = SignUpState(submitting: s.submitting);
+    emit(SignUpState(submitting: s.submitting));
   }
 }
-
-final signUpControllerProvider =
-    NotifierProvider.autoDispose<SignUpController, SignUpState>(
-      SignUpController.new,
-    );

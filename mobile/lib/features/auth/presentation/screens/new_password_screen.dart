@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -21,14 +23,14 @@ import 'package:tandem/features/auth/presentation/widgets/password_field.dart';
 /// token (contract D.4). A link that is missing, expired or already used shows
 /// "Link not valid" with a way to ask for a new one. Success goes back to
 /// sign-in with a note and does not sign anyone in.
-class NewPasswordScreen extends ConsumerStatefulWidget {
+class NewPasswordScreen extends StatefulWidget {
   const NewPasswordScreen({super.key});
 
   @override
-  ConsumerState<NewPasswordScreen> createState() => _NewPasswordScreenState();
+  State<NewPasswordScreen> createState() => _NewPasswordScreenState();
 }
 
-class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
+class _NewPasswordScreenState extends State<NewPasswordScreen> {
   final TextEditingController _password = TextEditingController();
   final TextEditingController _confirm = TextEditingController();
   final FocusNode _confirmFocus = FocusNode();
@@ -40,12 +42,11 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    // A provider cannot change while the tree builds.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final controller = ref.read(passwordResetControllerProvider.notifier);
-      controller.clearMessages();
-      controller.loadStatus();
+      final cubit = context.read<PasswordResetCubit>();
+      cubit.clearMessages();
+      unawaited(cubit.loadStatus());
     });
   }
 
@@ -58,33 +59,34 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
   }
 
   void _back() {
-    if (context.canPop()) {
-      context.pop();
+    if (context.canGoBack()) {
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.signIn);
+      context.goTo<void>(RouteNames.signIn);
     }
   }
 
   Future<void> _submit() async {
-    final controller = ref.read(passwordResetControllerProvider.notifier);
-    final ok = await controller.complete(
+    final cubit = context.read<PasswordResetCubit>();
+    final noticeCubit = context.read<PasswordChangedNoticeCubit>();
+    final ok = await cubit.complete(
       password: _password.text,
       confirmation: _confirm.text,
     );
     if (!mounted) return;
     if (!ok) return;
     setState(() => _saved = true);
-    ref.read(passwordChangedNoticeProvider.notifier).show();
+    noticeCubit.show();
     // The request is finished: forget it, then leave. Going first would make
     // the guard and the screen race the reset.
-    await controller.reset();
+    await cubit.reset();
     if (!mounted) return;
-    context.go(RouteNames.signIn);
+    await context.goTo<void>(RouteNames.signIn);
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(passwordResetControllerProvider);
+    final state = context.watch<PasswordResetCubit>().state;
 
     if (!_saved && !state.statusKnown) return _loading(context);
     if (!_saved && !state.linkUsable) return _invalid(context);
@@ -126,12 +128,12 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
       actions: <Widget>[
         AppButton(
           label: l10n.auth_resetLinkInvalidAction,
-          onPressed: () => context.go(RouteNames.resetPassword),
+          onPressed: () => context.goTo<void>(RouteNames.resetPassword),
         ),
         Center(
           child: AppLinkButton(
             label: l10n.auth_resetBack,
-            onPressed: () => context.go(RouteNames.signIn),
+            onPressed: () => context.goTo<void>(RouteNames.signIn),
           ),
         ),
       ],
@@ -141,7 +143,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
 
   Widget _form(BuildContext context, PasswordResetState state) {
     final l10n = context.l10n;
-    final controller = ref.read(passwordResetControllerProvider.notifier);
+    final cubit = context.read<PasswordResetCubit>();
     final passwordIssue = state.passwordIssue;
     final confirmIssue = state.confirmIssue;
 
@@ -167,7 +169,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
           errorText: passwordIssue == null
               ? null
               : passwordIssueText(l10n, passwordIssue),
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
           onSubmitted: (_) => _confirmFocus.requestFocus(),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -182,7 +184,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
           errorText: confirmIssue == null
               ? null
               : confirmIssueText(l10n, confirmIssue),
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
           onSubmitted: (_) => _submit(),
         ),
         if (state.error != null) ...<Widget>[
