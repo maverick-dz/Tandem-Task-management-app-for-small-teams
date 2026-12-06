@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/error_messages.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -14,6 +15,7 @@ import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/app_scaffold.dart';
 import 'package:tandem/core/widgets/app_text.dart';
 import 'package:tandem/core/widgets/loading_skeleton.dart';
+import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/joined_team_provider.dart';
 import 'package:tandem/features/teams/presentation/widgets/team_labels.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_load_error.dart';
@@ -21,22 +23,39 @@ import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
 
 /// Screen 045 (Arabic: 075): "You joined {team}". There is no back button: the
 /// join form is behind the person now. "See the team" opens Team and roles.
-class JoinedTeamScreen extends ConsumerWidget {
+class JoinedTeamScreen extends StatelessWidget {
   const JoinedTeamScreen({required this.teamId, super.key});
 
   final String teamId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    return BlocProvider<JoinedTeamCubit>(
+      create: (context) => JoinedTeamCubit(
+        teamId: teamId,
+        repository: context.read<TeamRepository>(),
+        authCubit: context.read<AuthCubit>(),
+      ),
+      child: const _JoinedTeamView(),
+    );
+  }
+}
+
+class _JoinedTeamView extends StatelessWidget {
+  const _JoinedTeamView();
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final joined = ref.watch(joinedTeamProvider(teamId));
+    final cubit = context.watch<JoinedTeamCubit>();
+    final joined = cubit.state;
 
     return joined.when(
       loading: () =>
           const AppScaffold(body: Center(child: LoadingSkeleton(rows: 1))),
       // No heading here: "Your teams" is the link out, and a second copy of
       // the same words as a title would be confusing.
-      error: (error, _) => AppScaffold(
+      error: (error) => AppScaffold(
         body: Align(
           alignment: AlignmentDirectional.topCenter,
           child: ConstrainedBox(
@@ -49,10 +68,11 @@ class JoinedTeamScreen extends ConsumerWidget {
                   message: error is ApiError
                       ? apiErrorMessage(l10n, error)
                       : null,
-                  onRetry: () => ref.invalidate(joinedTeamProvider(teamId)),
+                  onRetry: cubit.load,
                   secondary: AppLinkButton(
                     label: l10n.teams_switcherTitle,
-                    onPressed: () => context.go(RouteNames.teamSwitcher),
+                    onPressed: () =>
+                        context.goTo<void>(RouteNames.teamSwitcher),
                   ),
                 ),
               ),
@@ -88,7 +108,7 @@ class _Joined extends StatelessWidget {
       actions: <Widget>[
         AppButton(
           label: l10n.teams_joinedSeeTeam,
-          onPressed: () => context.go(RouteNames.teamMembers(team.id)),
+          onPressed: () => context.goTo<void>(RouteNames.teamMembers(team.id)),
         ),
       ],
       children: <Widget>[

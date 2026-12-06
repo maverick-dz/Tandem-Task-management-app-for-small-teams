@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/app_text.dart';
 import 'package:tandem/core/widgets/loading_skeleton.dart';
+import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/team_invite_provider.dart';
 import 'package:tandem/features/teams/presentation/widgets/invite_copy_card.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_load_error.dart';
@@ -22,16 +24,34 @@ import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
 ///
 /// There is no system share sheet (`share_plus` is not a dependency), so
 /// "Share the link" copies the link, the same as the copy button beside it.
-class InviteMembersScreen extends ConsumerWidget {
+class InviteMembersScreen extends StatelessWidget {
   const InviteMembersScreen({required this.teamId, super.key});
 
   final String teamId;
 
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<TeamInviteCubit>(
+      create: (context) => TeamInviteCubit(
+        teamId: teamId,
+        repository: context.read<TeamRepository>(),
+        authCubit: context.read<AuthCubit>(),
+      ),
+      child: _InviteMembersView(teamId: teamId),
+    );
+  }
+}
+
+class _InviteMembersView extends StatelessWidget {
+  const _InviteMembersView({required this.teamId});
+
+  final String teamId;
+
   void _goBack(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
+    if (context.canGoBack()) {
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.teamMembers(teamId));
+      context.goTo<void>(RouteNames.teamMembers(teamId));
     }
   }
 
@@ -45,9 +65,10 @@ class InviteMembersScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final invite = ref.watch(teamInviteProvider(teamId));
+    final cubit = context.watch<TeamInviteCubit>();
+    final invite = cubit.state;
     final data = invite.value;
     final link = data == null ? null : inviteLinkFor(data.code);
 
@@ -66,12 +87,13 @@ class InviteMembersScreen extends ConsumerWidget {
       children: <Widget>[
         invite.when(
           loading: () => const LoadingSkeleton(rows: 2),
-          error: (error, _) => TeamsLoadError(
+          error: (error) => TeamsLoadError(
             message: error is ApiError ? apiErrorMessage(l10n, error) : null,
-            onRetry: () => ref.invalidate(teamInviteProvider(teamId)),
+            onRetry: cubit.load,
             secondary: AppLinkButton(
               label: l10n.teams_membersTitle,
-              onPressed: () => context.go(RouteNames.teamMembers(teamId)),
+              onPressed: () =>
+                  context.goTo<void>(RouteNames.teamMembers(teamId)),
             ),
           ),
           data: (invite) => Column(

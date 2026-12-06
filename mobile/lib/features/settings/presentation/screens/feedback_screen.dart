@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
 import 'package:tandem/core/utils/validators.dart';
@@ -14,14 +14,14 @@ import 'package:tandem/core/widgets/segmented_filter.dart';
 import 'package:tandem/features/settings/data/feedback_repository.dart';
 
 /// Screen 058: a problem, an idea or something else, in a few words.
-class FeedbackScreen extends ConsumerStatefulWidget {
+class FeedbackScreen extends StatefulWidget {
   const FeedbackScreen({super.key});
 
   @override
-  ConsumerState<FeedbackScreen> createState() => _FeedbackScreenState();
+  State<FeedbackScreen> createState() => _FeedbackScreenState();
 }
 
-class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
+class _FeedbackScreenState extends State<FeedbackScreen> {
   final TextEditingController _message = TextEditingController();
   FeedbackKind _kind = FeedbackKind.idea;
   bool _sending = false;
@@ -32,18 +32,24 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     super.dispose();
   }
 
-  bool get _canSend => validateFeedbackMessage(_message.text) == null && !_sending;
+  bool get _canSend =>
+      validateFeedbackMessage(_message.text) == null && !_sending;
 
   Future<void> _send() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    final feedbackRepository = context.read<FeedbackRepository>();
     setState(() => _sending = true);
     try {
-      await ref.read(feedbackRepositoryProvider).send(kind: _kind, message: _message.text);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.settings_feedbackThanks)));
-      if (mounted) context.pop();
+      await feedbackRepository.send(kind: _kind, message: _message.text);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settings_feedbackThanks)),
+      );
+      if (mounted) context.goBack<void>();
     } on ApiError catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(l10n, error))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(apiErrorMessage(l10n, error))),
+      );
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -55,7 +61,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final type = context.type;
     return AppScaffold(
       title: l10n.settings_feedbackTitle,
-      onBack: context.pop,
+      onBack: context.goBack,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

@@ -1,10 +1,13 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
 import 'package:tandem/core/mock/mock_errors.dart';
 import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/core/state/subscriptions_mixin.dart';
 import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 
@@ -55,26 +58,45 @@ String extractInviteCodeFromLink(String link) {
 
 /// Joins a team with a code or a link, makes it the active team and tells the
 /// screen it may move on.
-class JoinTeamController extends Notifier<JoinTeamState> {
-  int _epoch = 0;
-
-  @override
-  JoinTeamState build() {
-    // A different account starts from a clean form.
-    ref.watch(signedInUserProvider.select((u) => u?.id));
-    _epoch++;
-    return const JoinTeamState();
+class JoinTeamCubit extends Cubit<JoinTeamState>
+    with SubscriptionsMixin<JoinTeamState> {
+  JoinTeamCubit({
+    required TeamRepository repository,
+    required AuthCubit authCubit,
+    required ActiveTeamCubit activeTeamCubit,
+    required MyTeamsCubit myTeamsCubit,
+  }) : _repository = repository,
+       _authCubit = authCubit,
+       _activeTeamCubit = activeTeamCubit,
+       _myTeamsCubit = myTeamsCubit,
+       _lastUserId = authCubit.state.user?.id,
+       super(const JoinTeamState()) {
+    track(
+      authCubit.stream.listen((auth) {
+        final nextUserId = auth.user?.id;
+        if (nextUserId == _lastUserId) return;
+        _lastUserId = nextUserId;
+        _epoch++;
+        if (!isClosed) emit(const JoinTeamState());
+      }),
+    );
   }
 
+  final TeamRepository _repository;
+  final AuthCubit _authCubit;
+  final ActiveTeamCubit _activeTeamCubit;
+  final MyTeamsCubit _myTeamsCubit;
+
+  String? _lastUserId;
+  int _epoch = 0;
+
   bool _stale(int epoch, String userId) =>
-      !ref.mounted ||
-      epoch != _epoch ||
-      ref.read(signedInUserProvider)?.id != userId;
+      isClosed || epoch != _epoch || _authCubit.state.user?.id != userId;
 
   /// Called when the person edits either field.
   void clearMessages() {
     if (state.error == null && state.codeIssue == null) return;
-    state = JoinTeamState(submitting: state.submitting);
+    emit(JoinTeamState(submitting: state.submitting));
   }
 
   /// Returns the team when it was joined and made active, or null when nothing
@@ -92,30 +114,30 @@ class JoinTeamController extends Notifier<JoinTeamState> {
     final raw = useLink ? extractInviteCodeFromLink(link) : code;
 
     if (validateInviteCode(raw) != null) {
-      state = JoinTeamState(
-        codeIssue: JoinCodeIssue.invalid,
-        issueOnLink: useLink,
+      emit(
+        JoinTeamState(codeIssue: JoinCodeIssue.invalid, issueOnLink: useLink),
       );
       return null;
     }
-    final user = ref.read(signedInUserProvider);
+    final user = _authCubit.state.user;
     if (user == null) return null;
 
     final epoch = _epoch;
-    state = const JoinTeamState(submitting: true);
+    emit(const JoinTeamState(submitting: true));
     try {
-      final joined = await ref
-          .read(teamRepositoryProvider)
-          .joinTeam(userId: user.id, inviteCode: raw);
+      final joined = await _repository.joinTeam(
+        userId: user.id,
+        inviteCode: raw,
+      );
       if (_stale(epoch, user.id)) return null;
 
-      ref.read(activeTeamProvider.notifier).select(joined);
-      ref.invalidate(myTeamsControllerProvider);
-      state = const JoinTeamState();
+      _activeTeamCubit.select(joined);
+      unawaited(_myTeamsCubit.load());
+      emit(const JoinTeamState());
       return joined;
     } on ApiError catch (error) {
       if (_stale(epoch, user.id)) return null;
-      state = switch (error.code) {
+      emit(switch (error.code) {
         codeInvalidInviteCode => JoinTeamState(
           codeIssue: JoinCodeIssue.invalid,
           issueOnLink: useLink,
@@ -125,17 +147,12 @@ class JoinTeamController extends Notifier<JoinTeamState> {
           issueOnLink: useLink,
         ),
         _ => JoinTeamState(error: error),
-      };
+      });
       return null;
     } on Object {
       if (_stale(epoch, user.id)) return null;
-      state = const JoinTeamState(error: ApiError(kind: ApiErrorKind.unknown));
+      emit(const JoinTeamState(error: ApiError(kind: ApiErrorKind.unknown)));
       return null;
     }
   }
 }
-
-final joinTeamControllerProvider =
-    NotifierProvider.autoDispose<JoinTeamController, JoinTeamState>(
-      JoinTeamController.new,
-    );

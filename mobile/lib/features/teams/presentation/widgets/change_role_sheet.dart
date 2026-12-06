@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
@@ -24,26 +23,26 @@ import 'package:tandem/features/teams/presentation/widgets/role_option_tile.dart
 /// null when it was dismissed.
 Future<MemberActionOutcome?> showChangeRoleSheet({
   required BuildContext context,
-  required String teamId,
+  required TeamMembersCubit cubit,
   required TeamMemberView member,
 }) {
   return showAppSheet<MemberActionOutcome>(
     context: context,
-    builder: (_) => _ChangeRoleContent(teamId: teamId, member: member),
+    builder: (_) => _ChangeRoleContent(cubit: cubit, member: member),
   );
 }
 
-class _ChangeRoleContent extends ConsumerStatefulWidget {
-  const _ChangeRoleContent({required this.teamId, required this.member});
+class _ChangeRoleContent extends StatefulWidget {
+  const _ChangeRoleContent({required this.cubit, required this.member});
 
-  final String teamId;
+  final TeamMembersCubit cubit;
   final TeamMemberView member;
 
   @override
-  ConsumerState<_ChangeRoleContent> createState() => _ChangeRoleContentState();
+  State<_ChangeRoleContent> createState() => _ChangeRoleContentState();
 }
 
-class _ChangeRoleContentState extends ConsumerState<_ChangeRoleContent> {
+class _ChangeRoleContentState extends State<_ChangeRoleContent> {
   late Role _selected = widget.member.role;
   bool _saving = false;
   ApiError? _error;
@@ -55,9 +54,10 @@ class _ChangeRoleContentState extends ConsumerState<_ChangeRoleContent> {
       _error = null;
     });
     try {
-      await ref
-          .read(teamMembersControllerProvider(widget.teamId).notifier)
-          .changeRole(memberId: widget.member.userId, role: _selected);
+      await widget.cubit.changeRole(
+        memberId: widget.member.userId,
+        role: _selected,
+      );
       if (!mounted) return;
       Navigator.of(context).pop(MemberActionOutcome.roleChanged);
     } on ApiError catch (error) {

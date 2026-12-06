@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -22,10 +22,10 @@ class RolesInfoScreen extends StatelessWidget {
       title: l10n.teams_rolesInfoTitle,
       subtitle: l10n.teams_rolesInfoIntro,
       onBack: () {
-        if (context.canPop()) {
-          context.pop();
+        if (context.canGoBack()) {
+          context.goBack<void>();
         } else {
-          context.go(RouteNames.home);
+          context.goTo<void>(RouteNames.home);
         }
       },
       actions: const <Widget>[],

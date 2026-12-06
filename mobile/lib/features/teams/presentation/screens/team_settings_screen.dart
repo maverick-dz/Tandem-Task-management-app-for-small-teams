@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/error_messages.dart';
 import 'package:tandem/core/permissions/permission.dart';
 import 'package:tandem/core/permissions/role_permissions.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/app_text_field.dart';
 import 'package:tandem/core/widgets/info_banner.dart';
 import 'package:tandem/core/widgets/loading_skeleton.dart';
+import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/joined_team_provider.dart';
+import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 import 'package:tandem/features/teams/presentation/state/team_settings_controller.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_load_error.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
@@ -25,26 +28,54 @@ import 'package:tandem/features/teams/presentation/widgets/teams_snack.dart';
 /// The design also shows "Leave team" and "Delete team". They are left out on
 /// purpose: leaving, archiving and deleting are not in version 1 (contract
 /// U-14), and the repository has no such operations. See the batch notes.
-///
-/// The team is loaded with [joinedTeamProvider] (any team of the person, by
-/// id), which the "You joined" screen uses too.
-class TeamSettingsScreen extends ConsumerWidget {
+class TeamSettingsScreen extends StatelessWidget {
   const TeamSettingsScreen({required this.teamId, super.key});
 
   final String teamId;
 
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<JoinedTeamCubit>(
+          create: (context) => JoinedTeamCubit(
+            teamId: teamId,
+            repository: context.read<TeamRepository>(),
+            authCubit: context.read<AuthCubit>(),
+          ),
+        ),
+        BlocProvider<TeamSettingsCubit>(
+          create: (context) => TeamSettingsCubit(
+            teamId: teamId,
+            repository: context.read<TeamRepository>(),
+            authCubit: context.read<AuthCubit>(),
+            myTeamsCubit: context.read<MyTeamsCubit>(),
+          ),
+        ),
+      ],
+      child: _TeamSettingsView(teamId: teamId),
+    );
+  }
+}
+
+class _TeamSettingsView extends StatelessWidget {
+  const _TeamSettingsView({required this.teamId});
+
+  final String teamId;
+
   void _goBack(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
+    if (context.canGoBack()) {
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.teamMembers(teamId));
+      context.goTo<void>(RouteNames.teamMembers(teamId));
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final team = ref.watch(joinedTeamProvider(teamId));
+    final cubit = context.watch<JoinedTeamCubit>();
+    final team = cubit.state;
 
     return team.when(
       loading: () => TeamsPage(
@@ -53,17 +84,17 @@ class TeamSettingsScreen extends ConsumerWidget {
         actions: const <Widget>[],
         children: const <Widget>[LoadingSkeleton(rows: 1)],
       ),
-      error: (error, _) => TeamsPage(
+      error: (error) => TeamsPage(
         title: l10n.teams_settingsTitle,
         onBack: () => _goBack(context),
         actions: const <Widget>[],
         children: <Widget>[
           TeamsLoadError(
             message: error is ApiError ? apiErrorMessage(l10n, error) : null,
-            onRetry: () => ref.invalidate(joinedTeamProvider(teamId)),
+            onRetry: cubit.load,
             secondary: AppLinkButton(
               label: l10n.teams_switcherTitle,
-              onPressed: () => context.go(RouteNames.teamSwitcher),
+              onPressed: () => context.goTo<void>(RouteNames.teamSwitcher),
             ),
           ),
         ],
@@ -78,17 +109,17 @@ class TeamSettingsScreen extends ConsumerWidget {
   }
 }
 
-class _SettingsForm extends ConsumerStatefulWidget {
+class _SettingsForm extends StatefulWidget {
   const _SettingsForm({required this.team, required this.onBack, super.key});
 
   final TeamWithRole team;
   final VoidCallback onBack;
 
   @override
-  ConsumerState<_SettingsForm> createState() => _SettingsFormState();
+  State<_SettingsForm> createState() => _SettingsFormState();
 }
 
-class _SettingsFormState extends ConsumerState<_SettingsForm> {
+class _SettingsFormState extends State<_SettingsForm> {
   late final TextEditingController _name = TextEditingController(
     text: widget.team.name,
   );
@@ -100,9 +131,10 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   }
 
   Future<void> _save() async {
-    final saved = await ref
-        .read(teamSettingsControllerProvider(widget.team.id).notifier)
-        .save(name: _name.text, purpose: widget.team.team.purpose);
+    final saved = await context.read<TeamSettingsCubit>().save(
+      name: _name.text,
+      purpose: widget.team.team.purpose,
+    );
     if (saved == null || !mounted) return;
     showTeamsSnack(context, context.l10n.teams_settingsSaved);
   }
@@ -110,9 +142,8 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final id = widget.team.id;
-    final state = ref.watch(teamSettingsControllerProvider(id));
-    final controller = ref.read(teamSettingsControllerProvider(id).notifier);
+    final cubit = context.watch<TeamSettingsCubit>();
+    final state = cubit.state;
     final allowed = can(widget.team.role, Permission.manageTeam);
     final error = state.error;
 
@@ -154,7 +185,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             errorText: state.nameIssue == null
                 ? null
                 : l10n.teams_errorNameInvalid,
-            onChanged: (_) => controller.clearMessages(),
+            onChanged: (_) => cubit.clearMessages(),
           ),
         ],
       ],

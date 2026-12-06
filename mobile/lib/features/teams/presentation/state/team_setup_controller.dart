@@ -1,4 +1,6 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
@@ -6,6 +8,7 @@ import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/core/state/subscriptions_mixin.dart';
 import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 
@@ -27,16 +30,37 @@ class TeamSetupState {
 }
 
 /// Creates a team, makes it the active one and tells the screen it may move on.
-class TeamSetupController extends Notifier<TeamSetupState> {
-  int _epoch = 0;
-
-  @override
-  TeamSetupState build() {
-    // A different account starts from a clean form.
-    ref.watch(signedInUserProvider.select((u) => u?.id));
-    _epoch++;
-    return const TeamSetupState();
+class TeamSetupCubit extends Cubit<TeamSetupState>
+    with SubscriptionsMixin<TeamSetupState> {
+  TeamSetupCubit({
+    required TeamRepository repository,
+    required AuthCubit authCubit,
+    required ActiveTeamCubit activeTeamCubit,
+    required MyTeamsCubit myTeamsCubit,
+  }) : _repository = repository,
+       _authCubit = authCubit,
+       _activeTeamCubit = activeTeamCubit,
+       _myTeamsCubit = myTeamsCubit,
+       _lastUserId = authCubit.state.user?.id,
+       super(const TeamSetupState()) {
+    track(
+      authCubit.stream.listen((auth) {
+        final nextUserId = auth.user?.id;
+        if (nextUserId == _lastUserId) return;
+        _lastUserId = nextUserId;
+        _epoch++;
+        if (!isClosed) emit(const TeamSetupState());
+      }),
+    );
   }
+
+  final TeamRepository _repository;
+  final AuthCubit _authCubit;
+  final ActiveTeamCubit _activeTeamCubit;
+  final MyTeamsCubit _myTeamsCubit;
+
+  String? _lastUserId;
+  int _epoch = 0;
 
   TeamSetupState _next({
     bool submitting = false,
@@ -50,19 +74,17 @@ class TeamSetupController extends Notifier<TeamSetupState> {
   );
 
   bool _stale(int epoch, String userId) =>
-      !ref.mounted ||
-      epoch != _epoch ||
-      ref.read(signedInUserProvider)?.id != userId;
+      isClosed || epoch != _epoch || _authCubit.state.user?.id != userId;
 
   void selectPurpose(TeamPurpose purpose) {
     if (state.submitting) return;
-    state = TeamSetupState(purpose: purpose);
+    emit(TeamSetupState(purpose: purpose));
   }
 
   /// Called when the person edits the name.
   void clearMessages() {
     if (state.error == null && state.nameIssue == null) return;
-    state = _next(submitting: state.submitting);
+    emit(_next(submitting: state.submitting));
   }
 
   /// Returns the new team when it was created and made active, or null when
@@ -73,17 +95,16 @@ class TeamSetupController extends Notifier<TeamSetupState> {
 
     final issue = validateTeamName(name);
     if (issue != null) {
-      state = _next(nameIssue: issue);
+      emit(_next(nameIssue: issue));
       return null;
     }
-    final user = ref.read(signedInUserProvider);
+    final user = _authCubit.state.user;
     if (user == null) return null;
 
     final epoch = _epoch;
-    final repository = ref.read(teamRepositoryProvider);
-    state = _next(submitting: true);
+    emit(_next(submitting: true));
     try {
-      final team = await repository.createTeam(
+      final team = await _repository.createTeam(
         userId: user.id,
         name: name.trim(),
         purpose: state.purpose,
@@ -94,7 +115,7 @@ class TeamSetupController extends Notifier<TeamSetupState> {
       // create it twice: fall back to what the creator is, an Admin of one.
       var created = TeamWithRole(team: team, role: Role.admin, memberCount: 1);
       try {
-        final teams = await repository.listMyTeams(userId: user.id);
+        final teams = await _repository.listMyTeams(userId: user.id);
         if (_stale(epoch, user.id)) return null;
         for (final candidate in teams) {
           if (candidate.id == team.id) created = candidate;
@@ -103,23 +124,18 @@ class TeamSetupController extends Notifier<TeamSetupState> {
         if (_stale(epoch, user.id)) return null;
       }
 
-      ref.read(activeTeamProvider.notifier).select(created);
-      ref.invalidate(myTeamsControllerProvider);
-      state = _next();
+      _activeTeamCubit.select(created);
+      unawaited(_myTeamsCubit.load());
+      emit(_next());
       return created;
     } on ApiError catch (error) {
       if (_stale(epoch, user.id)) return null;
-      state = _next(error: error);
+      emit(_next(error: error));
       return null;
     } on Object {
       if (_stale(epoch, user.id)) return null;
-      state = _next(error: const ApiError(kind: ApiErrorKind.unknown));
+      emit(_next(error: const ApiError(kind: ApiErrorKind.unknown)));
       return null;
     }
   }
 }
-
-final teamSetupControllerProvider =
-    NotifierProvider.autoDispose<TeamSetupController, TeamSetupState>(
-      TeamSetupController.new,
-    );

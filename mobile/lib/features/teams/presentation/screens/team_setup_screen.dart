@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/active_team.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -11,6 +13,8 @@ import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/app_chip.dart';
 import 'package:tandem/core/widgets/app_text_field.dart';
 import 'package:tandem/core/widgets/info_banner.dart';
+import 'package:tandem/features/teams/data/team_repository.dart';
+import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 import 'package:tandem/features/teams/presentation/state/team_setup_controller.dart';
 import 'package:tandem/features/teams/presentation/widgets/team_labels.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
@@ -21,14 +25,31 @@ import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
 /// The design also shows a "Skip" link. It is left out on purpose: a person
 /// with no team is sent back to this screen by the route guard (rule 4), so
 /// skipping would only loop. See the batch notes.
-class TeamSetupScreen extends ConsumerStatefulWidget {
+class TeamSetupScreen extends StatelessWidget {
   const TeamSetupScreen({super.key});
 
   @override
-  ConsumerState<TeamSetupScreen> createState() => _TeamSetupScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider<TeamSetupCubit>(
+      create: (context) => TeamSetupCubit(
+        repository: context.read<TeamRepository>(),
+        authCubit: context.read<AuthCubit>(),
+        activeTeamCubit: context.read<ActiveTeamCubit>(),
+        myTeamsCubit: context.read<MyTeamsCubit>(),
+      ),
+      child: const _TeamSetupView(),
+    );
+  }
 }
 
-class _TeamSetupScreenState extends ConsumerState<TeamSetupScreen> {
+class _TeamSetupView extends StatefulWidget {
+  const _TeamSetupView();
+
+  @override
+  State<_TeamSetupView> createState() => _TeamSetupViewState();
+}
+
+class _TeamSetupViewState extends State<_TeamSetupView> {
   final TextEditingController _name = TextEditingController();
 
   @override
@@ -38,24 +59,24 @@ class _TeamSetupScreenState extends ConsumerState<TeamSetupScreen> {
   }
 
   Future<void> _submit() async {
-    final created = await ref
-        .read(teamSetupControllerProvider.notifier)
-        .submit(name: _name.text);
+    final created = await context.read<TeamSetupCubit>().submit(
+      name: _name.text,
+    );
     if (created == null || !mounted) return;
-    context.go(RouteNames.home);
+    await context.goTo<void>(RouteNames.home);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = ref.watch(teamSetupControllerProvider);
-    final controller = ref.read(teamSetupControllerProvider.notifier);
+    final cubit = context.watch<TeamSetupCubit>();
+    final state = cubit.state;
     final error = state.error;
 
     return TeamsPage(
       title: l10n.teams_setupTitle,
       subtitle: l10n.teams_setupSubtitle,
-      onBack: context.canPop() ? context.pop : null,
+      onBack: context.canGoBack() ? context.goBack : null,
       actions: <Widget>[
         AppButton(
           label: l10n.teams_createAction,
@@ -88,7 +109,7 @@ class _TeamSetupScreenState extends ConsumerState<TeamSetupScreen> {
               selected: false,
               onTap: state.submitting
                   ? null
-                  : () => context.pushReplacement(RouteNames.joinTeam),
+                  : () => context.replaceWith<void, void>(RouteNames.joinTeam),
             ),
           ],
         ),
@@ -103,7 +124,7 @@ class _TeamSetupScreenState extends ConsumerState<TeamSetupScreen> {
           errorText: state.nameIssue == null
               ? null
               : l10n.teams_errorNameInvalid,
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
         ),
         const SizedBox(height: AppSpacing.md),
         Semantics(
@@ -126,7 +147,7 @@ class _TeamSetupScreenState extends ConsumerState<TeamSetupScreen> {
                 selected: state.purpose == purpose,
                 onTap: state.submitting
                     ? null
-                    : () => controller.selectPurpose(purpose),
+                    : () => cubit.selectPurpose(purpose),
               ),
           ],
         ),

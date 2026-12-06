@@ -29,6 +29,7 @@ import 'package:tandem/features/settings/data/feedback_repository.dart';
 import 'package:tandem/features/settings/data/profile_repository.dart';
 import 'package:tandem/features/tasks/data/board_repository.dart';
 import 'package:tandem/features/teams/data/team_repository.dart';
+import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 
 /// Provides repositories and app-lifetime Cubits from [AppDependencies].
 class AppProviders extends StatelessWidget {
@@ -142,6 +143,13 @@ class AppProviders extends StatelessWidget {
           ),
           BlocProvider<PasswordChangedNoticeCubit>(
             create: (_) => PasswordChangedNoticeCubit(),
+          ),
+          BlocProvider<MyTeamsCubit>(
+            create: (context) => MyTeamsCubit(
+              repository: d.teamRepository,
+              authCubit: context.read<AuthCubit>(),
+              activeTeamCubit: context.read<ActiveTeamCubit>(),
+            ),
           ),
         ],
         child: RepositoryProvider<ConsentSync>(
