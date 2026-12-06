@@ -2,6 +2,7 @@ import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/permissions/permission.dart';
 import 'package:tandem/core/permissions/role_permissions.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 
 /// Public screens: reachable signed in or out.
@@ -52,17 +53,6 @@ const Map<String, Permission> _permissionByPattern = <String, Permission>{
 List<String> _segments(String path) =>
     path.split('/').where((s) => s.isNotEmpty).toList();
 
-/// Whether [path] fits [pattern], where `:name` stands for any one segment.
-bool _matches(String path, String pattern) {
-  final a = _segments(path);
-  final b = _segments(pattern);
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (!b[i].startsWith(':') && a[i] != b[i]) return false;
-  }
-  return true;
-}
-
 String? _teamIdOf(String path) {
   final parts = _segments(path);
   return parts.length >= 2 ? parts[1] : null;
@@ -70,7 +60,7 @@ String? _teamIdOf(String path) {
 
 String? _firstMatch(String path, Iterable<String> patterns) {
   for (final pattern in patterns) {
-    if (_matches(path, pattern)) return pattern;
+    if (matchPattern(path, pattern) != null) return pattern;
   }
   return null;
 }
