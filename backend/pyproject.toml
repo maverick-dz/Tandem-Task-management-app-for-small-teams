@@ -7,7 +7,6 @@ dependencies = [
   "uvicorn[standard]",
   "sqlalchemy[asyncio]",
   "asyncpg",
-  "alembic",
   "pydantic-settings",
   "pyjwt",
   "argon2-cffi",

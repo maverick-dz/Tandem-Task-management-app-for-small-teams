@@ -1,9 +1,13 @@
-"""Importing this package registers every table with `Base.metadata` (Alembic needs that)."""
+"""Importing this package registers every table with `Base.metadata`.
+
+`app.db.init_db` and the test fixtures create the tables from it.
+"""
 
 from app.models.consent import Consent
 from app.models.device_token import DeviceToken
 from app.models.feedback import Feedback
 from app.models.notification import Notification
+from app.models.password_reset_token import PasswordResetToken
 from app.models.sync_operation import SyncOperation
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
@@ -16,6 +20,7 @@ __all__ = [
     "DeviceToken",
     "Feedback",
     "Notification",
+    "PasswordResetToken",
     "SyncOperation",
     "Task",
     "TaskAssignee",

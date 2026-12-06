@@ -2,7 +2,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.v1 import device_tokens, feedback, sync, task_status, users
+from app.api.v1 import (
+    auth,
+    device_tokens,
+    feedback,
+    members,
+    notifications,
+    sync,
+    task_status,
+    tasks,
+    teams,
+    users,
+)
 from app.core.config import settings
 from app.core.errors import register_error_handlers
 from app.workers.scheduler import register_jobs, scheduler
@@ -29,7 +40,18 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# One line per router. Each owner adds theirs here (R: auth, teams, notifications;
-# N: tasks).
-for module in (users, feedback, task_status, device_tokens, sync):
+# One line per router. The contract routers (auth, teams, members, tasks, notifications)
+# answer 501 NOT_IMPLEMENTED until their bodies are written; the rest work.
+for module in (
+    auth,
+    users,
+    teams,
+    members,
+    tasks,
+    task_status,
+    notifications,
+    device_tokens,
+    feedback,
+    sync,
+):
     app.include_router(module.router, prefix="/api/v1")

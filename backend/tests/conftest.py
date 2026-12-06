@@ -2,7 +2,6 @@ import os
 
 # Set before the app is imported: tests never touch Neon or a developer's .env.
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///:memory:"
-os.environ["DATABASE_URL_DIRECT"] = "sqlite+aiosqlite:///:memory:"
 os.environ["JWT_SECRET"] = "test-secret-with-at-least-thirty-two-bytes"
 os.environ["RUN_SCHEDULER"] = "false"
 os.environ["FIREBASE_CREDENTIALS_PATH"] = ""

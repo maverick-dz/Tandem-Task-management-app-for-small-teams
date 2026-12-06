@@ -1,8 +1,8 @@
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
-# Stable constraint names keep Alembic autogenerate quiet and let a later
-# migration drop a constraint by name.
+# Stable constraint names, so a constraint can be dropped by name with plain SQL
+# on Neon (there is no migration tool: the schema comes from these models).
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",

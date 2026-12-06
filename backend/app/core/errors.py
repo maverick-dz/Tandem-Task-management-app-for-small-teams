@@ -21,6 +21,12 @@ class ErrorCode(str, enum.Enum):
     NOT_ASSIGNEE = "NOT_ASSIGNEE"
     TASK_CONFLICT = "TASK_CONFLICT"
     PLAN_REQUIRED = "PLAN_REQUIRED"
+    # Teams and sign-in flows of the app (the app's `mock_errors.dart` already uses them).
+    INVALID_INVITE_CODE = "INVALID_INVITE_CODE"  # badly formed or unknown: they look the same
+    ALREADY_MEMBER = "ALREADY_MEMBER"
+    RESET_LINK_INVALID = "RESET_LINK_INVALID"
+    # An endpoint whose contract is written but whose code is not. Remove with the last stub.
+    NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
 
 
 class AppError(Exception):
@@ -55,6 +61,15 @@ def register_error_handlers(app: FastAPI) -> None:
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
         body = {"code": exc.code.value, "message": exc.message, "detail": exc.detail}
         return JSONResponse(status_code=exc.status_code, content=jsonable_encoder(body))
+
+    @app.exception_handler(NotImplementedError)
+    async def _not_implemented(_: Request, exc: NotImplementedError) -> JSONResponse:
+        body = {
+            "code": ErrorCode.NOT_IMPLEMENTED.value,
+            "message": "Not implemented yet.",
+            "detail": {},
+        }
+        return JSONResponse(status_code=501, content=body)
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
