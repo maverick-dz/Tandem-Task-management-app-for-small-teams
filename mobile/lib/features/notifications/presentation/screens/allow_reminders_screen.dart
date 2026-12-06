@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/notifications/push_registration.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -13,20 +13,19 @@ import 'package:tandem/core/widgets/app_scaffold.dart';
 
 /// Screen 056: asked once, after the first sign in, never at launch. Declining
 /// is fine: deadlines stay visible in the app and the Alerts list still fills.
-class AllowRemindersScreen extends ConsumerStatefulWidget {
+class AllowRemindersScreen extends StatefulWidget {
   const AllowRemindersScreen({super.key});
 
   @override
-  ConsumerState<AllowRemindersScreen> createState() =>
-      _AllowRemindersScreenState();
+  State<AllowRemindersScreen> createState() => _AllowRemindersScreenState();
 }
 
-class _AllowRemindersScreenState extends ConsumerState<AllowRemindersScreen> {
+class _AllowRemindersScreenState extends State<AllowRemindersScreen> {
   bool _busy = false;
 
   Future<void> _allow() async {
     setState(() => _busy = true);
-    final push = ref.read(pushRegistrationProvider);
+    final push = context.read<PushRegistration>();
     try {
       final granted = await push.requestPermission();
       if (granted) await push.register();
@@ -37,8 +36,8 @@ class _AllowRemindersScreenState extends ConsumerState<AllowRemindersScreen> {
   }
 
   Future<void> _leave() async {
-    await ref.read(settingsProvider.notifier).markReminderPromptSeen();
-    if (mounted) context.go(RouteNames.home);
+    await context.read<SettingsCubit>().markReminderPromptSeen();
+    if (mounted) await context.goTo<void>(RouteNames.home);
   }
 
   @override

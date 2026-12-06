@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
 import 'package:tandem/core/domain/models/alert_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -27,14 +28,14 @@ import 'package:tandem/features/notifications/presentation/widgets/alerts_snack.
 ///
 /// Pull to refresh loads again. If a refresh fails, the list on screen stays
 /// and a short message says so.
-class AlertsScreen extends ConsumerStatefulWidget {
+class AlertsScreen extends StatefulWidget {
   const AlertsScreen({super.key});
 
   @override
-  ConsumerState<AlertsScreen> createState() => _AlertsScreenState();
+  State<AlertsScreen> createState() => _AlertsScreenState();
 }
 
-class _AlertsScreenState extends ConsumerState<AlertsScreen> {
+class _AlertsScreenState extends State<AlertsScreen> {
   /// A change is in flight: further taps are ignored until it ends.
   bool _busy = false;
 
@@ -42,15 +43,16 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   void initState() {
     super.initState();
     // Opening the screen again shows what arrived since. Only when a list is
-    // already there: the first load is the provider's own, and a failed first
+    // already there: the first load is the cubit's own, and a failed first
     // load must stay a failure that the person can retry.
     WidgetsBinding.instance.addPostFrameCallback((_) => _refreshQuietly());
   }
 
   Future<void> _refreshQuietly() async {
-    if (!mounted || !ref.read(alertsControllerProvider).hasValue) return;
+    final cubit = context.read<AlertsCubit>();
+    if (!mounted || !cubit.state.hasValue) return;
     try {
-      await ref.read(alertsControllerProvider.notifier).reload();
+      await cubit.reload();
     } on Object {
       // Keep showing what is already loaded.
     }
@@ -58,7 +60,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
   Future<void> _pullToRefresh() async {
     try {
-      await ref.read(alertsControllerProvider.notifier).reload();
+      await context.read<AlertsCubit>().reload();
     } on ApiError catch (error) {
       if (!mounted) return;
       showAlertsSnack(context, apiErrorMessage(context.l10n, error));
@@ -69,7 +71,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await ref.read(alertsControllerProvider.notifier).markAllRead();
+      await context.read<AlertsCubit>().markAllRead();
     } on ApiError catch (error) {
       if (mounted) {
         showAlertsSnack(context, apiErrorMessage(context.l10n, error));
@@ -82,10 +84,11 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   Future<void> _open(AlertView alert) async {
     if (_busy) return;
     setState(() => _busy = true);
+    final cubit = context.read<AlertsCubit>();
     var marked = true;
     try {
       if (!alert.isRead) {
-        await ref.read(alertsControllerProvider.notifier).markRead(alert.id);
+        await cubit.markRead(alert.id);
       }
     } on ApiError catch (error) {
       marked = false;
@@ -96,24 +99,24 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       if (mounted) setState(() => _busy = false);
     }
     if (!marked || !mounted) return;
-    final teamIds =
-        ref.read(alertsControllerProvider).value?.teamIds ?? const <String>{};
+    final teamIds = cubit.state.value?.teamIds ?? const <String>{};
     final target = alertTarget(alert, teamIds);
-    if (target != null) await context.push<void>(target);
+    if (target != null) await context.pushTo<void>(target);
   }
 
   void _goBack() {
-    if (context.canPop()) {
-      context.pop();
+    if (context.canGoBack()) {
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.home);
+      context.goTo<void>(RouteNames.home);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final async = ref.watch(alertsControllerProvider);
+    final cubit = context.watch<AlertsCubit>();
+    final async = cubit.state;
 
     return AlertsPage(
       title: l10n.notifications_alertsTitle,
@@ -121,9 +124,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       child: async.when(
         loading: () =>
             ListView(children: const <Widget>[LoadingSkeleton(rows: 4)]),
-        error: (error, _) => AlertsLoadError(
+        error: (error) => AlertsLoadError(
           message: error is ApiError ? apiErrorMessage(l10n, error) : null,
-          onRetry: () => ref.invalidate(alertsControllerProvider),
+          onRetry: cubit.load,
         ),
         data: (data) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,16 +200,16 @@ class _MarkAllButton extends StatelessWidget {
 }
 
 /// The alerts in two groups. A group with nothing in it has no heading.
-class _AlertsList extends ConsumerWidget {
+class _AlertsList extends StatelessWidget {
   const _AlertsList({required this.data, required this.onOpen});
 
   final AlertsState data;
   final void Function(AlertView alert) onOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final now = ref.watch(alertsNowProvider)();
+    final now = context.read<AppDependencies>().alertsNow();
     bool isToday(AlertView a) {
       final local = a.createdAt.toLocal();
       final today = now.toLocal();

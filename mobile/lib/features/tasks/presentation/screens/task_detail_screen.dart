@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:tandem/core/context/auth_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/app_context.dart';
 import 'package:tandem/core/data/task_store.dart';
 import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/models/task_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/network/connectivity.dart';
 import 'package:tandem/core/network/error_messages.dart';
-import 'package:tandem/core/permissions/can_provider.dart';
 import 'package:tandem/core/permissions/permission.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -32,23 +30,23 @@ import 'package:tandem/features/tasks/presentation/widgets/task_completed_sheet.
 ///
 /// Version 1 shows only the status buttons, owner, deadline and reminder
 /// (comments, checklists and attachments are after v1).
-class TaskDetailScreen extends ConsumerStatefulWidget {
+class TaskDetailScreen extends StatefulWidget {
   const TaskDetailScreen({required this.taskId, super.key});
 
   final String taskId;
 
   @override
-  ConsumerState<TaskDetailScreen> createState() => _TaskDetailScreenState();
+  State<TaskDetailScreen> createState() => _TaskDetailScreenState();
 }
 
-class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
+class _TaskDetailScreenState extends State<TaskDetailScreen> {
   bool _busy = false;
 
   void _goBack() {
-    if (context.canPop()) {
-      context.pop();
+    if (context.canGoBack()) {
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.tasks);
+      context.goTo<void>(RouteNames.tasks);
     }
   }
 
@@ -61,14 +59,14 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final previous = task.status;
-    final store = ref.read(taskStoreProvider.notifier);
+    final store = context.read<TaskStoreCubit>();
 
     setState(() => _busy = true);
     try {
       final updated = await store.setStatus(task.id, status);
       if (!mounted) return;
       if (status == TaskStatus.done) {
-        final all = ref.read(taskStoreProvider).value ?? const <TaskView>[];
+        final all = store.state.value ?? const <TaskView>[];
         final done = all.where((t) => t.isDone).length;
         final undo = await showTaskCompletedSheet(
           context,
@@ -106,9 +104,10 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
     if (confirmed != true || !mounted) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    final store = context.read<TaskStoreCubit>();
     setState(() => _busy = true);
     try {
-      await ref.read(taskStoreProvider.notifier).deleteTask(task.id);
+      await store.deleteTask(task.id);
       if (mounted) _goBack();
     } on ApiError catch (error) {
       if (!mounted) return;
@@ -124,11 +123,12 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
-    final user = ref.watch(signedInUserProvider);
-    final canEdit = ref.watch(canProvider(Permission.editTask));
-    final canDelete = ref.watch(canProvider(Permission.deleteTask));
-    final offline = ref.watch(isOnlineProvider).value == false;
-    final tasksAsync = ref.watch(taskStoreProvider);
+    final user = context.watchSignedInUser();
+    final canEdit = context.watchCan(Permission.editTask);
+    final canDelete = context.watchCan(Permission.deleteTask);
+    final offline = context.watchIsOffline();
+    final tasksCubit = context.watch<TaskStoreCubit>();
+    final tasksAsync = tasksCubit.state;
     final currentUserId = user?.id ?? '';
     final currentUserName = user?.fullName ?? '';
 
@@ -144,7 +144,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
               icon: const Icon(Icons.more_horiz, color: AppColors.ink),
               onSelected: (value) {
                 if (value == 'edit') {
-                  context.push(RouteNames.taskEdit(task.id));
+                  context.pushTo<void>(RouteNames.taskEdit(task.id));
                 } else if (value == 'delete') {
                   _deleteTask(task);
                 }
@@ -165,7 +165,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
           : null,
       body: tasksAsync.when(
         loading: () => const LoadingSkeleton(rows: 2),
-        error: (error, _) => Column(
+        error: (error) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             InfoBanner(
@@ -177,7 +177,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
             AppButton(
               label: l10n.common_retry,
               variant: AppButtonVariant.secondary,
-              onPressed: () => ref.invalidate(taskStoreProvider),
+              onPressed: tasksCubit.load,
             ),
           ],
         ),
@@ -426,7 +426,9 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                         icon: Icons.edit_outlined,
                         onPressed: _busy || offline
                             ? null
-                            : () => context.push(RouteNames.taskEdit(task.id)),
+                            : () => context.pushTo<void>(
+                                RouteNames.taskEdit(task.id),
+                              ),
                       ),
                     if (canEdit && canDelete)
                       const SizedBox(height: AppSpacing.xs),
