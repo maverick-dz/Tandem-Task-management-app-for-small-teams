@@ -1,11 +1,8 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/network/session.dart';
 import 'package:tandem/core/network/unauthorized_signal.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
 import 'package:tandem/core/storage/token_storage.dart';
 
 /// The FastAPI base URL. `10.0.2.2` is the host computer seen from the Android
@@ -37,26 +34,6 @@ Dio buildAppDio({
   );
   return dio;
 }
-
-final dioProvider = Provider<Dio>((ref) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: apiBaseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 20),
-      headers: <String, String>{'Accept': 'application/json'},
-    ),
-  );
-  final storage = ref.watch(tokenStorageProvider);
-  dio.interceptors.add(
-    AuthInterceptor(
-      readToken: storage.read,
-      onUnauthorized: () =>
-          unawaited(ref.read(sessionProvider.notifier).expire()),
-    ),
-  );
-  return dio;
-});
 
 /// Adds the bearer token, and tells the session when the server says 401.
 class AuthInterceptor extends Interceptor {

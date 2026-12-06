@@ -1,9 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/network/api_client.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/storage/json_cache.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
 import 'package:tandem/features/tasks/data/models/board_models.dart';
 
 /// A board, and whether it came from the phone's copy instead of the server.
@@ -22,8 +20,8 @@ class BoardLoad {
 /// The board and status calls of the API (`task_status.py`).
 class BoardRepository {
   BoardRepository({required Dio dio, required JsonCache cache})
-      : _dio = dio,
-        _cache = cache;
+    : _dio = dio,
+      _cache = cache;
 
   final Dio _dio;
   final JsonCache _cache;
@@ -69,10 +67,3 @@ class BoardRepository {
     return StatusChangeResult.fromJson(response.data!);
   }
 }
-
-final boardRepositoryProvider = Provider<BoardRepository>(
-  (ref) => BoardRepository(
-    dio: ref.watch(dioProvider),
-    cache: ref.watch(jsonCacheProvider),
-  ),
-);

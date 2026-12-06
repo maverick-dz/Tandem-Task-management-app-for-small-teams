@@ -1,7 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/domain/models/alert_view_model.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
-import 'package:tandem/features/notifications/data/mock_alerts_repository.dart';
 
 /// Everything the Alerts screen needs. Every failure is an `ApiError`.
 ///
@@ -28,11 +25,3 @@ abstract interface class AlertsRepository {
   /// not import each other.
   Future<Set<String>> listMyTeamIds({required String userId});
 }
-
-/// The prototype uses the in-memory mock.
-final alertsRepositoryProvider = Provider<AlertsRepository>(
-  (ref) => MockAlertsRepository(
-    store: ref.watch(mockStoreProvider),
-    controls: ref.watch(mockControlsProvider),
-  ),
-);

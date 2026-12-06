@@ -1,16 +1,18 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
+import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/current_user.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 
 enum AuthStatus { signedOut, signedIn }
 
 /// Who is signed in, as far as the prototype's screens are concerned.
 ///
 /// There is no token here on purpose. This is independent of the network
-/// layer's `sessionProvider`, which the prototype never signs in (it needs a
-/// real token). Only the auth feature writes it.
+/// layer's [SessionCubit], which the prototype never signs in (it needs a real
+/// token). Only the auth feature writes it.
 class AuthState {
   const AuthState.signedOut() : status = AuthStatus.signedOut, user = null;
 
@@ -43,19 +45,24 @@ class AuthState {
 ///
 /// Signing out here does not forget a pending simulated password reset: the
 /// sign-out flow must also call `AuthRepository.signOut()`.
-class AuthNotifier extends Notifier<AuthState> {
-  @override
-  AuthState build() {
-    final settings = ref.read(initialSettingsProvider);
-    final email = settings.signedInEmail;
+class AuthCubit extends Cubit<AuthState> {
+  AuthCubit({SettingsCubit? settings, MockStore? store})
+    : _settings = settings,
+      super(_initialState(settings, store));
+
+  final SettingsCubit? _settings;
+
+  static AuthState _initialState(SettingsCubit? settings, MockStore? store) {
+    if (settings == null || store == null) return const AuthState.signedOut();
+    final initial = settings.state;
+    final email = initial.signedInEmail;
     if (email == null || email.trim().isEmpty) {
       return const AuthState.signedOut();
     }
     try {
-      final store = ref.read(mockStoreProvider);
       var user = store.findUserByEmail(email);
       if (user == null) {
-        final fullName = settings.signedInFullName;
+        final fullName = initial.signedInFullName;
         if (fullName == null || fullName.trim().isEmpty) {
           return const AuthState.signedOut();
         }
@@ -79,19 +86,13 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  void signIn(CurrentUser user) => state = AuthState.signedIn(user);
+  void signIn(CurrentUser user) => emit(AuthState.signedIn(user));
 
   void signOut() {
-    state = const AuthState.signedOut();
-    ref.read(settingsProvider.notifier).clearSignedInUser();
+    emit(const AuthState.signedOut());
+    final settings = _settings;
+    if (settings != null) {
+      unawaited(settings.clearSignedInUser());
+    }
   }
 }
-
-final authStateProvider = NotifierProvider<AuthNotifier, AuthState>(
-  AuthNotifier.new,
-);
-
-/// The signed-in person, or null. Read-only façade for other features.
-final signedInUserProvider = Provider<CurrentUser?>(
-  (ref) => ref.watch(authStateProvider.select((s) => s.user)),
-);
