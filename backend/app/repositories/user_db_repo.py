@@ -1,4 +1,6 @@
 import uuid
+from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,11 +18,17 @@ class UserDBRepo(AbstractUserRepo):
 
     async def get_by_id(self, session: AsyncSession, user_id: uuid.UUID) -> User | None:
         """The person, unless the account is deleted. Used to authenticate a token."""
-        raise NotImplementedError
+        user = await self._table.get_by_id(session, user_id)
+        if user is None or user.deleted_at is not None:
+            return None
+        return user
 
     async def get_by_email(self, session: AsyncSession, email: str) -> User | None:
         """The person with this email (normalised first), unless the account is deleted."""
-        raise NotImplementedError
+        user = await self._table.find_by_email(session, email.strip().lower())
+        if user is None or user.deleted_at is not None:
+            return None
+        return user
 
     async def email_taken(
         self,
@@ -30,7 +38,9 @@ class UserDBRepo(AbstractUserRepo):
         except_user_id: uuid.UUID | None = None,
     ) -> bool:
         """Used by sign-up and by the profile edit."""
-        raise NotImplementedError
+        return await self._table.email_exists(
+            session, email.strip().lower(), except_user_id=except_user_id
+        )
 
     async def create(
         self,
@@ -43,7 +53,13 @@ class UserDBRepo(AbstractUserRepo):
     ) -> User:
         """Adds the account. Two sign-ups racing for one email end in EMAIL_TAKEN (409): the
         unique index decides."""
-        raise NotImplementedError
+        user = User(
+            email=email.strip().lower(),
+            password_hash=password_hash,
+            full_name=full_name,
+            language=language.value,
+        )
+        return await self._table.insert_record(session, user)
 
     async def update_profile(
         self,
@@ -55,11 +71,18 @@ class UserDBRepo(AbstractUserRepo):
     ) -> User:
         """Changes only the fields given. EMAIL_TAKEN (409) when another account has the
         email."""
-        raise NotImplementedError
+        values: dict[str, Any] = {}
+        if full_name is not None:
+            values["full_name"] = full_name
+        if email is not None:
+            values["email"] = email.strip().lower()
+        if not values:
+            return user
+        return await self._table.update_record(session, user, values)
 
     async def set_language(self, session: AsyncSession, user: User, language: Language) -> User:
         """Also the language of push messages."""
-        raise NotImplementedError
+        return await self._table.update_record(session, user, {"language": language.value})
 
     async def set_password_hash(
         self,
@@ -68,9 +91,18 @@ class UserDBRepo(AbstractUserRepo):
         password_hash: str,
     ) -> None:
         """After a password reset."""
-        raise NotImplementedError
+        await self._table.update_record(session, user, {"password_hash": password_hash})
 
     async def anonymise(self, session: AsyncSession, user: User) -> None:
         """Account deletion (Law 18-07): email, name and password hash are replaced and
         `deleted_at` is set. The row stays."""
-        raise NotImplementedError
+        await self._table.update_record(
+            session,
+            user,
+            {
+                "email": f"deleted-{user.id}@deleted.invalid",
+                "full_name": "Deleted user",
+                "password_hash": "",
+                "deleted_at": datetime.now(UTC),
+            },
+        )

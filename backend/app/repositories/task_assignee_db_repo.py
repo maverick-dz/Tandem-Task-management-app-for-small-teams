@@ -21,7 +21,7 @@ class TaskAssigneeDBRepo(AbstractTaskAssigneeRepo):
         user_id: uuid.UUID,
     ) -> TaskAssignee | None:
         """Used to check that the caller owns the task."""
-        raise NotImplementedError
+        return await self._table.find(session, task_id, user_id)
 
     async def assign(
         self,
@@ -33,8 +33,10 @@ class TaskAssigneeDBRepo(AbstractTaskAssigneeRepo):
     ) -> TaskAssignee:
         """Makes the person the assignee and replaces the previous one (one assignee in
         version 1)."""
-        raise NotImplementedError
+        await self._table.delete_for_task(session, task_id)
+        row = TaskAssignee(task_id=task_id, user_id=user_id, status=status.value)
+        return await self._table.insert_record(session, row)
 
     async def delete_for_user(self, session: AsyncSession, user_id: uuid.UUID) -> None:
         """Account deletion."""
-        raise NotImplementedError
+        await self._table.delete_for_user(session, user_id)
