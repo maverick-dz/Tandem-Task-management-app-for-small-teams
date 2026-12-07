@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/app_context.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/network/connectivity.dart';
 import 'package:tandem/core/network/current_user.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -26,28 +26,48 @@ import 'package:tandem/features/tasks/presentation/widgets/task_completed_sheet.
 
 /// Screen 036 (a "should have" feature, spec F10): the same tasks as three
 /// columns. Long-press and drag a card to move it, or tap it for the status sheet.
-class BoardScreen extends ConsumerWidget {
+class BoardScreen extends StatelessWidget {
   const BoardScreen({required this.teamId, super.key});
+
+  final String teamId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<BoardCubit>(
+      create: (context) => BoardCubit(
+        repository: context.read<BoardRepository>(),
+        teamId: teamId,
+      ),
+      child: _BoardView(teamId: teamId),
+    );
+  }
+}
+
+class _BoardView extends StatelessWidget {
+  const _BoardView({required this.teamId});
 
   final String teamId;
 
   Future<void> _move(
     BuildContext context,
-    WidgetRef ref,
     CurrentUser user,
     BoardCardModel card,
     TaskStatus to,
   ) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final controller = ref.read(boardControllerProvider(teamId).notifier);
-    final outcome = await controller.move(cardId: card.id, to: to, currentUserId: user.id);
+    final cubit = context.read<BoardCubit>();
+    final outcome = await cubit.move(
+      cardId: card.id,
+      to: to,
+      currentUserId: user.id,
+    );
 
     switch (outcome.result) {
       case MoveResult.moved:
         final change = outcome.change;
         if (to != TaskStatus.done || change == null || !context.mounted) return;
-        final progress = ref.read(boardControllerProvider(teamId)).value?.board.progress;
+        final progress = cubit.state.value?.board.progress;
         final undo = await showTaskCompletedSheet(
           context,
           taskTitle: card.title,
@@ -57,16 +77,26 @@ class BoardScreen extends ConsumerWidget {
           total: progress?.total ?? 0,
         );
         if (undo ?? false) {
-          await controller.move(cardId: card.id, to: card.status, currentUserId: user.id);
+          await cubit.move(
+            cardId: card.id,
+            to: card.status,
+            currentUserId: user.id,
+          );
         }
       case MoveResult.notAllowed:
-        messenger.showSnackBar(SnackBar(content: Text(l10n.tasks_cannotMoveCard)));
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.tasks_cannotMoveCard)),
+        );
       case MoveResult.conflict:
       case MoveResult.failed:
         final error = outcome.error;
         messenger.showSnackBar(
           SnackBar(
-            content: Text(error == null ? l10n.common_couldNotSave : apiErrorMessage(l10n, error)),
+            content: Text(
+              error == null
+                  ? l10n.common_couldNotSave
+                  : apiErrorMessage(l10n, error),
+            ),
           ),
         );
     }
@@ -74,52 +104,53 @@ class BoardScreen extends ConsumerWidget {
 
   Future<void> _openStatusSheet(
     BuildContext context,
-    WidgetRef ref,
     CurrentUser user,
     BoardCardModel card,
   ) async {
     final chosen = await showChangeStatusSheet(context, current: card.status);
     if (chosen == null || chosen == card.status || !context.mounted) return;
-    await _move(context, ref, user, card, chosen);
+    await _move(context, user, card, chosen);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final user = ref.watch(currentUserProvider);
-    final board = ref.watch(boardControllerProvider(teamId));
-    final offline = ref.watch(isOnlineProvider).value == false;
+    final userCubit = context.watch<CurrentUserCubit>();
+    final boardCubit = context.watch<BoardCubit>();
+    final offline = context.watchIsOffline();
 
-    Widget failure(Object error) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            InfoBanner(
-              text: error is ApiError ? apiErrorMessage(l10n, error) : l10n.common_loadFailed,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppButton(
-              label: l10n.common_retry,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => ref.read(boardControllerProvider(teamId).notifier).refresh(),
-            ),
-          ],
-        );
+    Widget failure(Object error, VoidCallback onRetry) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        InfoBanner(
+          text: error is ApiError
+              ? apiErrorMessage(l10n, error)
+              : l10n.common_loadFailed,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppButton(
+          label: l10n.common_retry,
+          variant: AppButtonVariant.secondary,
+          onPressed: onRetry,
+        ),
+      ],
+    );
 
     return AppScaffold(
       title: l10n.tasks_boardTitle,
-      onBack: context.canPop() ? context.pop : null,
-      body: user.when(
+      onBack: context.canGoBack() ? context.goBack : null,
+      body: userCubit.state.when(
         loading: () => const LoadingSkeleton(),
-        error: (error, _) => failure(error),
-        data: (me) => board.when(
+        error: (error) => failure(error, userCubit.load),
+        data: (me) => boardCubit.state.when(
           loading: () => const LoadingSkeleton(),
-          error: (error, _) => failure(error),
+          error: (error) => failure(error, boardCubit.refresh),
           data: (load) => _BoardBody(
             load: load,
             offline: offline,
             currentUserId: me.id,
-            onDrop: (card, to) => _move(context, ref, me, card, to),
-            onTapCard: (card) => _openStatusSheet(context, ref, me, card),
+            onDrop: (card, to) => _move(context, me, card, to),
+            onTapCard: (card) => _openStatusSheet(context, me, card),
           ),
         ),
       ),
@@ -229,14 +260,18 @@ class _BoardColumn extends StatelessWidget {
                             child: Text(title, style: type.heading(type.lg)),
                           ),
                         ),
-                        _Tag(text: '${cards.length}', background: AppColors.light),
+                        _Tag(
+                          text: '${cards.length}',
+                          background: AppColors.light,
+                        ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Expanded(
                       child: ListView.separated(
                         itemCount: cards.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.sm),
                         itemBuilder: (context, i) => _CardSlot(
                           card: cards[i],
                           canMove: canMoveCard(cards[i], currentUserId),
@@ -256,7 +291,11 @@ class _BoardColumn extends StatelessWidget {
 }
 
 class _CardSlot extends StatelessWidget {
-  const _CardSlot({required this.card, required this.canMove, required this.onTap});
+  const _CardSlot({
+    required this.card,
+    required this.canMove,
+    required this.onTap,
+  });
 
   final BoardCardModel card;
   final bool canMove;
@@ -302,13 +341,17 @@ class _BoardCard extends StatelessWidget {
     final assignee = card.assignee;
     final tint = assignee == null
         ? AppColors.paper3
-        : _tints[assignee.id.codeUnits.fold<int>(0, (a, b) => a + b) % _tints.length];
+        : _tints[assignee.id.codeUnits.fold<int>(0, (a, b) => a + b) %
+              _tints.length];
 
     final Widget when;
     if (card.isOverdue) {
       when = _Tag(text: l10n.tasks_overdueTag, background: AppColors.late);
     } else if (card.dueTomorrow) {
-      when = _Tag(text: l10n.tasks_dueTomorrowTag, background: AppColors.paper3);
+      when = _Tag(
+        text: l10n.tasks_dueTomorrowTag,
+        background: AppColors.paper3,
+      );
     } else {
       when = AppText(dates.stub(card.deadline.toLocal()), style: type.mono());
     }
@@ -338,7 +381,10 @@ class _BoardCard extends StatelessWidget {
                     AvatarInitial(initial: _initial(assignee), tint: tint),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
-                      child: Text(assignee?.fullName ?? '', style: type.caption()),
+                      child: Text(
+                        assignee?.fullName ?? '',
+                        style: type.caption(),
+                      ),
                     ),
                     when,
                   ],
@@ -371,10 +417,16 @@ class _Tag extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 2,
+        ),
         child: AppText(
           text,
-          style: context.type.bodyMedium(size: context.type.xs, color: AppColors.ink2),
+          style: context.type.bodyMedium(
+            size: context.type.xs,
+            color: AppColors.ink2,
+          ),
         ),
       ),
     );

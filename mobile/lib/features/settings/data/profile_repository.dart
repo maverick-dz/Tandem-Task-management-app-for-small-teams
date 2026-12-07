@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/network/api_client.dart';
 import 'package:tandem/core/network/current_user.dart';
 
@@ -25,16 +24,19 @@ class ProfileRepository {
 
   /// Also the language of push messages.
   Future<void> setLanguage(String code) => guardApi(
-        () => _dio.put<void>('/users/me/language', data: <String, String>{'language': code}),
-      );
+    () => _dio.put<void>(
+      '/users/me/language',
+      data: <String, String>{'language': code},
+    ),
+  );
 
   /// Idempotent on the server, so it is safe to call after every sign in.
   Future<void> recordConsent(String policyVersion) => guardApi(
-        () => _dio.post<void>(
-          '/users/me/consent',
-          data: <String, String>{'policy_version': policyVersion},
-        ),
-      );
+    () => _dio.post<void>(
+      '/users/me/consent',
+      data: <String, String>{'policy_version': policyVersion},
+    ),
+  );
 
   Future<String> policyVersion() async {
     final response = await guardApi(
@@ -43,7 +45,3 @@ class ProfileRepository {
     return response.data!['policy_version'] as String;
   }
 }
-
-final profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => ProfileRepository(ref.watch(dioProvider)),
-);

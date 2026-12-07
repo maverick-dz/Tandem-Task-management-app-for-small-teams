@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:tandem/core/context/auth_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/app_context.dart';
 import 'package:tandem/core/data/task_store.dart';
 import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/models/task_view_model.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/network/connectivity.dart';
 import 'package:tandem/core/network/error_messages.dart';
-import 'package:tandem/core/permissions/can_provider.dart';
 import 'package:tandem/core/permissions/permission.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -35,7 +33,7 @@ enum _TaskScope { mine, everyone }
 /// 029 (Offline) and 057 (Member view).
 ///
 /// Embedded inside `AppShell` (which owns the bottom navigation bar).
-class TasksScreen extends ConsumerStatefulWidget {
+class TasksScreen extends StatefulWidget {
   const TasksScreen({
     super.key,
     this.initialMemberId,
@@ -46,10 +44,10 @@ class TasksScreen extends ConsumerStatefulWidget {
   final bool showEveryone;
 
   @override
-  ConsumerState<TasksScreen> createState() => _TasksScreenState();
+  State<TasksScreen> createState() => _TasksScreenState();
 }
 
-class _TasksScreenState extends ConsumerState<TasksScreen> {
+class _TasksScreenState extends State<TasksScreen> {
   late _TaskScope _scope;
   String? _selectedMemberId;
   bool _memberFilterMode = false;
@@ -90,12 +88,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final previous = task.status;
     final next = checked ? TaskStatus.done : TaskStatus.todo;
-    final store = ref.read(taskStoreProvider.notifier);
+    final store = context.read<TaskStoreCubit>();
 
     try {
       final updated = await store.setStatus(task.id, next);
       if (!mounted || next != TaskStatus.done) return;
-      final all = ref.read(taskStoreProvider).value ?? const <TaskView>[];
+      final all = store.state.value ?? const <TaskView>[];
       final done = all.where((t) => t.isDone).length;
       final undo = await showTaskCompletedSheet(
         context,
@@ -120,13 +118,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
-    final user = ref.watch(signedInUserProvider);
-    final canCreate = ref.watch(canProvider(Permission.createTask));
-    final canEditAny = ref.watch(canProvider(Permission.editTask));
-    final tasksAsync = ref.watch(taskStoreProvider);
+    final user = context.watchSignedInUser();
+    final canCreate = context.watchCan(Permission.createTask);
+    final canEditAny = context.watchCan(Permission.editTask);
+    final tasksCubit = context.watch<TaskStoreCubit>();
+    final tasksAsync = tasksCubit.state;
     final members =
-        ref.watch(activeTeamMembersProvider).value ?? const <TeamMemberView>[];
-    final offline = ref.watch(isOnlineProvider).value == false;
+        context.watch<ActiveTeamMembersCubit>().state.value ??
+        const <TeamMemberView>[];
+    final offline = context.watchIsOffline();
     final currentUserId = user?.id ?? '';
     final currentUserName = user?.fullName ?? '';
 
@@ -160,7 +160,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                         ),
                       ],
                     ),
-                    error: (error, _) => Column(
+                    error: (error) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         InfoBanner(
@@ -172,7 +172,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                         AppButton(
                           label: l10n.common_retry,
                           variant: AppButtonVariant.secondary,
-                          onPressed: () => ref.invalidate(taskStoreProvider),
+                          onPressed: tasksCubit.load,
                         ),
                       ],
                     ),
@@ -212,8 +212,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                           .toList();
 
                       return RefreshIndicator(
-                        onRefresh: () =>
-                            ref.read(taskStoreProvider.notifier).reload(),
+                        onRefresh: tasksCubit.reload,
                         child: ListView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: <Widget>[
@@ -291,7 +290,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                           expand: false,
                                           onPressed: offline
                                               ? null
-                                              : () => context.push(
+                                              : () => context.pushTo<void>(
                                                   RouteNames.newTask,
                                                 ),
                                         )
@@ -309,8 +308,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                   canEditAny: canEditAny,
                                   currentUserId: currentUserId,
                                   offline: offline,
-                                  onTapTask: (t) =>
-                                      context.push(RouteNames.taskDetail(t.id)),
+                                  onTapTask: (t) => context.pushTo<void>(
+                                    RouteNames.taskDetail(t.id),
+                                  ),
                                   onToggleDone: (t, v) =>
                                       _toggleDone(t, v, currentUserName),
                                 ),
@@ -324,8 +324,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                   canEditAny: canEditAny,
                                   currentUserId: currentUserId,
                                   offline: offline,
-                                  onTapTask: (t) =>
-                                      context.push(RouteNames.taskDetail(t.id)),
+                                  onTapTask: (t) => context.pushTo<void>(
+                                    RouteNames.taskDetail(t.id),
+                                  ),
                                   onToggleDone: (t, v) =>
                                       _toggleDone(t, v, currentUserName),
                                 ),
@@ -339,8 +340,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                   canEditAny: canEditAny,
                                   currentUserId: currentUserId,
                                   offline: offline,
-                                  onTapTask: (t) =>
-                                      context.push(RouteNames.taskDetail(t.id)),
+                                  onTapTask: (t) => context.pushTo<void>(
+                                    RouteNames.taskDetail(t.id),
+                                  ),
                                   onToggleDone: (t, v) =>
                                       _toggleDone(t, v, currentUserName),
                                 ),
@@ -354,8 +356,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                     expand: false,
                                     onPressed: offline
                                         ? null
-                                        : () =>
-                                              context.push(RouteNames.newTask),
+                                        : () => context.pushTo<void>(
+                                            RouteNames.newTask,
+                                          ),
                                   ),
                                 ),
                               ],

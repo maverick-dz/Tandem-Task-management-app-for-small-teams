@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
@@ -23,27 +22,26 @@ import 'package:tandem/features/teams/presentation/widgets/member_action_outcome
 /// null when the person kept the member or dismissed the sheet.
 Future<MemberActionOutcome?> showRemoveMemberSheet({
   required BuildContext context,
-  required String teamId,
+  required TeamMembersCubit cubit,
   required TeamMemberView member,
 }) {
   return showAppSheet<MemberActionOutcome>(
     context: context,
-    builder: (_) => _RemoveMemberContent(teamId: teamId, member: member),
+    builder: (_) => _RemoveMemberContent(cubit: cubit, member: member),
   );
 }
 
-class _RemoveMemberContent extends ConsumerStatefulWidget {
-  const _RemoveMemberContent({required this.teamId, required this.member});
+class _RemoveMemberContent extends StatefulWidget {
+  const _RemoveMemberContent({required this.cubit, required this.member});
 
-  final String teamId;
+  final TeamMembersCubit cubit;
   final TeamMemberView member;
 
   @override
-  ConsumerState<_RemoveMemberContent> createState() =>
-      _RemoveMemberContentState();
+  State<_RemoveMemberContent> createState() => _RemoveMemberContentState();
 }
 
-class _RemoveMemberContentState extends ConsumerState<_RemoveMemberContent> {
+class _RemoveMemberContentState extends State<_RemoveMemberContent> {
   bool _removing = false;
   ApiError? _error;
 
@@ -54,9 +52,7 @@ class _RemoveMemberContentState extends ConsumerState<_RemoveMemberContent> {
       _error = null;
     });
     try {
-      await ref
-          .read(teamMembersControllerProvider(widget.teamId).notifier)
-          .removeMember(memberId: widget.member.userId);
+      await widget.cubit.removeMember(memberId: widget.member.userId);
       if (!mounted) return;
       Navigator.of(context).pop(MemberActionOutcome.removed);
     } on ApiError catch (error) {

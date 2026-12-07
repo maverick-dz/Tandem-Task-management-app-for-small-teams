@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/current_user.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -18,20 +20,20 @@ import 'package:tandem/core/widgets/loading_skeleton.dart';
 import 'package:tandem/features/settings/data/profile_repository.dart';
 
 /// Screen 057: change the name and the email.
-class EditProfileScreen extends ConsumerWidget {
+class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final user = ref.watch(currentUserProvider);
+    final cubit = context.watch<CurrentUserCubit>();
     return AppScaffold(
       title: l10n.settings_editProfileTitle,
-      onBack: context.pop,
-      body: user.when(
+      onBack: context.goBack,
+      body: cubit.state.when(
         data: (u) => _ProfileForm(user: u),
         loading: () => const LoadingSkeleton(rows: 2),
-        error: (error, _) => Column(
+        error: (error) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             InfoBanner(
@@ -43,7 +45,7 @@ class EditProfileScreen extends ConsumerWidget {
             AppButton(
               label: l10n.common_retry,
               variant: AppButtonVariant.secondary,
-              onPressed: () => ref.invalidate(currentUserProvider),
+              onPressed: cubit.load,
             ),
           ],
         ),
@@ -52,18 +54,22 @@ class EditProfileScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileForm extends ConsumerStatefulWidget {
+class _ProfileForm extends StatefulWidget {
   const _ProfileForm({required this.user});
 
   final CurrentUser user;
 
   @override
-  ConsumerState<_ProfileForm> createState() => _ProfileFormState();
+  State<_ProfileForm> createState() => _ProfileFormState();
 }
 
-class _ProfileFormState extends ConsumerState<_ProfileForm> {
-  late final TextEditingController _name = TextEditingController(text: widget.user.fullName);
-  late final TextEditingController _email = TextEditingController(text: widget.user.email);
+class _ProfileFormState extends State<_ProfileForm> {
+  late final TextEditingController _name = TextEditingController(
+    text: widget.user.fullName,
+  );
+  late final TextEditingController _email = TextEditingController(
+    text: widget.user.email,
+  );
   bool _showErrors = false;
   bool _saving = false;
 
@@ -76,20 +82,29 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
 
   Future<void> _save() async {
     setState(() => _showErrors = true);
-    if (validateName(_name.text) != null || validateEmail(_email.text) != null) return;
+    if (validateName(_name.text) != null ||
+        validateEmail(_email.text) != null) {
+      return;
+    }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    final profileRepository = context.read<ProfileRepository>();
+    final currentUserCubit = context.read<CurrentUserCubit>();
     setState(() => _saving = true);
     try {
-      await ref.read(profileRepositoryProvider).updateProfile(
-            fullName: _name.text.trim(),
-            email: _email.text.trim(),
-          );
-      ref.invalidate(currentUserProvider);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.settings_profileSaved)));
-      if (mounted) context.pop();
+      await profileRepository.updateProfile(
+        fullName: _name.text.trim(),
+        email: _email.text.trim(),
+      );
+      unawaited(currentUserCubit.load());
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settings_profileSaved)),
+      );
+      if (mounted) context.goBack<void>();
     } on ApiError catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(l10n, error))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(apiErrorMessage(l10n, error))),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -137,7 +152,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                 alignment: AlignmentDirectional.centerStart,
                 child: AppLinkButton(
                   label: l10n.settings_changePassword,
-                  onPressed: () => context.push(RouteNames.changePassword),
+                  onPressed: () =>
+                      context.pushTo<void>(RouteNames.changePassword),
                 ),
               ),
             ],

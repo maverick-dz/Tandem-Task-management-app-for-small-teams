@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/session.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -14,33 +14,36 @@ import 'package:tandem/features/settings/data/consent_sync.dart';
 
 /// Screen 054: what is kept, where, and a consent the person gives before any
 /// account exists (Law 18-07). The button stays off until the box is ticked.
-class PrivacyConsentScreen extends ConsumerStatefulWidget {
+class PrivacyConsentScreen extends StatefulWidget {
   const PrivacyConsentScreen({super.key});
 
   @override
-  ConsumerState<PrivacyConsentScreen> createState() => _PrivacyConsentScreenState();
+  State<PrivacyConsentScreen> createState() => _PrivacyConsentScreenState();
 }
 
-class _PrivacyConsentScreenState extends ConsumerState<PrivacyConsentScreen> {
-  late bool _agreed = ref.read(settingsProvider).privacyConsent;
+class _PrivacyConsentScreenState extends State<PrivacyConsentScreen> {
+  late bool _agreed = context.read<SettingsCubit>().state.privacyConsent;
   bool _busy = false;
 
   Future<void> _agree() async {
     setState(() => _busy = true);
-    await ref.read(settingsProvider.notifier).acceptPrivacy();
-    final signedIn = ref.read(sessionProvider).signedIn;
+    final settingsCubit = context.read<SettingsCubit>();
+    final sessionCubit = context.read<SessionCubit>();
+    final consentSync = context.read<ConsentSync>();
+    await settingsCubit.acceptPrivacy();
+    final signedIn = sessionCubit.state.signedIn;
     if (signedIn) {
       try {
-        await ref.read(consentSyncProvider).syncAfterSignIn();
+        await consentSync.syncAfterSignIn();
       } on Object {
         // It is synced again after the next sign in.
       }
     }
     if (!mounted) return;
     if (signedIn) {
-      context.pop();
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.signUp);
+      await context.goTo<void>(RouteNames.signUp);
     }
   }
 
@@ -50,14 +53,17 @@ class _PrivacyConsentScreenState extends ConsumerState<PrivacyConsentScreen> {
     final type = context.type;
     return AppScaffold(
       title: l10n.settings_privacyTitle,
-      onBack: context.canPop() ? context.pop : null,
+      onBack: context.canGoBack() ? context.goBack : null,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Expanded(
             child: ListView(
               children: <Widget>[
-                Text(l10n.settings_privacyIntro(l10n.appName), style: type.body()),
+                Text(
+                  l10n.settings_privacyIntro(l10n.appName),
+                  style: type.body(),
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(l10n.settings_privacyStorage, style: type.caption()),
                 const SizedBox(height: AppSpacing.xs),
@@ -65,7 +71,8 @@ class _PrivacyConsentScreenState extends ConsumerState<PrivacyConsentScreen> {
                   alignment: AlignmentDirectional.centerStart,
                   child: AppLinkButton(
                     label: l10n.settings_privacyReadPolicy,
-                    onPressed: () => context.push(RouteNames.privacyPolicy),
+                    onPressed: () =>
+                        context.pushTo<void>(RouteNames.privacyPolicy),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -90,7 +97,11 @@ class _PrivacyConsentScreenState extends ConsumerState<PrivacyConsentScreen> {
 
 /// A 44 point tick box with its sentence.
 class _ConsentRow extends StatelessWidget {
-  const _ConsentRow({required this.label, required this.value, required this.onChanged});
+  const _ConsentRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
 
   final String label;
   final bool value;
@@ -120,7 +131,11 @@ class _ConsentRow extends StatelessWidget {
                   ),
                 ),
                 child: value
-                    ? const Icon(Icons.check_rounded, size: 16, color: AppColors.accentDeep)
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: AppColors.accentDeep,
+                      )
                     : null,
               ),
               const SizedBox(width: AppSpacing.sm),

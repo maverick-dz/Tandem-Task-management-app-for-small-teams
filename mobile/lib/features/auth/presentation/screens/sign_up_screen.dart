@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/app_text_field.dart';
+import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/features/auth/presentation/state/sign_up_controller.dart';
 import 'package:tandem/features/auth/presentation/widgets/auth_error_banner.dart';
 import 'package:tandem/features/auth/presentation/widgets/auth_messages.dart';
@@ -21,18 +23,34 @@ import 'package:tandem/features/auth/presentation/widgets/password_field.dart';
 /// The consent box starts ticked when the person already agreed on the privacy
 /// screen, so they are not asked twice. Like sign-in, success is followed by
 /// the router's guard, not by this screen.
-class SignUpScreen extends ConsumerStatefulWidget {
+class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
 
   @override
-  ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider<SignUpCubit>(
+      create: (context) => SignUpCubit(
+        repository: context.read<AuthRepository>(),
+        authCubit: context.read<AuthCubit>(),
+        settingsCubit: context.read<SettingsCubit>(),
+      ),
+      child: const _SignUpView(),
+    );
+  }
 }
 
-class _SignUpScreenState extends ConsumerState<SignUpScreen> {
+class _SignUpView extends StatefulWidget {
+  const _SignUpView();
+
+  @override
+  State<_SignUpView> createState() => _SignUpViewState();
+}
+
+class _SignUpViewState extends State<_SignUpView> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
-  late bool _consent = ref.read(settingsProvider).privacyConsent;
+  late bool _consent = context.read<SettingsCubit>().state.privacyConsent;
 
   @override
   void dispose() {
@@ -45,21 +63,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   Future<void> _submit() async {
     // Success needs nothing here: the guard moves the person on. An email
     // already in use shows on the email field, and the form keeps its values.
-    await ref
-        .read(signUpControllerProvider.notifier)
-        .submit(
-          fullName: _name.text,
-          email: _email.text,
-          password: _password.text,
-          consent: _consent,
-        );
+    await context.read<SignUpCubit>().submit(
+      fullName: _name.text,
+      email: _email.text,
+      password: _password.text,
+      consent: _consent,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = ref.watch(signUpControllerProvider);
-    final controller = ref.read(signUpControllerProvider.notifier);
+    final cubit = context.watch<SignUpCubit>();
+    final state = cubit.state;
     final nameIssue = state.nameIssue;
     final emailIssue = state.emailIssue;
     final passwordIssue = state.passwordIssue;
@@ -71,7 +87,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return AuthPage(
       title: l10n.auth_signUpTitle,
       subtitle: l10n.auth_signUpSubtitle,
-      onBack: context.canPop() ? context.pop : null,
+      onBack: context.canGoBack() ? context.goBack : null,
       actions: <Widget>[
         AppButton(
           label: l10n.auth_signUpAction,
@@ -83,7 +99,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             label: l10n.auth_signUpHaveAccount,
             onPressed: state.submitting
                 ? null
-                : () => context.go(RouteNames.signIn),
+                : () => context.goTo<void>(RouteNames.signIn),
           ),
         ),
       ],
@@ -102,7 +118,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           keyboardType: TextInputType.name,
           textInputAction: TextInputAction.next,
           errorText: nameIssue == null ? null : nameIssueText(l10n, nameIssue),
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
         ),
         const SizedBox(height: AppSpacing.md),
         AppTextField(
@@ -114,7 +130,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           errorText: emailError,
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
         ),
         const SizedBox(height: AppSpacing.md),
         PasswordField(
@@ -128,7 +144,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           errorText: passwordIssue == null
               ? null
               : passwordIssueText(l10n, passwordIssue),
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
           onSubmitted: (_) => _submit(),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -137,13 +153,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           value: _consent,
           enabled: !state.submitting,
           linkLabel: l10n.auth_signUpPrivacyLink,
-          onLinkPressed: () => context.push(RouteNames.privacyPolicy),
+          onLinkPressed: () => context.pushTo<void>(RouteNames.privacyPolicy),
           errorText: state.consentMissing
               ? l10n.auth_errorConsentRequired
               : null,
           onChanged: (value) {
             setState(() => _consent = value);
-            controller.clearMessages();
+            cubit.clearMessages();
           },
         ),
       ],

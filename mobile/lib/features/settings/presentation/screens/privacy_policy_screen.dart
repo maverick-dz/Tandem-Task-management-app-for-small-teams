@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -22,7 +22,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ];
     return AppScaffold(
       title: l10n.settings_privacyPolicyTitle,
-      onBack: context.pop,
+      onBack: context.goBack,
       body: ListView(
         children: <Widget>[
           for (final point in points)
@@ -32,8 +32,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   const Padding(
-                    padding: EdgeInsetsDirectional.only(top: 4, end: AppSpacing.sm),
-                    child: Icon(Icons.check_rounded, size: 18, color: AppColors.accentDeep),
+                    padding: EdgeInsetsDirectional.only(
+                      top: 4,
+                      end: AppSpacing.sm,
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: AppColors.accentDeep,
+                    ),
                   ),
                   Expanded(child: Text(point, style: type.body())),
                 ],

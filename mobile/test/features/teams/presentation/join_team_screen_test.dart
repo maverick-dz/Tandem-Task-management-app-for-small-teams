@@ -176,7 +176,7 @@ void main() {
           .length;
       expect(after, before + 1);
 
-      final active = h.container.read(activeTeamProvider);
+      final active = h.activeTeamCubit.state;
       expect(active.status, ActiveTeamStatus.selected);
       expect(active.teamId, oran.id);
       expect(active.role, Role.member);

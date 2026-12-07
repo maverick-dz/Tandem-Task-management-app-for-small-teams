@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// The position in the three onboarding steps. Immutable, so it is easy to test.
 class OnboardingFlow {
@@ -12,22 +12,18 @@ class OnboardingFlow {
   /// From 1/steps on the first page to 1 on the last.
   double get progress => (index + 1) / steps;
 
-  OnboardingFlow next() => isLast ? this : OnboardingFlow(index: index + 1, steps: steps);
+  OnboardingFlow next() =>
+      isLast ? this : OnboardingFlow(index: index + 1, steps: steps);
 
   /// Follows the page view when the person swipes.
   OnboardingFlow jumpTo(int page) =>
       OnboardingFlow(index: page.clamp(0, steps - 1), steps: steps);
 }
 
-class OnboardingNotifier extends Notifier<OnboardingFlow> {
-  @override
-  OnboardingFlow build() => const OnboardingFlow();
+class OnboardingCubit extends Cubit<OnboardingFlow> {
+  OnboardingCubit() : super(const OnboardingFlow());
 
-  void next() => state = state.next();
+  void next() => emit(state.next());
 
-  void jumpTo(int page) => state = state.jumpTo(page);
+  void jumpTo(int page) => emit(state.jumpTo(page));
 }
-
-final onboardingProvider = NotifierProvider<OnboardingNotifier, OnboardingFlow>(
-  OnboardingNotifier.new,
-);

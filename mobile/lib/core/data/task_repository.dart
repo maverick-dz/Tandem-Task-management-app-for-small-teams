@@ -1,11 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/domain/enums/reminder_offset.dart';
 import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/models/task_view_model.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_errors.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/mock/records/membership_record.dart';
 import 'package:tandem/core/mock/records/task_record.dart';
@@ -278,10 +276,3 @@ class MockTaskRepository implements TaskRepository {
     return byDate != 0 ? byDate : a.id.compareTo(b.id);
   }
 }
-
-final taskRepositoryProvider = Provider<TaskRepository>(
-  (ref) => MockTaskRepository(
-    store: ref.watch(mockStoreProvider),
-    controls: ref.watch(mockControlsProvider),
-  ),
-);

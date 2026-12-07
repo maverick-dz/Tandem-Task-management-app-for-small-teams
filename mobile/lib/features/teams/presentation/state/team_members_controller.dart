@@ -1,7 +1,10 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/core/state/load_cubit.dart';
+import 'package:tandem/core/state/load_state.dart';
 import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 
@@ -16,72 +19,79 @@ import 'package:tandem/features/teams/presentation/state/my_teams_controller.dar
 /// [changeRole] and [removeMember] throw `ApiError` and leave the list as it
 /// was. The caller (a sheet) decides what each error means. A second call
 /// while one is running is ignored.
-class TeamMembersController extends AsyncNotifier<List<TeamMemberView>> {
-  TeamMembersController(this.teamId);
+class TeamMembersCubit extends LoadCubit<List<TeamMemberView>> {
+  TeamMembersCubit({
+    required this.teamId,
+    required TeamRepository repository,
+    required AuthCubit authCubit,
+    required MyTeamsCubit myTeamsCubit,
+  }) : _repository = repository,
+       _authCubit = authCubit,
+       _myTeamsCubit = myTeamsCubit,
+       _lastUserId = authCubit.state.user?.id {
+    track(
+      authCubit.stream.listen((auth) {
+        final nextUserId = auth.user?.id;
+        if (nextUserId == _lastUserId) return;
+        _lastUserId = nextUserId;
+        if (!isClosed) unawaited(restart());
+      }),
+    );
+    unawaited(load());
+  }
 
   final String teamId;
+  final TeamRepository _repository;
+  final AuthCubit _authCubit;
+  final MyTeamsCubit _myTeamsCubit;
 
-  int _epoch = 0;
+  String? _lastUserId;
   bool _busy = false;
 
   @override
-  Future<List<TeamMemberView>> build() async {
-    final userId = ref.watch(signedInUserProvider.select((u) => u?.id));
-    _epoch++;
+  Future<List<TeamMemberView>> fetch() async {
+    final userId = _authCubit.state.user?.id;
     if (userId == null) return const <TeamMemberView>[];
-    return ref
-        .read(teamRepositoryProvider)
-        .listMembers(userId: userId, teamId: teamId);
-  }
-
-  /// Loads the list again. Throws `ApiError` on failure and leaves the current
-  /// list as it was. An answer that arrives after sign-out or an account
-  /// change is returned but not applied.
-  Future<List<TeamMemberView>> reload() async {
-    final userId = ref.read(signedInUserProvider)?.id;
-    if (userId == null) return const <TeamMemberView>[];
-    final epoch = _epoch;
-    final members = await ref
-        .read(teamRepositoryProvider)
-        .listMembers(userId: userId, teamId: teamId);
-    if (_stale(epoch, userId)) return members;
-    state = AsyncData<List<TeamMemberView>>(members);
-    return members;
+    return _repository.listMembers(userId: userId, teamId: teamId);
   }
 
   Future<void> changeRole({
     required String memberId,
     required Role role,
   }) async {
-    final userId = ref.read(signedInUserProvider)?.id;
+    final userId = _authCubit.state.user?.id;
     if (userId == null || _busy) return;
     _busy = true;
-    final epoch = _epoch;
+    final startEpoch = epoch;
     try {
-      await ref
-          .read(teamRepositoryProvider)
-          .changeRole(
-            userId: userId,
-            teamId: teamId,
-            memberId: memberId,
-            role: role,
-          );
-      await _refreshAfterChange(epoch, userId, touchedSelf: memberId == userId);
+      await _repository.changeRole(
+        userId: userId,
+        teamId: teamId,
+        memberId: memberId,
+        role: role,
+      );
+      await _refreshAfterChange(
+        startEpoch,
+        userId,
+        touchedSelf: memberId == userId,
+      );
     } finally {
       _busy = false;
     }
   }
 
   Future<void> removeMember({required String memberId}) async {
-    final userId = ref.read(signedInUserProvider)?.id;
+    final userId = _authCubit.state.user?.id;
     if (userId == null || _busy) return;
     _busy = true;
-    final epoch = _epoch;
+    final startEpoch = epoch;
     try {
-      await ref
-          .read(teamRepositoryProvider)
-          .removeMember(userId: userId, teamId: teamId, memberId: memberId);
-      await _refreshAfterChange(epoch, userId, touchedSelf: false);
+      await _repository.removeMember(
+        userId: userId,
+        teamId: teamId,
+        memberId: memberId,
+      );
+      await _refreshAfterChange(startEpoch, userId, touchedSelf: false);
     } finally {
       _busy = false;
     }
@@ -91,35 +101,26 @@ class TeamMembersController extends AsyncNotifier<List<TeamMemberView>> {
   /// like a failed change, so errors here are swallowed: the next open of the
   /// screen loads the list again.
   Future<void> _refreshAfterChange(
-    int epoch,
+    int startEpoch,
     String userId, {
     required bool touchedSelf,
   }) async {
     try {
-      final members = await ref
-          .read(teamRepositoryProvider)
-          .listMembers(userId: userId, teamId: teamId);
-      if (!_stale(epoch, userId)) {
-        state = AsyncData<List<TeamMemberView>>(members);
+      final members = await _repository.listMembers(
+        userId: userId,
+        teamId: teamId,
+      );
+      if (!_stale(startEpoch, userId)) {
+        emit(LoadState<List<TeamMemberView>>.data(members));
       }
-      if (touchedSelf && !_stale(epoch, userId)) {
-        await ref.read(myTeamsControllerProvider.notifier).reload();
+      if (touchedSelf && !_stale(startEpoch, userId)) {
+        await _myTeamsCubit.reload();
       }
     } on Object {
       // Keep what is on screen.
     }
   }
 
-  bool _stale(int epoch, String userId) =>
-      !ref.mounted ||
-      epoch != _epoch ||
-      ref.read(signedInUserProvider)?.id != userId;
+  bool _stale(int startEpoch, String userId) =>
+      isStale(startEpoch) || _authCubit.state.user?.id != userId;
 }
-
-/// No automatic retry (Riverpod 3 retries by default): the screen has its own
-/// "Try again" button.
-final teamMembersControllerProvider = AsyncNotifierProvider.autoDispose
-    .family<TeamMembersController, List<TeamMemberView>, String>(
-      TeamMembersController.new,
-      retry: (_, _) => null,
-    );

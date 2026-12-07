@@ -1,12 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/domain/models/team_invite_model.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/domain/models/team_model.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/permissions/role.dart';
-import 'package:tandem/features/teams/data/mock_team_repository.dart';
 
 /// Everything the team screens need. Every failure is an `ApiError`.
 ///
@@ -85,11 +82,3 @@ abstract interface class TeamRepository {
     required TeamPurpose purpose,
   });
 }
-
-/// The prototype uses the in-memory mock.
-final teamRepositoryProvider = Provider<TeamRepository>(
-  (ref) => MockTeamRepository(
-    store: ref.watch(mockStoreProvider),
-    controls: ref.watch(mockControlsProvider),
-  ),
-);

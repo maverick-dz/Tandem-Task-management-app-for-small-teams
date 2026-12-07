@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/active_team.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/info_banner.dart';
+import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/join_team_controller.dart';
+import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 import 'package:tandem/features/teams/presentation/widgets/ltr_text_field.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
 
@@ -18,14 +22,31 @@ import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
 /// The code field wins when both have text. A badly formed code and an unknown
 /// one show the same message. After joining, the new team is the active one
 /// and the "You joined" screen opens.
-class JoinTeamScreen extends ConsumerStatefulWidget {
+class JoinTeamScreen extends StatelessWidget {
   const JoinTeamScreen({super.key});
 
   @override
-  ConsumerState<JoinTeamScreen> createState() => _JoinTeamScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider<JoinTeamCubit>(
+      create: (context) => JoinTeamCubit(
+        repository: context.read<TeamRepository>(),
+        authCubit: context.read<AuthCubit>(),
+        activeTeamCubit: context.read<ActiveTeamCubit>(),
+        myTeamsCubit: context.read<MyTeamsCubit>(),
+      ),
+      child: const _JoinTeamView(),
+    );
+  }
 }
 
-class _JoinTeamScreenState extends ConsumerState<JoinTeamScreen> {
+class _JoinTeamView extends StatefulWidget {
+  const _JoinTeamView();
+
+  @override
+  State<_JoinTeamView> createState() => _JoinTeamViewState();
+}
+
+class _JoinTeamViewState extends State<_JoinTeamView> {
   final TextEditingController _code = TextEditingController();
   final TextEditingController _link = TextEditingController();
   final FocusNode _linkFocus = FocusNode();
@@ -39,11 +60,12 @@ class _JoinTeamScreenState extends ConsumerState<JoinTeamScreen> {
   }
 
   Future<void> _submit() async {
-    final joined = await ref
-        .read(joinTeamControllerProvider.notifier)
-        .submit(code: _code.text, link: _link.text);
+    final joined = await context.read<JoinTeamCubit>().submit(
+      code: _code.text,
+      link: _link.text,
+    );
     if (joined == null || !mounted) return;
-    context.go(RouteNames.joinedTeam(joined.id));
+    await context.goTo<void>(RouteNames.joinedTeam(joined.id));
   }
 
   String? _issueText(JoinTeamState state, {required bool forLink}) {
@@ -59,8 +81,8 @@ class _JoinTeamScreenState extends ConsumerState<JoinTeamScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = ref.watch(joinTeamControllerProvider);
-    final controller = ref.read(joinTeamControllerProvider.notifier);
+    final cubit = context.watch<JoinTeamCubit>();
+    final state = cubit.state;
     final error = state.error;
 
     return TeamsPage(
@@ -69,10 +91,10 @@ class _JoinTeamScreenState extends ConsumerState<JoinTeamScreen> {
       // Arriving by "replace" from team setup leaves nothing to pop: go back to
       // setup, so there is never a dead end.
       onBack: () {
-        if (context.canPop()) {
-          context.pop();
+        if (context.canGoBack()) {
+          context.goBack<void>();
         } else {
-          context.go(RouteNames.teamSetup);
+          context.goTo<void>(RouteNames.teamSetup);
         }
       },
       actions: <Widget>[
@@ -101,7 +123,7 @@ class _JoinTeamScreenState extends ConsumerState<JoinTeamScreen> {
           textCapitalization: TextCapitalization.characters,
           textInputAction: TextInputAction.next,
           errorText: _issueText(state, forLink: false),
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
           onSubmitted: (_) => _linkFocus.requestFocus(),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -120,7 +142,7 @@ class _JoinTeamScreenState extends ConsumerState<JoinTeamScreen> {
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.done,
           errorText: _issueText(state, forLink: true),
-          onChanged: (_) => controller.clearMessages(),
+          onChanged: (_) => cubit.clearMessages(),
           onSubmitted: (_) => _submit(),
         ),
       ],

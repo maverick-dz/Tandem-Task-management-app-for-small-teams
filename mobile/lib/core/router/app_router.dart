@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/router/app_shell.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_guard.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/router/router_refresh.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/router/team_tab.dart';
 import 'package:tandem/features/auth/presentation/screens/check_email_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/new_password_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/reset_password_screen.dart';
@@ -40,149 +38,204 @@ import 'package:tandem/features/teams/presentation/screens/team_settings_screen.
 import 'package:tandem/features/teams/presentation/screens/team_setup_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_switcher_screen.dart';
 
-/// Owner: R. Created by M with the routes of M's screens, so the app starts;
-/// R adds the guard and the routes of the sign-in, teams and alerts screens.
-///
-/// The router is built once. The guard reads the auth and team state when it
-/// runs, and [routerRefreshProvider] makes it run again when they change.
-final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
-    initialLocation: RouteNames.splash,
-    refreshListenable: ref.watch(routerRefreshProvider),
-    redirect: (context, state) => redirectFor(
-      auth: ref.read(authStateProvider),
-      team: ref.read(activeTeamProvider),
-      location: state.uri.toString(),
-      reminderPromptSeen: ref.read(settingsProvider).reminderPromptSeen,
-    ),
-    routes: <RouteBase>[
-      GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashScreen()),
-      GoRoute(
-        path: RouteNames.onboarding,
-        builder: (_, _) => const OnboardingScreen(),
+typedef _PatternRouteBuilder = Widget Function(
+  BuildContext context,
+  Map<String, String> params,
+  Uri uri,
+);
+
+/// Imperative router on Flutter's [Navigator] with centralized guard redirects.
+class AppRouter {
+  AppRouter({
+    required this.readAuth,
+    required this.readTeam,
+    required this.readReminderPromptSeen,
+    this.homeBuilder,
+    this.tasksBuilder,
+    this.progressBuilder,
+    this.teamMembersBuilder,
+    this.inviteBuilder,
+    Map<String, WidgetBuilder>? overrides,
+    GlobalKey<NavigatorState>? navigatorKey,
+    LocationObserver? observer,
+  }) : _overrides = overrides ?? const <String, WidgetBuilder>{},
+       navigatorKey = navigatorKey ?? GlobalKey<NavigatorState>(),
+       observer = observer ?? LocationObserver();
+
+  final AuthState Function() readAuth;
+  final ActiveTeamState Function() readTeam;
+  final bool Function() readReminderPromptSeen;
+  final WidgetBuilder? homeBuilder;
+  final WidgetBuilder? tasksBuilder;
+  final WidgetBuilder? progressBuilder;
+  final Widget Function(BuildContext context, String teamId)?
+  teamMembersBuilder;
+  final Widget Function(BuildContext context, String teamId)? inviteBuilder;
+  final Map<String, WidgetBuilder> _overrides;
+
+  final GlobalKey<NavigatorState> navigatorKey;
+  final LocationObserver observer;
+
+  /// Follows [redirectFor] up to 5 hops and returns the resolved location.
+  String redirect(String location) {
+    var current = location.isEmpty ? RouteNames.splash : location;
+    for (var i = 0; i < 5; i++) {
+      final next = redirectFor(
+        auth: readAuth(),
+        team: readTeam(),
+        location: current,
+        reminderPromptSeen: readReminderPromptSeen(),
+      );
+      if (next == null || next == current) return current;
+      current = next;
+    }
+    return current;
+  }
+
+  /// Re-evaluates the guard for the currently visible page route.
+  void refresh() {
+    final current = observer.currentLocation;
+    if (current == null) return;
+    final target = redirect(current);
+    if (target == current) return;
+    final navigator = navigatorKey.currentState;
+    if (navigator == null || !navigator.mounted) return;
+    navigator.pushNamedAndRemoveUntil<void>(target, (_) => false);
+  }
+
+  List<Route<dynamic>> onGenerateInitialRoutes(String initialRoute) {
+    return <Route<dynamic>>[onGenerateRoute(RouteSettings(name: initialRoute))];
+  }
+
+  Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final requested = settings.name == null || settings.name!.isEmpty
+        ? RouteNames.splash
+        : settings.name!;
+    final resolved = redirect(requested);
+    final uri = Uri.parse(resolved);
+    final path = uri.path.isEmpty ? RouteNames.splash : uri.path;
+    final routeSettings = RouteSettings(
+      name: resolved,
+      arguments: settings.arguments,
+    );
+
+    final builder =
+        _matchFixed(path, resolved, uri) ?? _matchPattern(path, uri);
+    final pageBuilder = builder ?? (_) => _Placeholder(path: resolved);
+
+    if (_isTabSwap(path)) {
+      return PageRouteBuilder<void>(
+        settings: routeSettings,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (context, _, _) => pageBuilder(context),
+      );
+    }
+
+    return MaterialPageRoute<void>(
+      settings: routeSettings,
+      builder: pageBuilder,
+    );
+  }
+
+  bool _isTabPath(String path) => AppShell.tabPaths.contains(path);
+
+  bool _isTabSwap(String targetPath) {
+    final current = observer.currentLocation;
+    if (current == null) return false;
+    final currentPath = Uri.parse(current).path;
+    return _isTabPath(currentPath) && _isTabPath(targetPath);
+  }
+
+  WidgetBuilder? _matchFixed(String path, String resolved, Uri uri) {
+    final override = _overrides[path];
+    if (override != null) return override;
+
+    return switch (path) {
+      RouteNames.splash => (_) => const SplashScreen(),
+      RouteNames.onboarding => (_) => const OnboardingScreen(),
+      RouteNames.privacy => (_) => const PrivacyConsentScreen(),
+      RouteNames.privacyPolicy => (_) => const PrivacyPolicyScreen(),
+      RouteNames.allowReminders => (_) => const AllowRemindersScreen(),
+      RouteNames.language => (_) => const LanguageScreen(),
+      RouteNames.editProfile => (_) => const EditProfileScreen(),
+      RouteNames.feedback => (_) => const FeedbackScreen(),
+      RouteNames.signIn => (_) => const SignInScreen(),
+      RouteNames.signUp => (_) => const SignUpScreen(),
+      RouteNames.resetPassword => (_) => const ResetPasswordScreen(),
+      RouteNames.checkEmail => (_) => const CheckEmailScreen(),
+      RouteNames.newPassword => (_) => const NewPasswordScreen(),
+      RouteNames.teamGate => (_) => const TeamGateScreen(),
+      RouteNames.teamSetup => (_) => const TeamSetupScreen(),
+      RouteNames.joinTeam => (_) => const JoinTeamScreen(),
+      RouteNames.teamSwitcher => (_) => const TeamSwitcherScreen(),
+      RouteNames.rolesInfo => (_) => const RolesInfoScreen(),
+      RouteNames.alerts => (_) => const AlertsScreen(),
+      RouteNames.profileSettings => (_) => const ProfileSettingsScreen(),
+      RouteNames.newTask => (_) => const TaskFormScreen(),
+      RouteNames.changePassword => (_) => const _Placeholder(
+        path: RouteNames.changePassword,
       ),
-      GoRoute(
-        path: RouteNames.privacy,
-        builder: (_, _) => const PrivacyConsentScreen(),
+      RouteNames.home => (context) => AppShell(
+        location: resolved,
+        child: homeBuilder?.call(context) ?? const TeamDashboardScreen(),
       ),
-      GoRoute(
-        path: RouteNames.privacyPolicy,
-        builder: (_, _) => const PrivacyPolicyScreen(),
+      RouteNames.tasks => (context) => AppShell(
+        location: resolved,
+        child:
+            tasksBuilder?.call(context) ??
+            TasksScreen(
+              initialMemberId: uri.queryParameters['memberId'],
+              showEveryone: uri.queryParameters['scope'] == 'everyone',
+            ),
       ),
-      GoRoute(
-        path: RouteNames.allowReminders,
-        builder: (_, _) => const AllowRemindersScreen(),
+      RouteNames.progress => (context) => AppShell(
+        location: resolved,
+        child: progressBuilder?.call(context) ?? const ProgressScreen(),
       ),
-      GoRoute(
-        path: RouteNames.language,
-        builder: (_, _) => const LanguageScreen(),
+      RouteNames.teamTab => (_) => AppShell(
+        location: resolved,
+        child: const TeamTab(),
       ),
-      GoRoute(
-        path: RouteNames.editProfile,
-        builder: (_, _) => const EditProfileScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.feedback,
-        builder: (_, _) => const FeedbackScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.boardPattern,
-        builder: (_, state) =>
-            BoardScreen(teamId: state.pathParameters['teamId']!),
-      ),
-      GoRoute(path: RouteNames.signIn, builder: (_, _) => const SignInScreen()),
-      GoRoute(path: RouteNames.signUp, builder: (_, _) => const SignUpScreen()),
-      GoRoute(
-        path: RouteNames.resetPassword,
-        builder: (_, _) => const ResetPasswordScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.checkEmail,
-        builder: (_, _) => const CheckEmailScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.newPassword,
-        builder: (_, _) => const NewPasswordScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.teamGate,
-        builder: (_, _) => const TeamGateScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.teamSetup,
-        builder: (_, _) => const TeamSetupScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.joinTeam,
-        builder: (_, _) => const JoinTeamScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.joinedTeamPattern,
-        builder: (_, state) =>
-            JoinedTeamScreen(teamId: state.pathParameters['teamId']!),
-      ),
-      GoRoute(
-        path: RouteNames.teamSwitcher,
-        builder: (_, _) => const TeamSwitcherScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.teamMembersPattern,
-        builder: (_, state) =>
-            TeamAndRolesScreen(teamId: state.pathParameters['teamId']!),
-      ),
-      GoRoute(
-        path: RouteNames.invitePattern,
-        builder: (_, state) =>
-            InviteMembersScreen(teamId: state.pathParameters['teamId']!),
-      ),
-      GoRoute(
-        path: RouteNames.teamSettingsPattern,
-        builder: (_, state) =>
-            TeamSettingsScreen(teamId: state.pathParameters['teamId']!),
-      ),
-      GoRoute(
-        path: RouteNames.rolesInfo,
-        builder: (_, _) => const RolesInfoScreen(),
-      ),
-      GoRoute(path: RouteNames.alerts, builder: (_, _) => const AlertsScreen()),
-      GoRoute(
-        path: RouteNames.profileSettings,
-        builder: (_, _) => const ProfileSettingsScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.newTask,
-        builder: (_, _) => const TaskFormScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.taskDetailPattern,
-        builder: (_, state) =>
-            TaskDetailScreen(taskId: state.pathParameters['taskId']!),
-      ),
-      GoRoute(
-        path: RouteNames.taskEditPattern,
-        builder: (_, state) =>
-            TaskFormScreen(taskId: state.pathParameters['taskId']!),
-      ),
-      buildTabShellRoute(
-        home: (_) => const TeamDashboardScreen(),
-        tasks: (context) {
-          final uri = GoRouterState.of(context).uri;
-          return TasksScreen(
-            initialMemberId: uri.queryParameters['memberId'],
-            showEveryone: uri.queryParameters['scope'] == 'everyone',
-          );
-        },
-        progress: (_) => const ProgressScreen(),
-      ),
-      // Screens still to come (M's own), until they land.
-      for (final path in <String>[RouteNames.changePassword])
-        GoRoute(
-          path: path,
-          builder: (_, _) => _Placeholder(path: path),
-        ),
-    ],
-  );
-});
+      _ => null,
+    };
+  }
+
+  WidgetBuilder? _matchPattern(String path, Uri uri) {
+    for (final entry in _patternRoutes.entries) {
+      final params = matchPattern(path, entry.key);
+      if (params != null) {
+        if (entry.key == RouteNames.teamMembersPattern &&
+            teamMembersBuilder != null) {
+          return (context) => teamMembersBuilder!(context, params['teamId']!);
+        }
+        if (entry.key == RouteNames.invitePattern && inviteBuilder != null) {
+          return (context) => inviteBuilder!(context, params['teamId']!);
+        }
+        return (context) => entry.value(context, params, uri);
+      }
+    }
+    return null;
+  }
+
+  static final Map<String, _PatternRouteBuilder> _patternRoutes =
+      <String, _PatternRouteBuilder>{
+        RouteNames.boardPattern: (_, params, _) =>
+            BoardScreen(teamId: params['teamId']!),
+        RouteNames.joinedTeamPattern: (_, params, _) =>
+            JoinedTeamScreen(teamId: params['teamId']!),
+        RouteNames.teamMembersPattern: (_, params, _) =>
+            TeamAndRolesScreen(teamId: params['teamId']!),
+        RouteNames.invitePattern: (_, params, _) =>
+            InviteMembersScreen(teamId: params['teamId']!),
+        RouteNames.teamSettingsPattern: (_, params, _) =>
+            TeamSettingsScreen(teamId: params['teamId']!),
+        RouteNames.taskDetailPattern: (_, params, _) =>
+            TaskDetailScreen(taskId: params['taskId']!),
+        RouteNames.taskEditPattern: (_, params, _) =>
+            TaskFormScreen(taskId: params['taskId']!),
+      };
+}
 
 class _Placeholder extends StatelessWidget {
   const _Placeholder({required this.path});

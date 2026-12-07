@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:tandem/app.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
+import 'package:tandem/core/di/app_providers.dart';
 import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
@@ -11,45 +12,39 @@ import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/mock/records/user_record.dart';
-import 'package:tandem/core/network/connectivity.dart';
 import 'package:tandem/core/network/current_user.dart';
-import 'package:tandem/core/router/app_shell.dart';
-import 'package:tandem/core/router/route_guard.dart';
+import 'package:tandem/core/router/app_router.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/router/router_refresh.dart';
 import 'package:tandem/core/storage/app_settings.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/storage/settings_store.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
-import 'package:tandem/core/theme/app_theme.dart';
 import 'package:tandem/core/widgets/app_bottom_nav.dart';
+import 'package:tandem/features/auth/data/mock_auth_repository.dart';
 import 'package:tandem/features/auth/presentation/state/sign_in_controller.dart';
-import 'package:tandem/features/dashboard/presentation/screens/team_dashboard_screen.dart';
 import 'package:tandem/features/onboarding/presentation/state/splash_decision.dart';
-import 'package:tandem/features/progress/presentation/screens/progress_screen.dart';
-import 'package:tandem/features/settings/presentation/screens/profile_settings_screen.dart';
-import 'package:tandem/features/tasks/presentation/screens/task_detail_screen.dart';
-import 'package:tandem/features/tasks/presentation/screens/task_form_screen.dart';
-import 'package:tandem/features/tasks/presentation/screens/tasks_screen.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
-import 'package:tandem/l10n/app_localizations.dart';
 
 class _Harness {
   _Harness({
-    required this.container,
+    required this.deps,
     required this.router,
     required this.store,
     required this.world,
     required this.controls,
   });
 
-  final ProviderContainer container;
-  final GoRouter router;
+  final AppDependencies deps;
+  final AppRouter router;
   final MockStore store;
   final DemoWorld world;
   final MockControls controls;
+
+  void goTo(String location) => router.navigatorKey.currentState!
+      .pushNamedAndRemoveUntil<void>(location, (_) => false);
+
+  Future<void> pushTo(String location) =>
+      router.navigatorKey.currentState!.pushNamed<void>(location);
 }
 
 Future<_Harness> _pumpApp(
@@ -67,149 +62,87 @@ Future<_Harness> _pumpApp(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
   final clock = ManualMockClock(DateTime.utc(2026, 11, 28, 12));
   final store = MockStore(clock: clock, ids: MockIdGenerator());
   final world = seedDemoFixtures(store);
   final usedControls = controls ?? MockControls.instant();
-
-  final container = ProviderContainer(
-    overrides: [
-      mockStoreProvider.overrideWithValue(store),
-      mockControlsProvider.overrideWithValue(usedControls),
-      settingsStoreProvider.overrideWithValue(InMemorySettingsStore()),
-      initialSettingsProvider.overrideWithValue(
-        AppSettings(
-          reminderPromptSeen: true,
-          followPhoneLanguage: false,
-          languageCode: locale.languageCode,
-        ),
-      ),
-      isOnlineProvider.overrideWith((_) => Stream<bool>.value(online)),
-    ],
+  final initialSettings = AppSettings(
+    reminderPromptSeen: true,
+    followPhoneLanguage: false,
+    languageCode: locale.languageCode,
   );
-  addTearDown(container.dispose);
+  final settingsCubit = SettingsCubit(
+    store: InMemorySettingsStore(initialSettings),
+    initial: initialSettings,
+  );
+  final authCubit = AuthCubit(settings: settingsCubit, store: store);
+  final activeTeamCubit = ActiveTeamCubit(authCubit: authCubit);
+
+  final deps = AppDependencies(
+    mockClock: clock,
+    mockStore: store,
+    mockControls: usedControls,
+    settingsStore: InMemorySettingsStore(initialSettings),
+    initialSettings: initialSettings,
+    isOnlineStream: Stream<bool>.value(online),
+    initialOnline: online,
+    settingsCubit: settingsCubit,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
+  );
+  addTearDown(deps.dispose);
 
   final user = (signInAs ?? (u) => u.amina)(world.users);
-  container
-      .read(authStateProvider.notifier)
-      .signIn(
-        CurrentUser(
-          id: user.id,
-          email: user.email,
-          fullName: user.fullName,
-          language: user.language,
-        ),
-      );
-  final teams = await container
-      .read(teamRepositoryProvider)
-      .listMyTeams(userId: user.id);
+  authCubit.signIn(
+    CurrentUser(
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      language: user.language,
+    ),
+  );
+  final teams = await deps.teamRepository.listMyTeams(userId: user.id);
   if (selectTeam != null && teams.isNotEmpty) {
-    container.read(activeTeamProvider.notifier).select(selectTeam(teams));
+    activeTeamCubit.select(selectTeam(teams));
   } else {
-    container.read(activeTeamProvider.notifier).resolve(teams);
+    activeTeamCubit.resolve(teams);
   }
 
-  final router = GoRouter(
-    initialLocation: initialLocation,
-    refreshListenable: container.read(routerRefreshProvider),
-    redirect: (context, state) => redirectFor(
-      auth: container.read(authStateProvider),
-      team: container.read(activeTeamProvider),
-      location: state.uri.toString(),
-      reminderPromptSeen: true,
-    ),
-    routes: <RouteBase>[
-      GoRoute(
-        path: RouteNames.profileSettings,
-        builder: (_, _) => const ProfileSettingsScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.newTask,
-        builder: (_, _) => const TaskFormScreen(),
-      ),
-      GoRoute(
-        path: RouteNames.taskDetailPattern,
-        builder: (_, state) =>
-            TaskDetailScreen(taskId: state.pathParameters['taskId']!),
-      ),
-      GoRoute(
-        path: RouteNames.taskEditPattern,
-        builder: (_, state) =>
-            TaskFormScreen(taskId: state.pathParameters['taskId']!),
-      ),
-      GoRoute(
-        path: RouteNames.alerts,
-        builder: (_, _) => const Scaffold(body: Center(child: Text('alerts'))),
-      ),
-      GoRoute(
-        path: RouteNames.teamSwitcher,
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: Text('switcher'))),
-      ),
-      GoRoute(
-        path: RouteNames.invitePattern,
-        builder: (_, _) => const Scaffold(body: Center(child: Text('invite'))),
-      ),
-      GoRoute(
-        path: RouteNames.editProfile,
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: Text('edit-profile'))),
-      ),
-      GoRoute(
-        path: RouteNames.language,
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: Text('language'))),
-      ),
-      GoRoute(
-        path: RouteNames.feedback,
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: Text('feedback'))),
-      ),
-      GoRoute(
-        path: RouteNames.privacyPolicy,
-        builder: (_, _) =>
-            const Scaffold(body: Center(child: Text('privacy-policy'))),
-      ),
-      GoRoute(
-        path: RouteNames.signIn,
-        builder: (_, _) => const Scaffold(body: Center(child: Text('sign-in'))),
-      ),
-      buildTabShellRoute(
-        home: (_) => const TeamDashboardScreen(),
-        tasks: (context) {
-          final uri = GoRouterState.of(context).uri;
-          return TasksScreen(
-            initialMemberId: uri.queryParameters['memberId'],
-            showEveryone: uri.queryParameters['scope'] == 'everyone',
-          );
-        },
-        progress: (_) => const ProgressScreen(),
-      ),
-    ],
+  final router = AppRouter(
+    readAuth: () => authCubit.state,
+    readTeam: () => activeTeamCubit.state,
+    readReminderPromptSeen: () => settingsCubit.state.reminderPromptSeen,
+    overrides: <String, WidgetBuilder>{
+      RouteNames.alerts: (_) =>
+          const Scaffold(body: Center(child: Text('alerts'))),
+      RouteNames.teamSwitcher: (_) =>
+          const Scaffold(body: Center(child: Text('switcher'))),
+      RouteNames.editProfile: (_) =>
+          const Scaffold(body: Center(child: Text('edit-profile'))),
+      RouteNames.language: (_) =>
+          const Scaffold(body: Center(child: Text('language'))),
+      RouteNames.feedback: (_) =>
+          const Scaffold(body: Center(child: Text('feedback'))),
+      RouteNames.privacyPolicy: (_) =>
+          const Scaffold(body: Center(child: Text('privacy-policy'))),
+      RouteNames.signIn: (_) =>
+          const Scaffold(body: Center(child: Text('sign-in'))),
+    },
   );
-  addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp.router(
-        routerConfig: router,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: buildAppTheme(locale.languageCode),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child ?? const SizedBox.shrink(),
-        ),
-      ),
+    AppProviders(
+      dependencies: deps,
+      child: TandemApp(router: router, initialRoute: initialLocation),
     ),
   );
   await tester.pumpAndSettle();
 
   return _Harness(
-    container: container,
+    deps: deps,
     router: router,
     store: store,
     world: world,
@@ -314,7 +247,7 @@ void main() {
         final otherTask = h.store
             .tasksOfTeam(h.world.teams.neighbourhoodCleanup.id)
             .firstWhere((t) => t.assigneeId != h.world.users.nadir.id);
-        h.router.go(RouteNames.taskDetail(otherTask.id));
+        h.goTo(RouteNames.taskDetail(otherTask.id));
         await tester.pumpAndSettle();
 
         expect(
@@ -394,7 +327,7 @@ void main() {
                 t.assigneeId == h.world.users.amina.id,
           );
 
-      h.router.push(RouteNames.taskDetail(target.id));
+      h.pushTo(RouteNames.taskDetail(target.id));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Delete task'));
@@ -477,48 +410,55 @@ void main() {
         ),
       );
 
-      final firstContainer = ProviderContainer(
-        overrides: [
-          mockStoreProvider.overrideWithValue(store1),
-          mockControlsProvider.overrideWithValue(MockControls.instant()),
-          settingsStoreProvider.overrideWithValue(settingsStore),
-          initialSettingsProvider.overrideWithValue(settingsStore.settings),
-        ],
+      final settings1 = SettingsCubit(
+        store: settingsStore,
+        initial: settingsStore.settings,
       );
-      addTearDown(firstContainer.dispose);
+      final auth1 = AuthCubit(settings: settings1, store: store1);
+      final signIn1 = SignInCubit(
+        repository: MockAuthRepository(
+          store: store1,
+          controls: MockControls.instant(),
+        ),
+        authCubit: auth1,
+        settingsCubit: settings1,
+      );
+      addTearDown(() async {
+        await signIn1.close();
+        await auth1.close();
+        await settings1.close();
+      });
 
-      final ok = await firstContainer
-          .read(signInControllerProvider.notifier)
-          .submit(email: 'amina@tandem.example', password: demoPassword);
+      final ok = await signIn1.submit(
+        email: 'amina@tandem.example',
+        password: demoPassword,
+      );
       expect(ok, isTrue);
       expect(settingsStore.settings.signedInEmail, 'amina@tandem.example');
 
       final store2 = MockStore(clock: clock, ids: MockIdGenerator());
       final world2 = seedDemoFixtures(store2);
       final restored = await settingsStore.load();
-      final restarted = ProviderContainer(
-        overrides: [
-          mockStoreProvider.overrideWithValue(store2),
-          mockControlsProvider.overrideWithValue(MockControls.instant()),
-          settingsStoreProvider.overrideWithValue(settingsStore),
-          initialSettingsProvider.overrideWithValue(restored),
-        ],
-      );
-      addTearDown(restarted.dispose);
+      final settings2 = SettingsCubit(store: settingsStore, initial: restored);
+      final auth2 = AuthCubit(settings: settings2, store: store2);
+      addTearDown(() async {
+        await auth2.close();
+        await settings2.close();
+      });
 
-      final auth = restarted.read(authStateProvider);
+      final auth = auth2.state;
       expect(auth.isSignedIn, isTrue);
       expect(auth.user?.id, world2.users.amina.id);
       expect(
         nextRouteAfterSplash(
-          settings: restarted.read(settingsProvider),
+          settings: settings2.state,
           signedIn: auth.isSignedIn,
         ),
         RouteNames.home,
       );
 
-      restarted.read(authStateProvider.notifier).signOut();
-      expect(restarted.read(authStateProvider).isSignedIn, isFalse);
+      auth2.signOut();
+      expect(auth2.state.isSignedIn, isFalse);
       expect(settingsStore.settings.signedInEmail, isNull);
     });
   });

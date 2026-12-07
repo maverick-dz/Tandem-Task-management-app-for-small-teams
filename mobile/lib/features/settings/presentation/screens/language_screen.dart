@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/session.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/storage/app_language.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -12,26 +12,32 @@ import 'package:tandem/core/widgets/app_scaffold.dart';
 import 'package:tandem/features/settings/data/profile_repository.dart';
 
 /// Screen 053: follow the phone language, or pick one of the three.
-class LanguageScreen extends ConsumerWidget {
+class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
 
-  Future<void> _select(WidgetRef ref, AppLanguage language) async {
-    await ref.read(settingsProvider.notifier).selectLanguage(language.code);
-    if (!ref.read(sessionProvider).signedIn) return;
+  Future<void> _select(BuildContext context, AppLanguage language) async {
+    final settingsCubit = context.read<SettingsCubit>();
+    final sessionCubit = context.read<SessionCubit>();
+    final profileRepository = context.read<ProfileRepository>();
+    await settingsCubit.selectLanguage(language.code);
+    if (!sessionCubit.state.signedIn) return;
     try {
       // So that push messages arrive in the same language as the app.
-      await ref.read(profileRepositoryProvider).setLanguage(language.code);
+      await profileRepository.setLanguage(language.code);
     } on Object {
       // Offline: the choice is kept on the phone and still applies to the app.
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
-    final settings = ref.watch(settingsProvider);
-    final effective = settings.forcedLanguageCode ?? Localizations.localeOf(context).languageCode;
+    final settingsCubit = context.watch<SettingsCubit>();
+    final settings = settingsCubit.state;
+    final effective =
+        settings.forcedLanguageCode ??
+        Localizations.localeOf(context).languageCode;
     final subtitles = <AppLanguage, String>{
       AppLanguage.arabic: l10n.settings_languageArabicSub,
       AppLanguage.french: l10n.settings_languageFrenchSub,
@@ -40,19 +46,23 @@ class LanguageScreen extends ConsumerWidget {
 
     return AppScaffold(
       title: l10n.settings_languageTitle,
-      onBack: context.pop,
+      onBack: context.goBack,
       body: ListView(
         children: <Widget>[
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AppSpacing.minTap),
             child: Row(
               children: <Widget>[
-                Expanded(child: Text(l10n.settings_usePhoneLanguage, style: type.body())),
+                Expanded(
+                  child: Text(
+                    l10n.settings_usePhoneLanguage,
+                    style: type.body(),
+                  ),
+                ),
                 Switch(
                   value: settings.followPhoneLanguage,
-                  onChanged: (value) => ref
-                      .read(settingsProvider.notifier)
-                      .setFollowPhoneLanguage(value: value),
+                  onChanged: (value) =>
+                      settingsCubit.setFollowPhoneLanguage(value: value),
                 ),
               ],
             ),
@@ -63,7 +73,7 @@ class LanguageScreen extends ConsumerWidget {
               name: language.nativeName,
               subtitle: subtitles[language]!,
               selected: language.code == effective,
-              onTap: () => _select(ref, language),
+              onTap: () => _select(context, language),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
@@ -102,7 +112,9 @@ class _LanguageOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.accentSoft : AppColors.light,
           borderRadius: radius,
-          border: Border.all(color: selected ? AppColors.accent : AppColors.rule),
+          border: Border.all(
+            color: selected ? AppColors.accent : AppColors.rule,
+          ),
         ),
         child: InkWell(
           onTap: onTap,
@@ -126,7 +138,11 @@ class _LanguageOption extends StatelessWidget {
                     ),
                   ),
                   if (selected)
-                    const Icon(Icons.check_rounded, size: 20, color: AppColors.accentDeep),
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 20,
+                      color: AppColors.accentDeep,
+                    ),
                 ],
               ),
             ),

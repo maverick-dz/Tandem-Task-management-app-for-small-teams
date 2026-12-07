@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:tandem/app.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
+import 'package:tandem/core/di/app_providers.dart';
 import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
-import 'package:tandem/core/router/route_guard.dart';
+import 'package:tandem/core/router/app_router.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/router/router_refresh.dart';
 import 'package:tandem/core/storage/app_settings.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
-import 'package:tandem/core/theme/app_theme.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
+import 'package:tandem/core/storage/settings_store.dart';
 import 'package:tandem/features/auth/presentation/screens/sign_in_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/sign_up_screen.dart';
-import 'package:tandem/l10n/app_localizations.dart';
+import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 
 /// Pumps an auth screen inside a small router that uses the real guard, so a
 /// test sees where the person ends up after signing in.
@@ -28,16 +28,28 @@ import 'package:tandem/l10n/app_localizations.dart';
 /// `new-password-page`.
 class AuthHarness {
   AuthHarness({
-    required this.container,
+    required this.deps,
     required this.router,
     required this.store,
     required this.clock,
+    required this.settingsCubit,
+    required this.authCubit,
   });
 
-  final ProviderContainer container;
-  final GoRouter router;
+  final AppDependencies deps;
+  final AppRouter router;
   final MockStore store;
   final ManualMockClock clock;
+  final SettingsCubit settingsCubit;
+  final AuthCubit authCubit;
+
+  PasswordResetCubit get passwordResetCubit =>
+      router.navigatorKey.currentContext!.read<PasswordResetCubit>();
+
+  void goTo(String location) => router.navigatorKey.currentState!
+      .pushNamedAndRemoveUntil<void>(location, (_) => false);
+
+  void pop() => router.navigatorKey.currentState!.pop();
 }
 
 Widget _marker(String text) => Scaffold(body: Center(child: Text(text)));
@@ -57,90 +69,74 @@ Future<AuthHarness> pumpAuth(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
   final clock = ManualMockClock(DateTime.utc(2026, 11, 28, 12));
   final store = MockStore(clock: clock, ids: MockIdGenerator());
   seedDemoFixtures(store);
 
-  final container = ProviderContainer(
-    overrides: [
-      mockStoreProvider.overrideWithValue(store),
-      mockControlsProvider.overrideWithValue(
-        controls ?? MockControls.instant(),
-      ),
-      initialSettingsProvider.overrideWithValue(
-        AppSettings(
-          privacyConsent: privacyConsent,
-          reminderPromptSeen: reminderPromptSeen,
-        ),
-      ),
-    ],
+  final initialSettings = AppSettings(
+    privacyConsent: privacyConsent,
+    reminderPromptSeen: reminderPromptSeen,
+    followPhoneLanguage: locale == null,
+    languageCode: locale?.languageCode ?? 'en',
   );
-  addTearDown(container.dispose);
-
-  GoRoute route(String path, WidgetBuilder builder) =>
-      GoRoute(path: path, builder: (context, _) => builder(context));
-
-  final router = GoRouter(
-    initialLocation: initialLocation,
-    refreshListenable: container.read(routerRefreshProvider),
-    redirect: (context, state) => redirectFor(
-      auth: container.read(authStateProvider),
-      team: container.read(activeTeamProvider),
-      location: state.uri.toString(),
-      reminderPromptSeen: container.read(settingsProvider).reminderPromptSeen,
-    ),
-    routes: <RouteBase>[
-      route(
-        RouteNames.signIn,
-        screens[RouteNames.signIn] ?? (_) => const SignInScreen(),
-      ),
-      route(
-        RouteNames.signUp,
-        screens[RouteNames.signUp] ?? (_) => const SignUpScreen(),
-      ),
-      route(
-        RouteNames.resetPassword,
-        screens[RouteNames.resetPassword] ?? (_) => _marker('reset-page'),
-      ),
-      route(
-        RouteNames.checkEmail,
-        screens[RouteNames.checkEmail] ?? (_) => _marker('check-page'),
-      ),
-      route(
-        RouteNames.newPassword,
-        screens[RouteNames.newPassword] ?? (_) => _marker('new-password-page'),
-      ),
-      route(RouteNames.privacyPolicy, (_) => _marker('policy-page')),
-      route(RouteNames.allowReminders, (_) => _marker('reminders-page')),
-      route(RouteNames.home, (_) => _marker('home-page')),
-      route(RouteNames.teamGate, (_) => _marker('gate-page')),
-    ],
+  final settingsCubit = SettingsCubit(
+    store: InMemorySettingsStore(initialSettings),
+    initial: initialSettings,
   );
-  addTearDown(router.dispose);
+  final authCubit = AuthCubit(settings: settingsCubit, store: store);
+  final activeTeamCubit = ActiveTeamCubit(authCubit: authCubit);
+
+  final deps = AppDependencies(
+    mockClock: clock,
+    mockStore: store,
+    mockControls: controls ?? MockControls.instant(),
+    initialSettings: initialSettings,
+    settingsCubit: settingsCubit,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
+  );
+  addTearDown(deps.dispose);
+
+  final router = AppRouter(
+    readAuth: () => authCubit.state,
+    readTeam: () => activeTeamCubit.state,
+    readReminderPromptSeen: () => settingsCubit.state.reminderPromptSeen,
+    overrides: <String, WidgetBuilder>{
+      RouteNames.signIn:
+          screens[RouteNames.signIn] ?? (_) => const SignInScreen(),
+      RouteNames.signUp:
+          screens[RouteNames.signUp] ?? (_) => const SignUpScreen(),
+      RouteNames.resetPassword:
+          screens[RouteNames.resetPassword] ?? (_) => _marker('reset-page'),
+      RouteNames.checkEmail:
+          screens[RouteNames.checkEmail] ?? (_) => _marker('check-page'),
+      RouteNames.newPassword:
+          screens[RouteNames.newPassword] ??
+          (_) => _marker('new-password-page'),
+      RouteNames.privacyPolicy: (_) => _marker('policy-page'),
+      RouteNames.allowReminders: (_) => _marker('reminders-page'),
+      RouteNames.home: (_) => _marker('home-page'),
+      RouteNames.teamGate: (_) => _marker('gate-page'),
+    },
+  );
 
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp.router(
-        routerConfig: router,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: buildAppTheme(locale?.languageCode ?? 'en'),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child ?? const SizedBox.shrink(),
-        ),
-      ),
+    AppProviders(
+      dependencies: deps,
+      child: TandemApp(router: router, initialRoute: initialLocation),
     ),
   );
   await tester.pumpAndSettle();
 
   return AuthHarness(
-    container: container,
+    deps: deps,
     router: router,
     store: store,
     clock: clock,
+    settingsCubit: settingsCubit,
+    authCubit: authCubit,
   );
 }

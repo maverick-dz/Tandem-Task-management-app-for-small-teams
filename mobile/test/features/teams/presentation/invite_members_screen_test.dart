@@ -81,7 +81,7 @@ void main() {
         open: false,
       );
       failNextCall(h.controls);
-      h.router.go(RouteNames.invite(h.world.teams.finalYearProject.id));
+      h.goTo(RouteNames.invite(h.world.teams.finalYearProject.id));
       await tester.pumpAndSettle();
 
       expect(find.text(_networkMessage), findsOneWidget);

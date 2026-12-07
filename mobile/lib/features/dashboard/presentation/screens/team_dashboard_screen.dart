@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/active_team.dart';
-import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/context/app_context.dart';
 import 'package:tandem/core/data/task_store.dart';
 import 'package:tandem/core/domain/models/task_view_model.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
+import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/network/connectivity.dart';
 import 'package:tandem/core/network/error_messages.dart';
-import 'package:tandem/core/permissions/can_provider.dart';
 import 'package:tandem/core/permissions/permission.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -30,26 +28,28 @@ import 'package:tandem/core/widgets/progress_bar.dart';
 /// Screens 006 (Team dashboard) and 052 (Dashboard, new team).
 ///
 /// Embedded inside `AppShell` (which owns the bottom navigation bar).
-class TeamDashboardScreen extends ConsumerWidget {
+class TeamDashboardScreen extends StatelessWidget {
   const TeamDashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
     final dates = DateText.fromArb(
       weekdaysShort: l10n.common_weekdaysShort,
       monthsShort: l10n.common_monthsShort,
     );
-    final now = ref.watch(mockClockProvider).now().toLocal();
-    final activeTeam = ref.watch(activeTeamProvider);
-    final user = ref.watch(signedInUserProvider);
-    final tasksAsync = ref.watch(taskStoreProvider);
+    final now = context.read<MockClock>().now().toLocal();
+    final activeTeam = context.watch<ActiveTeamCubit>().state;
+    final user = context.watchSignedInUser();
+    final tasksCubit = context.watch<TaskStoreCubit>();
+    final tasksAsync = tasksCubit.state;
     final members =
-        ref.watch(activeTeamMembersProvider).value ?? const <TeamMemberView>[];
-    final canCreate = ref.watch(canProvider(Permission.createTask));
-    final canInvite = ref.watch(canProvider(Permission.manageMembers));
-    final offline = ref.watch(isOnlineProvider).value == false;
+        context.watch<ActiveTeamMembersCubit>().state.value ??
+        const <TeamMemberView>[];
+    final canCreate = context.watchCan(Permission.createTask);
+    final canInvite = context.watchCan(Permission.manageMembers);
+    final offline = context.watchIsOffline();
 
     final teamName = activeTeam.teamName ?? l10n.appName;
     final teamId = activeTeam.teamId;
@@ -73,7 +73,8 @@ class TeamDashboardScreen extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: InkWell(
-                        onTap: () => context.push(RouteNames.teamSwitcher),
+                        onTap: () =>
+                            context.pushTo<void>(RouteNames.teamSwitcher),
                         borderRadius: BorderRadius.circular(AppRadius.input),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
@@ -119,7 +120,7 @@ class TeamDashboardScreen extends ConsumerWidget {
                     _HeaderIconButton(
                       icon: Icons.notifications_none_rounded,
                       semanticsLabel: l10n.notifications_alertsTitle,
-                      onTap: () => context.push(RouteNames.alerts),
+                      onTap: () => context.pushTo<void>(RouteNames.alerts),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Semantics(
@@ -133,7 +134,8 @@ class TeamDashboardScreen extends ConsumerWidget {
                         ),
                         child: InkWell(
                           customBorder: const CircleBorder(),
-                          onTap: () => context.push(RouteNames.profileSettings),
+                          onTap: () =>
+                              context.pushTo<void>(RouteNames.profileSettings),
                           child: SizedBox(
                             width: AppSpacing.minTap,
                             height: AppSpacing.minTap,
@@ -156,7 +158,7 @@ class TeamDashboardScreen extends ConsumerWidget {
                     loading: () => ListView(
                       children: const <Widget>[LoadingSkeleton(rows: 3)],
                     ),
-                    error: (error, _) => Column(
+                    error: (error) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         InfoBanner(
@@ -168,7 +170,7 @@ class TeamDashboardScreen extends ConsumerWidget {
                         AppButton(
                           label: l10n.common_retry,
                           variant: AppButtonVariant.secondary,
-                          onPressed: () => ref.invalidate(taskStoreProvider),
+                          onPressed: tasksCubit.load,
                         ),
                       ],
                     ),
@@ -193,8 +195,7 @@ class TeamDashboardScreen extends ConsumerWidget {
                           .toList();
 
                       return RefreshIndicator(
-                        onRefresh: () =>
-                            ref.read(taskStoreProvider.notifier).reload(),
+                        onRefresh: tasksCubit.reload,
                         child: ListView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: <Widget>[
@@ -224,7 +225,7 @@ class TeamDashboardScreen extends ConsumerWidget {
                                 ),
                                 AppLinkButton(
                                   label: l10n.dashboard_seeAll,
-                                  onPressed: () => context.go(
+                                  onPressed: () => context.goTo<void>(
                                     '${RouteNames.tasks}?scope=everyone',
                                   ),
                                 ),
@@ -246,7 +247,7 @@ class TeamDashboardScreen extends ConsumerWidget {
                                 _DueNextCard(
                                   task: task,
                                   dates: dates,
-                                  onTap: () => context.push(
+                                  onTap: () => context.pushTo<void>(
                                     RouteNames.taskDetail(task.id),
                                   ),
                                 ),
@@ -265,7 +266,7 @@ class TeamDashboardScreen extends ConsumerWidget {
                               _WhoHasWhatRow(
                                 members: members,
                                 tasks: tasks,
-                                onSelectMember: (id) => context.go(
+                                onSelectMember: (id) => context.goTo<void>(
                                   '${RouteNames.tasks}?memberId=$id',
                                 ),
                               ),
@@ -280,7 +281,9 @@ class TeamDashboardScreen extends ConsumerWidget {
                                   expand: false,
                                   onPressed: offline
                                       ? null
-                                      : () => context.push(RouteNames.newTask),
+                                      : () => context.pushTo<void>(
+                                          RouteNames.newTask,
+                                        ),
                                 ),
                               ),
                             ],
@@ -375,14 +378,16 @@ class _NewTeamDashboardBody extends StatelessWidget {
         if (canCreate)
           AppButton(
             label: l10n.dashboard_addTask,
-            onPressed: offline ? null : () => context.push(RouteNames.newTask),
+            onPressed: offline
+                ? null
+                : () => context.pushTo<void>(RouteNames.newTask),
           ),
         if (canInvite && teamId != null) ...<Widget>[
           const SizedBox(height: AppSpacing.xs),
           AppButton(
             label: l10n.dashboard_inviteTeammates,
             variant: AppButtonVariant.secondary,
-            onPressed: () => context.push(RouteNames.invite(teamId!)),
+            onPressed: () => context.pushTo<void>(RouteNames.invite(teamId!)),
           ),
         ],
       ],

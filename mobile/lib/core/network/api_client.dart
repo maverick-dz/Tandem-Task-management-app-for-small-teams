@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/network/session.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/network/unauthorized_signal.dart';
+import 'package:tandem/core/storage/token_storage.dart';
 
 /// The FastAPI base URL. `10.0.2.2` is the host computer seen from the Android
 /// emulator. Override with `--dart-define=API_BASE_URL=https://...`.
@@ -13,24 +12,28 @@ const String apiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8000/api/v1',
 );
 
-final dioProvider = Provider<Dio>((ref) {
+/// Builds the configured [Dio] client with [AuthInterceptor].
+Dio buildAppDio({
+  required TokenStorage tokenStorage,
+  required UnauthorizedSignal unauthorizedSignal,
+  String baseUrl = apiBaseUrl,
+}) {
   final dio = Dio(
     BaseOptions(
-      baseUrl: apiBaseUrl,
+      baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 20),
       headers: <String, String>{'Accept': 'application/json'},
     ),
   );
-  final storage = ref.watch(tokenStorageProvider);
   dio.interceptors.add(
     AuthInterceptor(
-      readToken: storage.read,
-      onUnauthorized: () => unawaited(ref.read(sessionProvider.notifier).expire()),
+      readToken: tokenStorage.read,
+      onUnauthorized: unauthorizedSignal.emit,
     ),
   );
   return dio;
-});
+}
 
 /// Adds the bearer token, and tells the session when the server says 401.
 class AuthInterceptor extends Interceptor {
@@ -57,7 +60,8 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    final expired = err.response?.statusCode == 401 &&
+    final expired =
+        err.response?.statusCode == 401 &&
         err.requestOptions.extra[skipRedirect] != true;
     if (expired) onUnauthorized();
     handler.next(err);

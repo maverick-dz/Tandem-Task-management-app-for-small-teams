@@ -1,42 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:tandem/app.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
+import 'package:tandem/core/di/app_providers.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/current_user.dart';
+import 'package:tandem/core/router/app_router.dart';
 import 'package:tandem/core/router/app_shell.dart';
-import 'package:tandem/core/router/route_guard.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/router/router_refresh.dart';
 import 'package:tandem/core/storage/app_settings.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
-import 'package:tandem/core/theme/app_theme.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
+import 'package:tandem/core/storage/settings_store.dart';
 import 'package:tandem/core/widgets/app_bottom_nav.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/screens/team_and_roles_screen.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
-import 'package:tandem/l10n/app_localizations.dart';
 
 Widget _marker(String text) => Scaffold(body: Center(child: Text(text)));
 
 class _Shell {
-  _Shell(this.container, this.world, this.teams);
+  _Shell(this.authCubit, this.activeTeamCubit, this.world, this.teams);
 
-  final ProviderContainer container;
+  final AuthCubit authCubit;
+  final ActiveTeamCubit activeTeamCubit;
   final DemoWorld world;
   final List<TeamWithRole> teams;
 }
 
-/// The real tab shell, the real guard and the real Team tab, in a small
-/// router. Tasks, Progress and the pages the tabs lead to are text markers.
+/// The real tab shell, the real guard and the real Team tab, in [AppRouter].
 Future<_Shell> _pump(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -45,72 +42,58 @@ Future<_Shell> _pump(WidgetTester tester) async {
   final clock = ManualMockClock(DateTime.utc(2026, 11, 28, 12));
   final store = MockStore(clock: clock, ids: MockIdGenerator());
   final world = seedDemoFixtures(store);
-  final container = ProviderContainer(
-    overrides: [
-      mockStoreProvider.overrideWithValue(store),
-      mockControlsProvider.overrideWithValue(MockControls.instant()),
-      initialSettingsProvider.overrideWithValue(
-        const AppSettings(reminderPromptSeen: true),
-      ),
-    ],
+
+  final settingsCubit = SettingsCubit(
+    store: InMemorySettingsStore(const AppSettings(reminderPromptSeen: true)),
+    initial: const AppSettings(reminderPromptSeen: true),
   );
-  addTearDown(container.dispose);
+  final authCubit = AuthCubit(settings: settingsCubit, store: store);
+  final activeTeamCubit = ActiveTeamCubit(authCubit: authCubit);
+
+  final deps = AppDependencies(
+    mockClock: clock,
+    mockStore: store,
+    mockControls: MockControls.instant(),
+    initialSettings: const AppSettings(reminderPromptSeen: true),
+    settingsCubit: settingsCubit,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
+  );
+  addTearDown(deps.dispose);
 
   final amina = world.users.amina;
-  container
-      .read(authStateProvider.notifier)
-      .signIn(
-        CurrentUser(
-          id: amina.id,
-          email: amina.email,
-          fullName: amina.fullName,
-          language: amina.language,
-        ),
-      );
-  final teams = await container
-      .read(teamRepositoryProvider)
-      .listMyTeams(userId: amina.id);
-  container.read(activeTeamProvider.notifier).resolve(teams);
-
-  final router = GoRouter(
-    initialLocation: RouteNames.home,
-    refreshListenable: container.read(routerRefreshProvider),
-    redirect: (context, state) => redirectFor(
-      auth: container.read(authStateProvider),
-      team: container.read(activeTeamProvider),
-      location: state.uri.toString(),
-      reminderPromptSeen: true,
+  authCubit.signIn(
+    CurrentUser(
+      id: amina.id,
+      email: amina.email,
+      fullName: amina.fullName,
+      language: amina.language,
     ),
-    routes: <RouteBase>[
-      buildTabShellRoute(
-        tasks: (_) => _marker('tasks-page'),
-        progress: (_) => _marker('progress-page'),
-      ),
-      GoRoute(
-        path: RouteNames.teamGate,
-        builder: (_, _) => _marker('gate-page'),
-      ),
-      GoRoute(
-        path: RouteNames.signIn,
-        builder: (_, _) => _marker('sign-in-page'),
-      ),
-    ],
   );
-  addTearDown(router.dispose);
+  final teams = await deps.teamRepository.listMyTeams(userId: amina.id);
+  activeTeamCubit.resolve(teams);
+
+  final router = AppRouter(
+    readAuth: () => authCubit.state,
+    readTeam: () => activeTeamCubit.state,
+    readReminderPromptSeen: () => settingsCubit.state.reminderPromptSeen,
+    homeBuilder: (_) => _marker('home-page'),
+    tasksBuilder: (_) => _marker('tasks-page'),
+    progressBuilder: (_) => _marker('progress-page'),
+    overrides: <String, WidgetBuilder>{
+      RouteNames.teamGate: (_) => _marker('gate-page'),
+      RouteNames.signIn: (_) => _marker('sign-in-page'),
+    },
+  );
 
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp.router(
-        routerConfig: router,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: buildAppTheme('en'),
-      ),
+    AppProviders(
+      dependencies: deps,
+      child: TandemApp(router: router, initialRoute: RouteNames.home),
     ),
   );
   await tester.pumpAndSettle();
-  return _Shell(container, world, teams);
+  return _Shell(authCubit, activeTeamCubit, world, teams);
 }
 
 int _selectedTab(WidgetTester tester) =>
@@ -167,8 +150,6 @@ void main() {
       await tester.tap(find.text('Team'));
       await tester.pumpAndSettle();
 
-      // A layout or build error is held by the tester and hidden when an
-      // expectation fails first, so read it here and put it in the reason.
       final hidden = tester.takeException();
       final pages = find.byType(TeamsPage, skipOffstage: false);
       final allTexts = <String>[
@@ -208,7 +189,7 @@ void main() {
           tester.widget<TeamAndRolesScreen>(find.byType(TeamAndRolesScreen));
       expect(screen().teamId, s.teams.first.id);
 
-      s.container.read(activeTeamProvider.notifier).select(s.teams[1]);
+      s.activeTeamCubit.select(s.teams[1]);
       await tester.pumpAndSettle();
 
       expect(screen().teamId, s.teams[1].id);
@@ -218,7 +199,7 @@ void main() {
     testWidgets('signing out leaves the tabs', (tester) async {
       final s = await _pump(tester);
 
-      s.container.read(authStateProvider.notifier).signOut();
+      s.authCubit.signOut();
       await tester.pumpAndSettle();
 
       expect(find.text('sign-in-page'), findsOneWidget);

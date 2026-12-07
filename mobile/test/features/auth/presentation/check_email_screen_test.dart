@@ -5,7 +5,6 @@ import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/features/auth/presentation/screens/check_email_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/reset_password_screen.dart';
-import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 
 import 'auth_test_harness.dart';
 
@@ -56,12 +55,8 @@ Future<AuthHarness> _openCheckEmailDirect(
     size: size,
     textScale: textScale,
   );
-  await tester.runAsync(
-    () => h.container
-        .read(passwordResetControllerProvider.notifier)
-        .request(_email),
-  );
-  h.router.go(RouteNames.checkEmail);
+  await tester.runAsync(() => h.passwordResetCubit.request(_email));
+  h.goTo(RouteNames.checkEmail);
   await tester.pumpAndSettle();
   return h;
 }
@@ -117,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(h.container.read(passwordResetControllerProvider).email, isEmpty);
+    expect(h.passwordResetCubit.state.email, isEmpty);
   });
 
   testWidgets('"Send again" confirms that the link was requested again', (

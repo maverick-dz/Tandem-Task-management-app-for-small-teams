@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/router/route_names.dart';
@@ -8,7 +7,6 @@ import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/features/auth/presentation/screens/check_email_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/new_password_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/reset_password_screen.dart';
-import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 
 import 'auth_test_harness.dart';
 
@@ -68,12 +66,8 @@ Future<AuthHarness> _openDirect(
     size: const Size(320, 568),
     textScale: textScale,
   );
-  await tester.runAsync(
-    () => h.container
-        .read(passwordResetControllerProvider.notifier)
-        .request(_email),
-  );
-  h.router.go(RouteNames.newPassword);
+  await tester.runAsync(() => h.passwordResetCubit.request(_email));
+  h.goTo(RouteNames.newPassword);
   await tester.pumpAndSettle();
   return h;
 }
@@ -202,7 +196,7 @@ void main() {
 
       expect(find.text('Welcome back'), findsOneWidget);
       expect(find.text(_doneNote), findsOneWidget);
-      expect(h.container.read(authStateProvider).isSignedIn, isFalse);
+      expect(h.authCubit.state.isSignedIn, isFalse);
     });
 
     testWidgets('the new password works and the old one does not', (
@@ -218,13 +212,13 @@ void main() {
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
       expect(find.textContaining('not right'), findsOneWidget);
-      expect(h.container.read(authStateProvider).isSignedIn, isFalse);
+      expect(h.authCubit.state.isSignedIn, isFalse);
 
       // Then the new one.
       await tester.enterText(find.byType(TextField).at(1), _newPassword);
       await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
-      expect(h.container.read(authStateProvider).isSignedIn, isTrue);
+      expect(h.authCubit.state.isSignedIn, isTrue);
     });
 
     testWidgets('the note goes away when the person starts typing', (
@@ -263,7 +257,7 @@ void main() {
       await _fill(tester);
       await _save(tester);
 
-      h.router.go(RouteNames.newPassword);
+      h.goTo(RouteNames.newPassword);
       await tester.pumpAndSettle();
 
       expect(find.text('Link not valid'), findsOneWidget);

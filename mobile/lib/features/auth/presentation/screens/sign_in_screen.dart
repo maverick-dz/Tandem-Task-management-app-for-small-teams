@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/app_text_field.dart';
 import 'package:tandem/core/widgets/info_banner.dart';
+import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/features/auth/presentation/state/password_changed_notice.dart';
 import 'package:tandem/features/auth/presentation/state/sign_in_controller.dart';
 import 'package:tandem/features/auth/presentation/widgets/auth_error_banner.dart';
@@ -21,14 +24,30 @@ import 'package:tandem/features/auth/presentation/widgets/password_field.dart';
 /// There is no navigation after success here: signing in changes the auth
 /// state and the router's guard moves the person on (reminders prompt, then
 /// home), so nothing can race it.
-class SignInScreen extends ConsumerStatefulWidget {
+class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
 
   @override
-  ConsumerState<SignInScreen> createState() => _SignInScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider<SignInCubit>(
+      create: (context) => SignInCubit(
+        repository: context.read<AuthRepository>(),
+        authCubit: context.read<AuthCubit>(),
+        settingsCubit: context.read<SettingsCubit>(),
+      ),
+      child: const _SignInView(),
+    );
+  }
 }
 
-class _SignInScreenState extends ConsumerState<SignInScreen> {
+class _SignInView extends StatefulWidget {
+  const _SignInView();
+
+  @override
+  State<_SignInView> createState() => _SignInViewState();
+}
+
+class _SignInViewState extends State<_SignInView> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
   final FocusNode _passwordFocus = FocusNode();
@@ -42,15 +61,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   Future<void> _submit() async {
-    final controller = ref.read(signInControllerProvider.notifier);
-    final ok = await controller.submit(
-      email: _email.text,
-      password: _password.text,
-    );
+    final cubit = context.read<SignInCubit>();
+    final ok = await cubit.submit(email: _email.text, password: _password.text);
     if (ok || !mounted) return;
     // Wrong credentials: keep the email, clear the password, and put the
     // cursor where the person will type next.
-    if (ref.read(signInControllerProvider).invalidCredentials) {
+    if (cubit.state.invalidCredentials) {
       _password.clear();
       _passwordFocus.requestFocus();
     }
@@ -59,17 +75,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = ref.watch(signInControllerProvider);
-    final controller = ref.read(signInControllerProvider.notifier);
-    final notice = ref.watch(passwordChangedNoticeProvider);
-    final clearNotice = ref.read(passwordChangedNoticeProvider.notifier).clear;
+    final cubit = context.watch<SignInCubit>();
+    final state = cubit.state;
+    final notice = context.watch<PasswordChangedNoticeCubit>().state;
+    final clearNotice = context.read<PasswordChangedNoticeCubit>().clear;
     final emailIssue = state.emailIssue;
     final passwordIssue = state.passwordIssue;
 
     return AuthPage(
       title: l10n.auth_signInTitle,
       subtitle: l10n.auth_signInSubtitle,
-      onBack: context.canPop() ? context.pop : null,
+      onBack: context.canGoBack() ? context.goBack : null,
       actions: <Widget>[
         AppButton(
           label: l10n.auth_signInAction,
@@ -81,7 +97,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             label: l10n.auth_signInNoAccount,
             onPressed: state.submitting
                 ? null
-                : () => context.go(RouteNames.signUp),
+                : () => context.goTo<void>(RouteNames.signUp),
           ),
         ),
       ],
@@ -108,7 +124,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ? null
               : emailIssueText(l10n, emailIssue),
           onChanged: (_) {
-            controller.clearMessages();
+            cubit.clearMessages();
             clearNotice();
           },
         ),
@@ -126,7 +142,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ? null
               : passwordIssueText(l10n, passwordIssue),
           onChanged: (_) {
-            controller.clearMessages();
+            cubit.clearMessages();
             clearNotice();
           },
           onSubmitted: (_) => _submit(),
@@ -141,7 +157,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             label: l10n.auth_signInForgot,
             onPressed: state.submitting
                 ? null
-                : () => context.push(RouteNames.resetPassword),
+                : () => context.pushTo<void>(RouteNames.resetPassword),
           ),
         ),
       ],

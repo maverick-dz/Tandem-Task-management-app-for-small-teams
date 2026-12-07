@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/session.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/router/navigation.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -14,7 +14,7 @@ import 'package:tandem/features/onboarding/presentation/widgets/app_icon_tile.da
 
 /// Screen 001. Shows the icon while the stored sign-in is looked up, then goes
 /// on to the right first screen.
-class SplashScreen extends ConsumerStatefulWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
     this.minimumDuration = const Duration(milliseconds: 1200),
@@ -24,10 +24,10 @@ class SplashScreen extends ConsumerStatefulWidget {
   final Duration minimumDuration;
 
   @override
-  ConsumerState<SplashScreen> createState() => _SplashScreenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen>
+class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _progress = AnimationController(
     vsync: this,
@@ -41,16 +41,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _start() async {
-    final restore = ref.read(sessionProvider.notifier).restore();
+    final sessionCubit = context.read<SessionCubit>();
+    final settingsCubit = context.read<SettingsCubit>();
+    final authCubit = context.read<AuthCubit>();
+    final restore = sessionCubit.restore();
     await Future.wait<void>(<Future<void>>[restore, _progress.forward()]);
     if (!mounted) return;
     final route = nextRouteAfterSplash(
-      settings: ref.read(settingsProvider),
-      signedIn:
-          ref.read(sessionProvider).signedIn ||
-          ref.read(authStateProvider).isSignedIn,
+      settings: settingsCubit.state,
+      signedIn: sessionCubit.state.signedIn || authCubit.state.isSignedIn,
     );
-    context.go(route);
+    context.goTo<void>(route);
   }
 
   @override

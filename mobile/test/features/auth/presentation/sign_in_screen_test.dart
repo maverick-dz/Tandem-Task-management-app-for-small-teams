@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/router/route_names.dart';
@@ -38,7 +37,7 @@ void main() {
 
     expect(find.text('Enter a valid email address.'), findsOneWidget);
     expect(find.text('Enter your password.'), findsOneWidget);
-    expect(h.container.read(authStateProvider).isSignedIn, isFalse);
+    expect(h.authCubit.state.isSignedIn, isFalse);
   });
 
   testWidgets('wrong password: banner, email kept, password cleared', (
@@ -62,7 +61,7 @@ void main() {
       'amina@tandem.example',
     );
     expect(_passwordText(tester), isEmpty);
-    expect(h.container.read(authStateProvider).isSignedIn, isFalse);
+    expect(h.authCubit.state.isSignedIn, isFalse);
   });
 
   testWidgets('typing again removes the banner', (tester) async {
@@ -111,7 +110,7 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
 
-    expect(h.container.read(authStateProvider).isSignedIn, isTrue);
+    expect(h.authCubit.state.isSignedIn, isTrue);
     expect(find.text('reminders-page'), findsOneWidget);
   });
 
@@ -146,7 +145,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    expect(h.container.read(authStateProvider).isSignedIn, isTrue);
+    expect(h.authCubit.state.isSignedIn, isTrue);
   });
 
   testWidgets('the show/hide toggle reveals the password', (tester) async {

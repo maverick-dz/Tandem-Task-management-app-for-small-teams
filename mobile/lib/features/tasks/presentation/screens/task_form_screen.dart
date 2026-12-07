@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/app_context.dart';
 import 'package:tandem/core/data/task_store.dart';
 import 'package:tandem/core/domain/enums/reminder_offset.dart';
 import 'package:tandem/core/domain/models/task_view_model.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/network/connectivity.dart';
 import 'package:tandem/core/network/error_messages.dart';
-import 'package:tandem/core/permissions/can_provider.dart';
 import 'package:tandem/core/permissions/permission.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -28,16 +27,16 @@ import 'package:tandem/features/tasks/presentation/widgets/delete_task_dialog.da
 
 /// Screens 008 (New task), 024 (Edit task), 048 (No assignee),
 /// and 060 (Save failed).
-class TaskFormScreen extends ConsumerStatefulWidget {
+class TaskFormScreen extends StatefulWidget {
   const TaskFormScreen({super.key, this.taskId});
 
   final String? taskId;
 
   @override
-  ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
+  State<TaskFormScreen> createState() => _TaskFormScreenState();
 }
 
-class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
+class _TaskFormScreenState extends State<TaskFormScreen> {
   final TextEditingController _title = TextEditingController();
   final TextEditingController _notes = TextEditingController();
 
@@ -57,7 +56,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     super.initState();
     final now = DateTime.now();
     _deadline = DateTime(now.year, now.month, now.day + 5, 17);
-    _reminder = ref.read(settingsProvider).defaultReminder;
+    _reminder = context.read<SettingsCubit>().state.defaultReminder;
   }
 
   @override
@@ -79,10 +78,10 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   }
 
   void _goBack() {
-    if (context.canPop()) {
-      context.pop();
+    if (context.canGoBack()) {
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.tasks);
+      context.goTo<void>(RouteNames.tasks);
     }
   }
 
@@ -120,7 +119,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       return;
     }
 
-    final offline = ref.read(isOnlineProvider).value == false;
+    final offline = context.readIsOffline();
     if (offline) {
       setState(() => _saveError = l10n.common_couldNotSave);
       return;
@@ -132,7 +131,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     });
 
     try {
-      final store = ref.read(taskStoreProvider.notifier);
+      final store = context.read<TaskStoreCubit>();
       if (existing == null) {
         await store.createTask(
           title: title,
@@ -166,11 +165,12 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       taskTitle: task.title,
     );
     if (confirmed != true || !mounted) return;
+    final store = context.read<TaskStoreCubit>();
     setState(() => _saving = true);
     try {
-      await ref.read(taskStoreProvider.notifier).deleteTask(task.id);
+      await store.deleteTask(task.id);
       if (mounted) {
-        context.go(RouteNames.tasks);
+        await context.goTo<void>(RouteNames.tasks);
       }
     } on ApiError catch (error) {
       if (!mounted) return;
@@ -184,15 +184,17 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
-    final tasks = ref.watch(taskStoreProvider).value ?? const <TaskView>[];
+    final tasks =
+        context.watch<TaskStoreCubit>().state.value ?? const <TaskView>[];
     final existing = widget.taskId == null
         ? null
         : tasks.where((t) => t.id == widget.taskId).firstOrNull;
     _initFromTask(existing);
 
     final members =
-        ref.watch(activeTeamMembersProvider).value ?? const <TeamMemberView>[];
-    final canDelete = ref.watch(canProvider(Permission.deleteTask));
+        context.watch<ActiveTeamMembersCubit>().state.value ??
+        const <TeamMemberView>[];
+    final canDelete = context.watchCan(Permission.deleteTask);
     final dates = DateText.fromArb(
       weekdaysShort: l10n.common_weekdaysShort,
       monthsShort: l10n.common_monthsShort,

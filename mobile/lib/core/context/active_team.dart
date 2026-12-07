@@ -1,7 +1,8 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/core/state/subscriptions_mixin.dart';
 
 enum ActiveTeamStatus {
   /// Teams have not been loaded yet for this account.
@@ -58,15 +59,24 @@ class ActiveTeamState {
 ///
 /// It starts again from `unresolved` whenever the signed-in account changes
 /// (including signing out), so one account never sees another's team.
-class ActiveTeamNotifier extends Notifier<ActiveTeamState> {
-  String? _preferredTeamId;
-
-  @override
-  ActiveTeamState build() {
-    ref.watch(authStateProvider.select((s) => s.user?.id));
-    _preferredTeamId = null;
-    return const ActiveTeamState.unresolved();
+class ActiveTeamCubit extends Cubit<ActiveTeamState>
+    with SubscriptionsMixin<ActiveTeamState> {
+  ActiveTeamCubit({required AuthCubit authCubit})
+    : _lastUserId = authCubit.state.user?.id,
+      super(const ActiveTeamState.unresolved()) {
+    track(
+      authCubit.stream.listen((auth) {
+        final nextUserId = auth.user?.id;
+        if (nextUserId == _lastUserId) return;
+        _lastUserId = nextUserId;
+        _preferredTeamId = null;
+        if (!isClosed) emit(const ActiveTeamState.unresolved());
+      }),
+    );
   }
+
+  String? _lastUserId;
+  String? _preferredTeamId;
 
   /// Applies a fresh list of the person's teams, oldest membership first.
   ///
@@ -77,7 +87,7 @@ class ActiveTeamNotifier extends Notifier<ActiveTeamState> {
   void resolve(List<TeamWithRole> teams) {
     if (teams.isEmpty) {
       _preferredTeamId = null;
-      state = const ActiveTeamState.none();
+      emit(const ActiveTeamState.none());
       return;
     }
     final chosen = teams.firstWhere(
@@ -92,25 +102,12 @@ class ActiveTeamNotifier extends Notifier<ActiveTeamState> {
 
   void _apply(TeamWithRole team) {
     _preferredTeamId = team.id;
-    state = ActiveTeamState.selected(
-      teamId: team.id,
-      role: team.role,
-      teamName: team.name,
+    emit(
+      ActiveTeamState.selected(
+        teamId: team.id,
+        role: team.role,
+        teamName: team.name,
+      ),
     );
   }
 }
-
-final activeTeamProvider =
-    NotifierProvider<ActiveTeamNotifier, ActiveTeamState>(
-      ActiveTeamNotifier.new,
-    );
-
-/// The active team's id, or null.
-final activeTeamIdProvider = Provider<String?>(
-  (ref) => ref.watch(activeTeamProvider.select((s) => s.teamId)),
-);
-
-/// The person's role in the active team, or null.
-final activeRoleProvider = Provider<Role?>(
-  (ref) => ref.watch(activeTeamProvider.select((s) => s.role)),
-);

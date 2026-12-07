@@ -1,12 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tandem/core/context/active_team.dart';
+import 'package:tandem/core/context/app_context.dart';
 import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
+import 'package:tandem/core/di/app_providers.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/domain/models/team_model.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/network/current_user.dart';
-import 'package:tandem/core/permissions/can_provider.dart';
 import 'package:tandem/core/permissions/permission.dart';
 import 'package:tandem/core/permissions/role.dart';
 
@@ -29,67 +32,103 @@ TeamWithRole _team(Role role) => TeamWithRole(
 );
 
 void main() {
-  late ProviderContainer container;
+  late BuildContext captured;
 
-  setUp(() {
-    container = ProviderContainer();
-    addTearDown(container.dispose);
-    container.read(authStateProvider.notifier).signIn(_amina);
-  });
+  Future<AppDependencies> pumpHarness(WidgetTester tester) async {
+    final deps = AppDependencies();
+    addTearDown(deps.dispose);
+    await tester.pumpWidget(
+      AppProviders(
+        dependencies: deps,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) {
+              captured = context;
+              // Subscribe so AppContext watchers are exercised.
+              context.watchSignedInUser();
+              context.watchIsOffline();
+              for (final p in Permission.values) {
+                context.watchCan(p);
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    captured.read<AuthCubit>().signIn(_amina);
+    await tester.pump();
+    return deps;
+  }
 
-  bool can(Permission p) => container.read(canProvider(p));
+  bool readCan(Permission p) => captured.readCan(p);
 
-  test('nothing is allowed before a team is active', () {
+  testWidgets('nothing is allowed before a team is active', (tester) async {
+    await pumpHarness(tester);
     for (final p in Permission.values) {
-      expect(can(p), isFalse, reason: p.apiValue);
+      expect(readCan(p), isFalse, reason: p.apiValue);
     }
   });
 
-  test('nothing is allowed when the person has no team', () {
-    container.read(activeTeamProvider.notifier).resolve(const []);
+  testWidgets('nothing is allowed when the person has no team', (tester) async {
+    await pumpHarness(tester);
+    captured.read<ActiveTeamCubit>().resolve(const []);
+    await tester.pump();
     for (final p in Permission.values) {
-      expect(can(p), isFalse, reason: p.apiValue);
+      expect(readCan(p), isFalse, reason: p.apiValue);
     }
   });
 
-  test('a Member can view and change own status only', () {
-    container.read(activeTeamProvider.notifier).select(_team(Role.member));
-    expect(can(Permission.viewTeam), isTrue);
-    expect(can(Permission.changeOwnTaskStatus), isTrue);
-    expect(can(Permission.createTask), isFalse);
-    expect(can(Permission.manageMembers), isFalse);
-    expect(can(Permission.manageRoles), isFalse);
-    expect(can(Permission.manageTeam), isFalse);
+  testWidgets('a Member can view and change own status only', (tester) async {
+    await pumpHarness(tester);
+    captured.read<ActiveTeamCubit>().select(_team(Role.member));
+    await tester.pump();
+    expect(readCan(Permission.viewTeam), isTrue);
+    expect(readCan(Permission.changeOwnTaskStatus), isTrue);
+    expect(readCan(Permission.createTask), isFalse);
+    expect(readCan(Permission.manageMembers), isFalse);
+    expect(readCan(Permission.manageRoles), isFalse);
+    expect(readCan(Permission.manageTeam), isFalse);
   });
 
-  test('a Manager handles tasks but not members', () {
-    container.read(activeTeamProvider.notifier).select(_team(Role.manager));
-    expect(can(Permission.createTask), isTrue);
-    expect(can(Permission.assignTask), isTrue);
-    expect(can(Permission.editTask), isTrue);
-    expect(can(Permission.deleteTask), isTrue);
-    expect(can(Permission.manageMembers), isFalse);
+  testWidgets('a Manager handles tasks but not members', (tester) async {
+    await pumpHarness(tester);
+    captured.read<ActiveTeamCubit>().select(_team(Role.manager));
+    await tester.pump();
+    expect(readCan(Permission.createTask), isTrue);
+    expect(readCan(Permission.assignTask), isTrue);
+    expect(readCan(Permission.editTask), isTrue);
+    expect(readCan(Permission.deleteTask), isTrue);
+    expect(readCan(Permission.manageMembers), isFalse);
   });
 
-  test('an Admin can do everything', () {
-    container.read(activeTeamProvider.notifier).select(_team(Role.admin));
+  testWidgets('an Admin can do everything', (tester) async {
+    await pumpHarness(tester);
+    captured.read<ActiveTeamCubit>().select(_team(Role.admin));
+    await tester.pump();
     for (final p in Permission.values) {
-      expect(can(p), isTrue, reason: p.apiValue);
+      expect(readCan(p), isTrue, reason: p.apiValue);
     }
   });
 
-  test('the answer follows a change of role', () {
-    final notifier = container.read(activeTeamProvider.notifier);
-    notifier.select(_team(Role.admin));
-    expect(can(Permission.manageRoles), isTrue);
+  testWidgets('the answer follows a change of role', (tester) async {
+    await pumpHarness(tester);
+    final cubit = captured.read<ActiveTeamCubit>();
+    cubit.select(_team(Role.admin));
+    await tester.pump();
+    expect(readCan(Permission.manageRoles), isTrue);
 
-    notifier.resolve([_team(Role.member)]);
-    expect(can(Permission.manageRoles), isFalse);
+    cubit.resolve([_team(Role.member)]);
+    await tester.pump();
+    expect(readCan(Permission.manageRoles), isFalse);
   });
 
-  test('signing out takes every permission away', () {
-    container.read(activeTeamProvider.notifier).select(_team(Role.admin));
-    container.read(authStateProvider.notifier).signOut();
-    expect(can(Permission.viewTeam), isFalse);
+  testWidgets('signing out takes every permission away', (tester) async {
+    await pumpHarness(tester);
+    captured.read<ActiveTeamCubit>().select(_team(Role.admin));
+    await tester.pump();
+    captured.read<AuthCubit>().signOut();
+    await tester.pump();
+    expect(readCan(Permission.viewTeam), isFalse);
   });
 }

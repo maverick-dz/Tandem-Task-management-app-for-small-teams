@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:tandem/core/context/auth_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/app_context.dart';
 import 'package:tandem/core/domain/enums/reminder_offset.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/storage/app_language.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
@@ -20,16 +20,16 @@ import 'package:tandem/core/widgets/avatar_initial.dart';
 import 'package:tandem/features/settings/presentation/widgets/sign_out_dialog.dart';
 
 /// Screen 015 (Profile and settings).
-class ProfileSettingsScreen extends ConsumerWidget {
+class ProfileSettingsScreen extends StatelessWidget {
   const ProfileSettingsScreen({super.key});
 
   Future<void> _chooseDefaultReminder(
     BuildContext context,
-    WidgetRef ref,
     ReminderOffset current,
   ) async {
     final l10n = context.l10n;
     final type = context.type;
+    final settingsCubit = context.read<SettingsCubit>();
     final chosen = await showAppSheet<ReminderOffset>(
       context: context,
       builder: (sheetContext) => Column(
@@ -61,7 +61,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
       ),
     );
     if (chosen != null) {
-      await ref.read(settingsProvider.notifier).setDefaultReminder(chosen);
+      await settingsCubit.setDefaultReminder(chosen);
     }
   }
 
@@ -82,11 +82,12 @@ class ProfileSettingsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
-    final user = ref.watch(signedInUserProvider);
-    final settings = ref.watch(settingsProvider);
+    final user = context.watchSignedInUser();
+    final settingsCubit = context.watch<SettingsCubit>();
+    final settings = settingsCubit.state;
     final effectiveCode =
         settings.forcedLanguageCode ??
         Localizations.localeOf(context).languageCode;
@@ -95,9 +96,9 @@ class ProfileSettingsScreen extends ConsumerWidget {
 
     return AppScaffold(
       title: l10n.settings_profileSettingsTitle,
-      onBack: context.canPop()
-          ? context.pop
-          : () => context.go(RouteNames.home),
+      onBack: context.canGoBack()
+          ? context.goBack
+          : () => context.goTo<void>(RouteNames.home),
       body: Align(
         alignment: AlignmentDirectional.topCenter,
         child: ConstrainedBox(
@@ -109,7 +110,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
                 child: ListView(
                   children: <Widget>[
                     InkWell(
-                      onTap: () => context.push(RouteNames.editProfile),
+                      onTap: () => context.pushTo<void>(RouteNames.editProfile),
                       borderRadius: BorderRadius.circular(AppRadius.card),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
@@ -164,23 +165,20 @@ class ProfileSettingsScreen extends ConsumerWidget {
                     _SettingSwitchRow(
                       label: l10n.settings_assignedToMe,
                       value: settings.notifyAssignedToMe,
-                      onChanged: (value) => ref
-                          .read(settingsProvider.notifier)
-                          .setNotifyAssignedToMe(value: value),
+                      onChanged: (value) =>
+                          settingsCubit.setNotifyAssignedToMe(value: value),
                     ),
                     _SettingSwitchRow(
                       label: l10n.settings_remindersBeforeDeadlines,
                       value: settings.notifyBeforeDeadline,
-                      onChanged: (value) => ref
-                          .read(settingsProvider.notifier)
-                          .setNotifyBeforeDeadline(value: value),
+                      onChanged: (value) =>
+                          settingsCubit.setNotifyBeforeDeadline(value: value),
                     ),
                     _SettingSwitchRow(
                       label: l10n.settings_overdueAlerts,
                       value: settings.notifyOverdue,
-                      onChanged: (value) => ref
-                          .read(settingsProvider.notifier)
-                          .setNotifyOverdue(value: value),
+                      onChanged: (value) =>
+                          settingsCubit.setNotifyOverdue(value: value),
                     ),
                     _SettingLinkRow(
                       label: l10n.settings_defaultReminder,
@@ -190,24 +188,24 @@ class ProfileSettingsScreen extends ConsumerWidget {
                       ),
                       onTap: () => _chooseDefaultReminder(
                         context,
-                        ref,
                         settings.defaultReminder,
                       ),
                     ),
                     _SettingLinkRow(
                       label: l10n.settings_languageLabel,
                       value: currentLanguage,
-                      onTap: () => context.push(RouteNames.language),
+                      onTap: () => context.pushTo<void>(RouteNames.language),
                     ),
                     _SettingLinkRow(
                       label: l10n.settings_feedbackTitle,
                       value: '',
-                      onTap: () => context.push(RouteNames.feedback),
+                      onTap: () => context.pushTo<void>(RouteNames.feedback),
                     ),
                     _SettingLinkRow(
                       label: l10n.settings_privacyPolicyTitle,
                       value: '',
-                      onTap: () => context.push(RouteNames.privacyPolicy),
+                      onTap: () =>
+                          context.pushTo<void>(RouteNames.privacyPolicy),
                     ),
                   ],
                 ),
@@ -216,7 +214,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
               AppButton(
                 label: l10n.settings_signOut,
                 variant: AppButtonVariant.secondary,
-                onPressed: () => confirmAndSignOut(context, ref),
+                onPressed: () => confirmAndSignOut(context),
               ),
               Center(
                 child: AppLinkButton(

@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tandem/core/network/api_client.dart';
 import 'package:tandem/core/notifications/push_gateway.dart';
 
@@ -61,15 +59,3 @@ class PushRegistration {
     _registered = token;
   }
 }
-
-final pushGatewayProvider = Provider<PushGateway>(
-  (ref) => pushEnabled ? FirebasePushGateway() : const NoopPushGateway(),
-);
-
-final pushRegistrationProvider = Provider<PushRegistration>(
-  (ref) => PushRegistration(
-    dio: ref.watch(dioProvider),
-    gateway: ref.watch(pushGatewayProvider),
-    platform: defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-  ),
-);

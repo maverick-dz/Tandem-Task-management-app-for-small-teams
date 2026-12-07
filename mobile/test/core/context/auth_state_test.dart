@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/network/current_user.dart';
@@ -18,38 +17,34 @@ const _sara = CurrentUser(
 );
 
 void main() {
-  late ProviderContainer container;
+  late AuthCubit cubit;
 
   setUp(() {
-    container = ProviderContainer();
-    addTearDown(container.dispose);
+    cubit = AuthCubit();
+    addTearDown(cubit.close);
   });
 
   test('starts signed out', () {
-    final state = container.read(authStateProvider);
+    final state = cubit.state;
     expect(state.isSignedIn, isFalse);
     expect(state.status, AuthStatus.signedOut);
     expect(state.user, isNull);
-    expect(container.read(signedInUserProvider), isNull);
   });
 
   test('signIn stores the user and signOut clears it', () {
-    final notifier = container.read(authStateProvider.notifier);
+    cubit.signIn(_amina);
+    expect(cubit.state.isSignedIn, isTrue);
+    expect(cubit.state.user?.id, 'u1');
 
-    notifier.signIn(_amina);
-    expect(container.read(authStateProvider).isSignedIn, isTrue);
-    expect(container.read(signedInUserProvider)?.id, 'u1');
-
-    notifier.signOut();
-    expect(container.read(authStateProvider).isSignedIn, isFalse);
-    expect(container.read(signedInUserProvider), isNull);
+    cubit.signOut();
+    expect(cubit.state.isSignedIn, isFalse);
+    expect(cubit.state.user, isNull);
   });
 
   test('signing in as another person replaces the user', () {
-    final notifier = container.read(authStateProvider.notifier);
-    notifier.signIn(_amina);
-    notifier.signIn(_sara);
-    expect(container.read(signedInUserProvider)?.fullName, 'Sara');
+    cubit.signIn(_amina);
+    cubit.signIn(_sara);
+    expect(cubit.state.user?.fullName, 'Sara');
   });
 
   test('equality compares the person, not the object', () {

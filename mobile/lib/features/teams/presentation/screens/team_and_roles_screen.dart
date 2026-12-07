@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/error_messages.dart';
 import 'package:tandem/core/permissions/permission.dart';
 import 'package:tandem/core/permissions/role_permissions.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/core/widgets/info_banner.dart';
 import 'package:tandem/core/widgets/loading_skeleton.dart';
+import 'package:tandem/features/teams/data/team_repository.dart';
+import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 import 'package:tandem/features/teams/presentation/state/team_members_controller.dart';
 import 'package:tandem/features/teams/presentation/widgets/change_role_sheet.dart';
 import 'package:tandem/features/teams/presentation/widgets/last_admin_guard_sheet.dart';
@@ -33,7 +36,7 @@ import 'package:tandem/features/teams/presentation/widgets/teams_snack.dart';
 ///
 /// The only Admin of a team opens the last-Admin guard instead of the role
 /// sheet: their role cannot change.
-class TeamAndRolesScreen extends ConsumerStatefulWidget {
+class TeamAndRolesScreen extends StatelessWidget {
   const TeamAndRolesScreen({
     required this.teamId,
     super.key,
@@ -47,14 +50,33 @@ class TeamAndRolesScreen extends ConsumerStatefulWidget {
   final bool isTab;
 
   @override
-  ConsumerState<TeamAndRolesScreen> createState() => _TeamAndRolesScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider<TeamMembersCubit>(
+      create: (context) => TeamMembersCubit(
+        teamId: teamId,
+        repository: context.read<TeamRepository>(),
+        authCubit: context.read<AuthCubit>(),
+        myTeamsCubit: context.read<MyTeamsCubit>(),
+      ),
+      child: _TeamAndRolesView(teamId: teamId, isTab: isTab),
+    );
+  }
 }
 
-class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
+class _TeamAndRolesView extends StatefulWidget {
+  const _TeamAndRolesView({required this.teamId, required this.isTab});
+
+  final String teamId;
+  final bool isTab;
+
+  @override
+  State<_TeamAndRolesView> createState() => _TeamAndRolesViewState();
+}
+
+class _TeamAndRolesViewState extends State<_TeamAndRolesView> {
   bool _showAdminHint = false;
 
-  TeamMembersController get _controller =>
-      ref.read(teamMembersControllerProvider(widget.teamId).notifier);
+  TeamMembersCubit get _cubit => context.read<TeamMembersCubit>();
 
   Future<void> _open(TeamMemberView member) async {
     if (member.isLastAdmin) {
@@ -65,7 +87,7 @@ class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
     }
     final outcome = await showChangeRoleSheet(
       context: context,
-      teamId: widget.teamId,
+      cubit: _cubit,
       member: member,
     );
     if (!mounted) return;
@@ -87,7 +109,7 @@ class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
       case MemberActionOutcome.removeRequested:
         final removal = await showRemoveMemberSheet(
           context: context,
-          teamId: widget.teamId,
+          cubit: _cubit,
           member: member,
         );
         if (!mounted) return;
@@ -109,24 +131,25 @@ class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
 
   Future<void> _refresh() async {
     try {
-      await _controller.reload();
+      await _cubit.reload();
     } on Object {
       // Keep showing what is already loaded.
     }
   }
 
   void _goBack() {
-    if (context.canPop()) {
-      context.pop();
+    if (context.canGoBack()) {
+      context.goBack<void>();
     } else {
-      context.go(RouteNames.home);
+      context.goTo<void>(RouteNames.home);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final members = ref.watch(teamMembersControllerProvider(widget.teamId));
+    final cubit = context.watch<TeamMembersCubit>();
+    final members = cubit.state;
     final list = members.value;
 
     return TeamsPage(
@@ -138,13 +161,12 @@ class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
       children: <Widget>[
         members.when(
           loading: () => const LoadingSkeleton(),
-          error: (error, _) => TeamsLoadError(
+          error: (error) => TeamsLoadError(
             message: error is ApiError ? apiErrorMessage(l10n, error) : null,
-            onRetry: () =>
-                ref.invalidate(teamMembersControllerProvider(widget.teamId)),
+            onRetry: cubit.load,
             secondary: AppLinkButton(
               label: l10n.teams_switcherTitle,
-              onPressed: () => context.go(RouteNames.teamSwitcher),
+              onPressed: () => context.goTo<void>(RouteNames.teamSwitcher),
             ),
           ),
           data: _buildList,
@@ -189,7 +211,8 @@ class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
               AppLinkButton(
                 key: const ValueKey<String>('team-invite-link'),
                 label: l10n.teams_inviteTitle,
-                onPressed: () => context.push(RouteNames.invite(widget.teamId)),
+                onPressed: () =>
+                    context.pushTo<void>(RouteNames.invite(widget.teamId)),
               ),
           ],
         ),
@@ -209,14 +232,14 @@ class _TeamAndRolesScreenState extends ConsumerState<TeamAndRolesScreen> {
               key: const ValueKey<String>('team-settings-link'),
               label: l10n.teams_settingsTitle,
               onPressed: () =>
-                  context.push(RouteNames.teamSettings(widget.teamId)),
+                  context.pushTo<void>(RouteNames.teamSettings(widget.teamId)),
             ),
           ),
         Center(
           child: AppLinkButton(
             key: const ValueKey<String>('team-roles-info-link'),
             label: l10n.teams_rolesInfoTitle,
-            onPressed: () => context.push(RouteNames.rolesInfo),
+            onPressed: () => context.pushTo<void>(RouteNames.rolesInfo),
           ),
         ),
       ],

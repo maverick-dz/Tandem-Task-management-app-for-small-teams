@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/data/task_store.dart';
 import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/models/task_view_model.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
+import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
@@ -26,14 +26,14 @@ enum _ProgressRange { thisWeek, allTasks }
 /// Screen 011 (Progress): overall completion and per-person progress bars.
 ///
 /// Embedded inside `AppShell` (which owns the bottom navigation bar).
-class ProgressScreen extends ConsumerStatefulWidget {
+class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key});
 
   @override
-  ConsumerState<ProgressScreen> createState() => _ProgressScreenState();
+  State<ProgressScreen> createState() => _ProgressScreenState();
 }
 
-class _ProgressScreenState extends ConsumerState<ProgressScreen> {
+class _ProgressScreenState extends State<ProgressScreen> {
   _ProgressRange _range = _ProgressRange.allTasks;
 
   List<TaskView> _filter(List<TaskView> tasks, DateTime now) {
@@ -53,10 +53,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final type = context.type;
-    final now = ref.watch(mockClockProvider).now();
-    final tasksAsync = ref.watch(taskStoreProvider);
+    final now = context.read<MockClock>().now();
+    final tasksCubit = context.watch<TaskStoreCubit>();
+    final tasksAsync = tasksCubit.state;
     final members =
-        ref.watch(activeTeamMembersProvider).value ?? const <TeamMemberView>[];
+        context.watch<ActiveTeamMembersCubit>().state.value ??
+        const <TeamMemberView>[];
 
     return SafeArea(
       child: Padding(
@@ -86,7 +88,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                     loading: () => ListView(
                       children: const <Widget>[LoadingSkeleton(rows: 4)],
                     ),
-                    error: (error, _) => Column(
+                    error: (error) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         InfoBanner(
@@ -98,7 +100,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                         AppButton(
                           label: l10n.common_retry,
                           variant: AppButtonVariant.secondary,
-                          onPressed: () => ref.invalidate(taskStoreProvider),
+                          onPressed: tasksCubit.load,
                         ),
                       ],
                     ),
@@ -115,8 +117,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                           .length;
 
                       return RefreshIndicator(
-                        onRefresh: () =>
-                            ref.read(taskStoreProvider.notifier).reload(),
+                        onRefresh: tasksCubit.reload,
                         child: ListView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           children: <Widget>[
@@ -157,7 +158,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                                 tasks: tasks
                                     .where((t) => t.assigneeId == member.userId)
                                     .toList(),
-                                onTap: () => context.go(
+                                onTap: () => context.goTo<void>(
                                   '${RouteNames.tasks}?memberId=${member.userId}',
                                 ),
                               ),

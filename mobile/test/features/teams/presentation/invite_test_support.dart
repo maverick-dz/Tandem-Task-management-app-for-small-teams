@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/mock/fixtures/demo_teams.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/records/team_record.dart';
 import 'package:tandem/core/mock/records/user_record.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 
 import 'teams_test_harness.dart';
 
@@ -38,12 +36,13 @@ Future<TeamsHarness> pumpTeamScreen(
     realInvite: true,
   );
   final record = team(h.world.teams);
-  final mine = await h.container
-      .read(teamRepositoryProvider)
-      .getTeam(userId: who(h.world.users).id, teamId: record.id);
-  h.container.read(activeTeamProvider.notifier).select(mine);
+  final mine = await h.deps.teamRepository.getTeam(
+    userId: who(h.world.users).id,
+    teamId: record.id,
+  );
+  h.activeTeamCubit.select(mine);
   if (open) {
-    h.router.go(route(record.id));
+    h.goTo(route(record.id));
     await tester.pumpAndSettle();
   }
   return h;
