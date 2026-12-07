@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
+import 'package:tandem/core/di/app_providers.dart';
 import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/mock/records/user_record.dart';
 import 'package:tandem/core/network/current_user.dart';
+import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
+import 'package:tandem/core/storage/app_settings.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
+import 'package:tandem/core/storage/settings_store.dart';
 import 'package:tandem/core/theme/app_theme.dart';
+import 'package:tandem/features/notifications/data/alerts_repository.dart';
+import 'package:tandem/features/notifications/data/mock_alerts_repository.dart';
 import 'package:tandem/features/notifications/presentation/screens/alerts_screen.dart';
 import 'package:tandem/features/notifications/presentation/state/alerts_controller.dart';
 import 'package:tandem/l10n/app_localizations.dart';
@@ -31,66 +36,69 @@ CurrentUser alertsUserOf(UserRecord user) => CurrentUser(
   language: user.language,
 );
 
-/// Signs [user] in on [container], replacing whoever was signed in.
-void switchAccount(ProviderContainer container, UserRecord user) =>
-    container.read(authStateProvider.notifier).signIn(alertsUserOf(user));
+/// Signs [user] in on [authCubit], replacing whoever was signed in.
+void switchAccount(AuthCubit authCubit, UserRecord user) =>
+    authCubit.signIn(alertsUserOf(user));
 
-/// Everything an Alerts test needs to look at after the pump.
+/// Everything an Alerts screen test needs to look at after the pump.
 class AlertsHarness {
   AlertsHarness({
-    required this.container,
-    required this.router,
+    required this.deps,
+    required this.authCubit,
     required this.store,
     required this.clock,
     required this.world,
     required this.controls,
   });
 
-  final ProviderContainer container;
-  final GoRouter router;
+  final AppDependencies deps;
+  final AuthCubit authCubit;
   final MockStore store;
   final ManualMockClock clock;
   final DemoWorld world;
   final MockControls controls;
 
-  void signInAs(UserRecord user) => switchAccount(container, user);
+  void signInAs(UserRecord user) => switchAccount(authCubit, user);
 
-  void signOut() => container.read(authStateProvider.notifier).signOut();
+  void signOut() => authCubit.signOut();
 }
 
-/// A store with the demo world and a container wired to it, without a widget
-/// tree. For controller tests.
+/// A store with the demo world and an [AlertsCubit] wired to it, without a
+/// widget tree. For controller tests.
 ({
-  ProviderContainer container,
+  AlertsCubit cubit,
+  AuthCubit authCubit,
   MockStore store,
   DemoWorld world,
   MockControls controls,
 })
-makeAlertsContainer({
+makeAlertsScope({
   UserRecord Function(DemoUsers users)? signInAs,
   MockControls? controls,
-  List<Override> overrides = const <Override>[],
+  AlertsRepository? repository,
+  void Function(MockStore store, DemoWorld world)? prepare,
 }) {
   final clock = ManualMockClock(alertsTestNow());
   final store = MockStore(clock: clock, ids: MockIdGenerator());
   final world = seedDemoFixtures(store);
+  prepare?.call(store, world);
   final usedControls = controls ?? MockControls.instant();
-  final container = ProviderContainer(
-    overrides: <Override>[
-      mockStoreProvider.overrideWithValue(store),
-      mockControlsProvider.overrideWithValue(usedControls),
-      alertsNowProvider.overrideWithValue(() => clock.now()),
-      ...overrides,
-    ],
-  );
-  addTearDown(container.dispose);
+  final settingsCubit = SettingsCubit(store: InMemorySettingsStore());
+  final authCubit = AuthCubit(settings: settingsCubit, store: store);
   if (signInAs != null) {
-    container
-        .read(authStateProvider.notifier)
-        .signIn(alertsUserOf(signInAs(world.users)));
+    authCubit.signIn(alertsUserOf(signInAs(world.users)));
   }
+  final repo =
+      repository ?? MockAlertsRepository(store: store, controls: usedControls);
+  final cubit = AlertsCubit(repository: repo, authCubit: authCubit);
+  addTearDown(() async {
+    await cubit.close();
+    await authCubit.close();
+    await settingsCubit.close();
+  });
   return (
-    container: container,
+    cubit: cubit,
+    authCubit: authCubit,
     store: store,
     world: world,
     controls: usedControls,
@@ -116,56 +124,83 @@ Future<AlertsHarness> pumpAlerts(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
   final clock = ManualMockClock(alertsTestNow());
   final store = MockStore(clock: clock, ids: MockIdGenerator());
   final world = seedDemoFixtures(store);
   prepare?.call(store, world);
   final usedControls = controls ?? MockControls.instant();
-
-  final container = ProviderContainer(
-    overrides: <Override>[
-      mockStoreProvider.overrideWithValue(store),
-      mockControlsProvider.overrideWithValue(usedControls),
-      alertsNowProvider.overrideWithValue(() => clock.now()),
-    ],
+  final initialSettings = AppSettings(
+    followPhoneLanguage: locale == null,
+    languageCode: locale?.languageCode ?? 'en',
   );
-  addTearDown(container.dispose);
+  final settingsCubit = SettingsCubit(
+    store: InMemorySettingsStore(initialSettings),
+    initial: initialSettings,
+  );
+  final authCubit = AuthCubit(settings: settingsCubit, store: store);
+  final activeTeamCubit = ActiveTeamCubit(authCubit: authCubit);
   if (signInAs != null) {
-    container
-        .read(authStateProvider.notifier)
-        .signIn(alertsUserOf(signInAs(world.users)));
+    authCubit.signIn(alertsUserOf(signInAs(world.users)));
   }
+
+  final deps = AppDependencies(
+    mockClock: clock,
+    mockStore: store,
+    mockControls: usedControls,
+    alertsNow: () => clock.now(),
+    initialSettings: initialSettings,
+    settingsCubit: settingsCubit,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
+  );
+  addTearDown(deps.dispose);
 
   Widget marker(String text) => Scaffold(body: Center(child: Text(text)));
 
-  final router = GoRouter(
-    initialLocation: RouteNames.alerts,
-    routes: <RouteBase>[
-      GoRoute(path: RouteNames.alerts, builder: (_, _) => const AlertsScreen()),
-      GoRoute(path: RouteNames.home, builder: (_, _) => marker('home-page')),
-      GoRoute(
-        path: RouteNames.teamMembersPattern,
-        builder: (_, state) =>
-            marker('members-page:${state.pathParameters['teamId']}'),
-      ),
-    ],
-  );
-  addTearDown(router.dispose);
-
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp.router(
-        routerConfig: router,
+    AppProviders(
+      dependencies: deps,
+      child: MaterialApp(
+        initialRoute: RouteNames.alerts,
+        onGenerateInitialRoutes: (initialRoute) {
+          return <Route<dynamic>>[
+            MaterialPageRoute<void>(
+              settings: RouteSettings(name: initialRoute),
+              builder: (_) => const AlertsScreen(),
+            ),
+          ];
+        },
+        onGenerateRoute: (settings) {
+          final name = settings.name ?? RouteNames.alerts;
+          final path = Uri.parse(name).path;
+          if (path == RouteNames.home) {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => marker('home-page'),
+            );
+          }
+          final membersParams = matchPattern(
+            path,
+            RouteNames.teamMembersPattern,
+          );
+          if (membersParams != null) {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => marker('members-page:${membersParams['teamId']}'),
+            );
+          }
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const AlertsScreen(),
+          );
+        },
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(locale?.languageCode ?? 'en'),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child ?? const SizedBox.shrink(),
-        ),
       ),
     ),
   );
@@ -176,8 +211,8 @@ Future<AlertsHarness> pumpAlerts(
   }
 
   return AlertsHarness(
-    container: container,
-    router: router,
+    deps: deps,
+    authCubit: authCubit,
     store: store,
     clock: clock,
     world: world,

@@ -37,9 +37,19 @@ class _TeamSwitcherScreenState extends State<TeamSwitcherScreen> {
   }
 
   Future<void> _refresh() async {
+    final cubit = context.read<MyTeamsCubit>();
     if (!mounted) return;
+    if (cubit.state.isLoading) {
+      final settled = await cubit.stream.firstWhere((s) => !s.isLoading);
+      if (!mounted) return;
+      if (settled.hasValue) {
+        context.read<ActiveTeamCubit>().resolve(settled.value!);
+      }
+      return;
+    }
+    if (!cubit.state.hasValue) return;
     try {
-      await context.read<MyTeamsCubit>().reload();
+      await cubit.reload();
     } on Object {
       // Keep showing what is already loaded.
     }

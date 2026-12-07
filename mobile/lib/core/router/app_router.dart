@@ -53,6 +53,8 @@ class AppRouter {
     this.homeBuilder,
     this.tasksBuilder,
     this.progressBuilder,
+    this.teamMembersBuilder,
+    this.inviteBuilder,
     Map<String, WidgetBuilder>? overrides,
     GlobalKey<NavigatorState>? navigatorKey,
     LocationObserver? observer,
@@ -66,6 +68,9 @@ class AppRouter {
   final WidgetBuilder? homeBuilder;
   final WidgetBuilder? tasksBuilder;
   final WidgetBuilder? progressBuilder;
+  final Widget Function(BuildContext context, String teamId)?
+  teamMembersBuilder;
+  final Widget Function(BuildContext context, String teamId)? inviteBuilder;
   final Map<String, WidgetBuilder> _overrides;
 
   final GlobalKey<NavigatorState> navigatorKey;
@@ -200,6 +205,13 @@ class AppRouter {
     for (final entry in _patternRoutes.entries) {
       final params = matchPattern(path, entry.key);
       if (params != null) {
+        if (entry.key == RouteNames.teamMembersPattern &&
+            teamMembersBuilder != null) {
+          return (context) => teamMembersBuilder!(context, params['teamId']!);
+        }
+        if (entry.key == RouteNames.invitePattern && inviteBuilder != null) {
+          return (context) => inviteBuilder!(context, params['teamId']!);
+        }
         return (context) => entry.value(context, params, uri);
       }
     }

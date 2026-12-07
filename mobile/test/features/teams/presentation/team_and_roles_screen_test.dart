@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/mock/fixtures/demo_teams.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
@@ -9,7 +8,6 @@ import 'package:tandem/core/mock/records/user_record.dart';
 import 'package:tandem/core/permissions/role.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/widgets/app_button.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/l10n/app_localizations_ar.dart';
 
 import 'teams_test_harness.dart';
@@ -38,12 +36,13 @@ Future<TeamsHarness> _pumpMembers(
     realMembers: true,
   );
   final record = team(h.world.teams);
-  final mine = await h.container
-      .read(teamRepositoryProvider)
-      .getTeam(userId: who(h.world.users).id, teamId: record.id);
-  h.container.read(activeTeamProvider.notifier).select(mine);
+  final mine = await h.deps.teamRepository.getTeam(
+    userId: who(h.world.users).id,
+    teamId: record.id,
+  );
+  h.activeTeamCubit.select(mine);
   if (open) {
-    h.router.go(RouteNames.teamMembers(record.id));
+    h.goTo(RouteNames.teamMembers(record.id));
     await tester.pumpAndSettle();
   }
   return h;
@@ -201,7 +200,7 @@ void main() {
         team: (t) => t.finalYearProject,
         open: false,
       );
-      h.router.go(RouteNames.teamMembers(h.world.teams.volunteersOran.id));
+      h.goTo(RouteNames.teamMembers(h.world.teams.volunteersOran.id));
       await tester.pumpAndSettle();
 
       expect(
@@ -222,7 +221,7 @@ void main() {
         open: false,
       );
       h.controls.failNetwork = true;
-      h.router.go(RouteNames.teamMembers(h.world.teams.finalYearProject.id));
+      h.goTo(RouteNames.teamMembers(h.world.teams.finalYearProject.id));
       await tester.pumpAndSettle();
       expect(find.text(_networkMessage), findsOneWidget);
 
@@ -318,7 +317,7 @@ void main() {
 
       await _tapKey(tester, 'change-role-save');
 
-      expect(h.container.read(activeRoleProvider), Role.manager);
+      expect(h.activeTeamCubit.state.role, Role.manager);
       expect(
         find.byKey(const ValueKey<String>('team-invite-link')),
         findsNothing,

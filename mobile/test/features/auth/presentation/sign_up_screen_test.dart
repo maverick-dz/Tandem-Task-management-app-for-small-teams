@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/router/route_names.dart';
 
@@ -75,7 +74,7 @@ void main() {
       findsOneWidget,
     );
     expect(h.store.findUserByEmail('nour@tandem.example'), isNull);
-    expect(h.container.read(authStateProvider).isSignedIn, isFalse);
+    expect(h.authCubit.state.isSignedIn, isFalse);
   });
 
   testWidgets('ticking the box removes the message', (tester) async {
@@ -129,7 +128,7 @@ void main() {
       tester.widget<TextField>(_nameField).controller!.text,
       'Nour Haddad',
     );
-    expect(h.container.read(authStateProvider).isSignedIn, isFalse);
+    expect(h.authCubit.state.isSignedIn, isFalse);
   });
 
   testWidgets('a network failure shows a banner and creates nothing', (
@@ -164,7 +163,7 @@ void main() {
     await _fill(tester);
     await _submit(tester);
 
-    final auth = h.container.read(authStateProvider);
+    final auth = h.authCubit.state;
     expect(auth.isSignedIn, isTrue);
     expect(auth.user!.fullName, 'Nour Haddad');
     expect(find.text('reminders-page'), findsOneWidget);

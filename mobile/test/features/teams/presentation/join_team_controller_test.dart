@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
@@ -14,8 +13,9 @@ import 'package:tandem/features/teams/presentation/state/join_team_controller.da
 import 'teams_test_harness.dart';
 
 typedef _Setup = ({
-  ProviderContainer container,
-  JoinTeamController controller,
+  AuthCubit authCubit,
+  ActiveTeamCubit activeTeamCubit,
+  JoinTeamCubit cubit,
   DemoWorld world,
   MockStore store,
   MockControls controls,
@@ -25,12 +25,18 @@ _Setup _setUp(
   UserRecord Function(DemoUsers users) who, {
   MockControls? controls,
 }) {
-  final h = makeTeamsContainer(signInAs: who, controls: controls);
-  // autoDispose: keep it alive for the test.
-  h.container.listen(joinTeamControllerProvider, (_, _) {});
+  final h = makeTeamsScope(signInAs: who, controls: controls);
+  final cubit = JoinTeamCubit(
+    repository: h.repository,
+    authCubit: h.authCubit,
+    activeTeamCubit: h.activeTeamCubit,
+    myTeamsCubit: h.myTeamsCubit,
+  );
+  addTearDown(cubit.close);
   return (
-    container: h.container,
-    controller: h.container.read(joinTeamControllerProvider.notifier),
+    authCubit: h.authCubit,
+    activeTeamCubit: h.activeTeamCubit,
+    cubit: cubit,
     world: h.world,
     store: h.store,
     controls: h.controls,
@@ -64,7 +70,7 @@ void main() {
 
   test('starts clean', () {
     final t = _setUp((u) => u.omar);
-    final state = t.container.read(joinTeamControllerProvider);
+    final state = t.cubit.state;
     expect(state.submitting, isFalse);
     expect(state.error, isNull);
     expect(state.codeIssue, isNull);
@@ -74,7 +80,7 @@ void main() {
     final t = _setUp((u) => u.amina);
     final oran = t.world.teams.volunteersOran;
 
-    final joined = await t.controller.submit(code: ' ht6-nq2 ', link: '');
+    final joined = await t.cubit.submit(code: ' ht6-nq2 ', link: '');
 
     expect(joined, isNotNull);
     expect(joined!.id, oran.id);
@@ -83,11 +89,11 @@ void main() {
       t.store.findMembership(oran.id, t.world.users.amina.id)?.role,
       Role.member,
     );
-    final active = t.container.read(activeTeamProvider);
+    final active = t.activeTeamCubit.state;
     expect(active.status, ActiveTeamStatus.selected);
     expect(active.teamId, oran.id);
     expect(active.role, Role.member);
-    final state = t.container.read(joinTeamControllerProvider);
+    final state = t.cubit.state;
     expect(state.submitting, isFalse);
     expect(state.codeIssue, isNull);
     expect(state.error, isNull);
@@ -99,7 +105,7 @@ void main() {
     final lina = t.world.users.lina.id; // the Admin of Volunteers Oran
     final before = _memberJoinedAlerts(t.store, lina, oran);
 
-    await t.controller.submit(code: 'HT6NQ2', link: '');
+    await t.cubit.submit(code: 'HT6NQ2', link: '');
 
     expect(_memberJoinedAlerts(t.store, lina, oran), before + 1);
     final alert = t.store
@@ -111,7 +117,7 @@ void main() {
 
   test('joins from an invite link when the code field is empty', () async {
     final t = _setUp((u) => u.omar);
-    final joined = await t.controller.submit(
+    final joined = await t.cubit.submit(
       code: '  ',
       link: 'https://tandem.example/join/HT6NQ2',
     );
@@ -120,7 +126,7 @@ void main() {
 
   test('the code field wins when both fields have text', () async {
     final t = _setUp((u) => u.omar);
-    final joined = await t.controller.submit(
+    final joined = await t.cubit.submit(
       code: 'HT6NQ2',
       link: 'tandem.example/join/QX47MP',
     );
@@ -133,9 +139,9 @@ void main() {
     final t = _setUp((u) => u.amina);
     t.controls.failNetwork = true; // a network call would show a banner
     for (final code in <String>['AB10OI', 'ABCDE', '', '   ']) {
-      final joined = await t.controller.submit(code: code, link: '');
+      final joined = await t.cubit.submit(code: code, link: '');
       expect(joined, isNull, reason: code);
-      final state = t.container.read(joinTeamControllerProvider);
+      final state = t.cubit.state;
       expect(state.codeIssue, JoinCodeIssue.invalid, reason: code);
       expect(state.error, isNull, reason: code);
       expect(state.issueOnLink, isFalse, reason: code);
@@ -146,10 +152,10 @@ void main() {
     final t = _setUp((u) => u.amina);
     final before = t.store.teamsOf(t.world.users.amina.id).length;
 
-    final joined = await t.controller.submit(code: 'ZZZZZZ', link: '');
+    final joined = await t.cubit.submit(code: 'ZZZZZZ', link: '');
 
     expect(joined, isNull);
-    final state = t.container.read(joinTeamControllerProvider);
+    final state = t.cubit.state;
     expect(state.codeIssue, JoinCodeIssue.invalid);
     expect(state.error, isNull);
     expect(t.store.teamsOf(t.world.users.amina.id), hasLength(before));
@@ -157,8 +163,8 @@ void main() {
 
   test('a bad link puts the message on the link field', () async {
     final t = _setUp((u) => u.amina);
-    await t.controller.submit(code: '', link: 'tandem.example/join/NOPE');
-    final state = t.container.read(joinTeamControllerProvider);
+    await t.cubit.submit(code: '', link: 'tandem.example/join/NOPE');
+    final state = t.cubit.state;
     expect(state.codeIssue, JoinCodeIssue.invalid);
     expect(state.issueOnLink, isTrue);
   });
@@ -171,15 +177,15 @@ void main() {
       final members = t.store.memberCount(finalYear.id);
       final alerts = t.store.notificationsOf(t.world.users.sara.id).length;
 
-      final joined = await t.controller.submit(code: 'QX47MP', link: '');
+      final joined = await t.cubit.submit(code: 'QX47MP', link: '');
 
       expect(joined, isNull);
-      final state = t.container.read(joinTeamControllerProvider);
+      final state = t.cubit.state;
       expect(state.codeIssue, JoinCodeIssue.alreadyMember);
       expect(state.error, isNull);
       expect(t.store.memberCount(finalYear.id), members);
       expect(t.store.notificationsOf(t.world.users.sara.id), hasLength(alerts));
-      expect(t.container.read(activeTeamProvider).isSelected, isFalse);
+      expect(t.activeTeamCubit.state.isSelected, isFalse);
     },
   );
 
@@ -187,10 +193,10 @@ void main() {
     final t = _setUp((u) => u.amina);
     t.controls.failNetwork = true;
 
-    final failed = await t.controller.submit(code: 'HT6NQ2', link: '');
+    final failed = await t.cubit.submit(code: 'HT6NQ2', link: '');
 
     expect(failed, isNull);
-    var state = t.container.read(joinTeamControllerProvider);
+    var state = t.cubit.state;
     expect(state.error, isNotNull);
     expect(state.codeIssue, isNull);
     expect(state.submitting, isFalse);
@@ -201,23 +207,23 @@ void main() {
       ),
       isNull,
     );
-    expect(t.container.read(activeTeamProvider).isSelected, isFalse);
+    expect(t.activeTeamCubit.state.isSelected, isFalse);
 
     t.controls.failNetwork = false;
-    final retried = await t.controller.submit(code: 'HT6NQ2', link: '');
+    final retried = await t.cubit.submit(code: 'HT6NQ2', link: '');
     expect(retried, isNotNull);
-    state = t.container.read(joinTeamControllerProvider);
+    state = t.cubit.state;
     expect(state.error, isNull);
   });
 
   test('clearMessages removes the message and the banner', () async {
     final t = _setUp((u) => u.amina);
-    await t.controller.submit(code: 'ZZZZZZ', link: '');
-    expect(t.container.read(joinTeamControllerProvider).codeIssue, isNotNull);
+    await t.cubit.submit(code: 'ZZZZZZ', link: '');
+    expect(t.cubit.state.codeIssue, isNotNull);
 
-    t.controller.clearMessages();
+    t.cubit.clearMessages();
 
-    final state = t.container.read(joinTeamControllerProvider);
+    final state = t.cubit.state;
     expect(state.codeIssue, isNull);
     expect(state.error, isNull);
   });
@@ -231,9 +237,9 @@ void main() {
     final lina = t.world.users.lina.id;
     final before = _memberJoinedAlerts(t.store, lina, oran);
 
-    final first = t.controller.submit(code: 'HT6NQ2', link: '');
-    expect(t.container.read(joinTeamControllerProvider).submitting, isTrue);
-    final second = await t.controller.submit(code: 'HT6NQ2', link: '');
+    final first = t.cubit.submit(code: 'HT6NQ2', link: '');
+    expect(t.cubit.state.submitting, isTrue);
+    final second = await t.cubit.submit(code: 'HT6NQ2', link: '');
     final firstResult = await first;
 
     expect(second, isNull);
@@ -247,14 +253,11 @@ void main() {
       controls: MockControls(latency: const Duration(milliseconds: 20)),
     );
 
-    final pending = t.controller.submit(code: 'HT6NQ2', link: '');
-    t.container.read(authStateProvider.notifier).signOut();
+    final pending = t.cubit.submit(code: 'HT6NQ2', link: '');
+    t.authCubit.signOut();
     final result = await pending;
 
     expect(result, isNull);
-    expect(
-      t.container.read(activeTeamProvider).status,
-      ActiveTeamStatus.unresolved,
-    );
+    expect(t.activeTeamCubit.state.status, ActiveTeamStatus.unresolved);
   });
 }

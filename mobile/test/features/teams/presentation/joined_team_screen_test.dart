@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/l10n/app_localizations_ar.dart';
 
 import 'teams_test_harness.dart';
@@ -15,10 +13,11 @@ Future<void> _selectActive(
   required String userId,
   required String teamId,
 }) async {
-  final team = await h.container
-      .read(teamRepositoryProvider)
-      .getTeam(userId: userId, teamId: teamId);
-  h.container.read(activeTeamProvider.notifier).select(team);
+  final team = await h.deps.teamRepository.getTeam(
+    userId: userId,
+    teamId: teamId,
+  );
+  h.activeTeamCubit.select(team);
 }
 
 void main() {
@@ -31,7 +30,7 @@ void main() {
         initialLocation: RouteNames.teamSwitcher,
         signInAs: (u) => u.nadir,
       );
-      h.router.go(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
+      h.goTo(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
       await tester.pumpAndSettle();
 
       expect(find.text('You joined Neighbourhood cleanup'), findsOneWidget);
@@ -52,7 +51,7 @@ void main() {
         initialLocation: RouteNames.teamSwitcher,
         signInAs: (u) => u.amina,
       );
-      h.router.go(RouteNames.joinedTeam(h.world.teams.cafeAtlas.id));
+      h.goTo(RouteNames.joinedTeam(h.world.teams.cafeAtlas.id));
       await tester.pumpAndSettle();
 
       expect(find.text('You joined Café Atlas'), findsOneWidget);
@@ -68,7 +67,7 @@ void main() {
       );
       final team = h.world.teams.neighbourhoodCleanup;
       await _selectActive(h, userId: h.world.users.nadir.id, teamId: team.id);
-      h.router.go(RouteNames.joinedTeam(team.id));
+      h.goTo(RouteNames.joinedTeam(team.id));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('See the team'));
@@ -85,7 +84,7 @@ void main() {
         initialLocation: RouteNames.teamSwitcher,
         signInAs: (u) => u.amina,
       );
-      h.router.go(RouteNames.joinedTeam(h.world.teams.volunteersOran.id));
+      h.goTo(RouteNames.joinedTeam(h.world.teams.volunteersOran.id));
       await tester.pumpAndSettle();
 
       expect(
@@ -107,7 +106,7 @@ void main() {
         signInAs: (u) => u.nadir,
         controls: MockControls(latency: Duration.zero, failNetwork: true),
       );
-      h.router.go(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
+      h.goTo(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
       await tester.pumpAndSettle();
       expect(find.text(_networkMessage), findsOneWidget);
 
@@ -123,7 +122,7 @@ void main() {
         tester,
         initialLocation: RouteNames.teamSwitcher,
       );
-      h.router.go(RouteNames.joinedTeam('any'));
+      h.goTo(RouteNames.joinedTeam('any'));
       await tester.pumpAndSettle();
       expect(find.text('sign-in-page'), findsOneWidget);
     });
@@ -139,7 +138,7 @@ void main() {
         signInAs: (u) => u.nadir,
         locale: const Locale('ar'),
       );
-      h.router.go(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
+      h.goTo(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
       await tester.pumpAndSettle();
 
       final heading = ar.teams_joinedHeading('Neighbourhood cleanup');
@@ -168,7 +167,7 @@ void main() {
               textScale: scale,
               locale: locale,
             );
-            h.router.go(
+            h.goTo(
               RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id),
             );
             await tester.pumpAndSettle();
@@ -185,7 +184,7 @@ void main() {
         initialLocation: RouteNames.teamSwitcher,
         signInAs: (u) => u.nadir,
       );
-      h.router.go(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
+      h.goTo(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
       await tester.pumpAndSettle();
 
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
@@ -200,7 +199,7 @@ void main() {
         initialLocation: RouteNames.teamSwitcher,
         signInAs: (u) => u.nadir,
       );
-      h.router.go(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
+      h.goTo(RouteNames.joinedTeam(h.world.teams.neighbourhoodCleanup.id));
       await tester.pumpAndSettle();
 
       expect(

@@ -1,5 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
 import 'package:tandem/core/domain/constraints/neon_constraints.dart';
 import 'package:tandem/core/domain/enums/notification_type.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
@@ -9,12 +9,10 @@ import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_errors.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/permissions/role.dart';
 import 'package:tandem/features/teams/data/mock_team_repository.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 
 Matcher _apiError(ApiErrorKind kind, {String? code}) => isA<ApiError>()
     .having((e) => e.kind, 'kind', kind)
@@ -887,17 +885,18 @@ void main() {
     });
   });
 
-  group('provider', () {
+  group('dependencies', () {
     test('the default repository is the mock on the demo store', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      final repository = container.read(teamRepositoryProvider);
+      final deps = AppDependencies();
+      addTearDown(deps.dispose);
+      final repository = deps.teamRepository;
       expect(repository, isA<MockTeamRepository>());
-      container.read(mockControlsProvider)
+      deps.mockControls
         ..latency = Duration.zero
         ..failNetwork = false;
-      final demoStore = container.read(mockStoreProvider);
-      final aminaId = demoStore.findUserByEmail('amina@tandem.example')!.id;
+      final aminaId = deps.mockStore
+          .findUserByEmail('amina@tandem.example')!
+          .id;
       final teams = await repository.listMyTeams(userId: aminaId);
       expect(teams, hasLength(4));
     });

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/l10n/app_localizations_ar.dart';
 
 import 'teams_test_harness.dart';
@@ -21,14 +19,12 @@ Future<TeamsHarness> _pump(
     size: size,
     textScale: textScale,
   );
-  final team = await h.container
-      .read(teamRepositoryProvider)
-      .getTeam(
-        userId: h.world.users.amina.id,
-        teamId: h.world.teams.finalYearProject.id,
-      );
-  h.container.read(activeTeamProvider.notifier).select(team);
-  h.router.go(RouteNames.rolesInfo);
+  final team = await h.deps.teamRepository.getTeam(
+    userId: h.world.users.amina.id,
+    teamId: h.world.teams.finalYearProject.id,
+  );
+  h.activeTeamCubit.select(team);
+  h.goTo(RouteNames.rolesInfo);
   await tester.pumpAndSettle();
   return h;
 }

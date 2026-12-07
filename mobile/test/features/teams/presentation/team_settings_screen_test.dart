@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/l10n/app_localizations_ar.dart';
 
 import 'invite_test_support.dart';
@@ -35,10 +33,10 @@ Future<TeamsHarness> _open(
 );
 
 Future<String> _storedName(TeamsHarness h, String teamId) async =>
-    (await h.container
-            .read(teamRepositoryProvider)
-            .getTeam(userId: h.world.users.amina.id, teamId: teamId))
-        .name;
+    (await h.deps.teamRepository.getTeam(
+      userId: h.world.users.amina.id,
+      teamId: teamId,
+    )).name;
 
 void main() {
   group('screen 046: team settings', () {
@@ -60,7 +58,7 @@ void main() {
 
       expect(find.text('Team updated'), findsOneWidget);
       expect(await _storedName(h, id), 'Capstone 2027');
-      expect(h.container.read(activeTeamProvider).teamName, 'Capstone 2027');
+      expect(h.activeTeamCubit.state.teamName, 'Capstone 2027');
       expect(tester.takeException(), isNull);
     });
 

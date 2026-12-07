@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/permissions/role.dart';
 import 'package:tandem/core/router/route_names.dart';
+import 'package:tandem/features/teams/presentation/screens/team_setup_screen.dart';
 import 'package:tandem/features/teams/presentation/state/team_setup_controller.dart';
 import 'package:tandem/l10n/app_localizations_ar.dart';
 
 import 'teams_test_harness.dart';
+
+TeamSetupState _setupState(WidgetTester tester) => tester
+    .element(
+      find.descendant(
+        of: find.byType(TeamSetupScreen),
+        matching: find.byType(Scaffold),
+      ),
+    )
+    .read<TeamSetupCubit>()
+    .state;
 
 const _networkMessage = 'No connection. Check your network and try again.';
 const _nameError = 'Enter a team name (1 to 80 characters).';
@@ -31,7 +43,7 @@ void main() {
     testWidgets('shows the heading, both modes, four purposes and the note', (
       tester,
     ) async {
-      final h = await pumpTeams(
+      await pumpTeams(
         tester,
         initialLocation: RouteNames.teamSetup,
         signInAs: (u) => u.omar,
@@ -66,14 +78,11 @@ void main() {
       // Nothing to go back to: the back button is hidden.
       expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
       // The default purpose is "other".
-      expect(
-        h.container.read(teamSetupControllerProvider).purpose,
-        TeamPurpose.other,
-      );
+      expect(_setupState(tester).purpose, TeamPurpose.other);
     });
 
     testWidgets('tapping a purpose selects it', (tester) async {
-      final h = await pumpTeams(
+      await pumpTeams(
         tester,
         initialLocation: RouteNames.teamSetup,
         signInAs: (u) => u.omar,
@@ -81,16 +90,10 @@ void main() {
 
       await tester.tap(find.text('Student project'));
       await tester.pump();
-      expect(
-        h.container.read(teamSetupControllerProvider).purpose,
-        TeamPurpose.studentProject,
-      );
+      expect(_setupState(tester).purpose, TeamPurpose.studentProject);
       await tester.tap(find.text('Volunteer group'));
       await tester.pump();
-      expect(
-        h.container.read(teamSetupControllerProvider).purpose,
-        TeamPurpose.volunteerGroup,
-      );
+      expect(_setupState(tester).purpose, TeamPurpose.volunteerGroup);
     });
 
     testWidgets('an empty name shows the message and creates nothing', (
@@ -158,7 +161,7 @@ void main() {
       expect(mine.single.team.purpose, TeamPurpose.studentProject);
       expect(mine.single.membership.role, Role.admin);
 
-      final active = h.container.read(activeTeamProvider);
+      final active = h.activeTeamCubit.state;
       expect(active.status, ActiveTeamStatus.selected);
       expect(active.teamId, mine.single.team.id);
       expect(active.role, Role.admin);
@@ -200,10 +203,7 @@ void main() {
       expect(find.text(_networkMessage), findsOneWidget);
       expect(find.text('home-page'), findsNothing);
       expect(_typed(tester), 'Study');
-      expect(
-        h.container.read(teamSetupControllerProvider).purpose,
-        TeamPurpose.smallBusiness,
-      );
+      expect(_setupState(tester).purpose, TeamPurpose.smallBusiness);
       expect(h.store.teamsOf(h.world.users.omar.id), isEmpty);
 
       // The connection comes back: the same form works.
@@ -292,7 +292,7 @@ void main() {
       );
       expect(find.text('switcher-page'), findsOneWidget);
 
-      h.router.push(RouteNames.teamSetup);
+      h.pushTo(RouteNames.teamSetup);
       await tester.pumpAndSettle();
       expect(find.text('Set up your team'), findsOneWidget);
 

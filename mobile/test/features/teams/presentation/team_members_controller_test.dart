@@ -1,38 +1,38 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tandem/core/context/active_team.dart';
-import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/permissions/role.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/state/team_members_controller.dart';
 
 import 'teams_test_harness.dart';
 
-/// The provider is auto-dispose, so a test keeps it alive with a listener.
-Future<List<TeamMemberView>> _load(ProviderContainer container, String teamId) {
-  final sub = container.listen(
-    teamMembersControllerProvider(teamId),
-    (_, _) {},
-  );
-  addTearDown(sub.close);
-  return container.read(teamMembersControllerProvider(teamId).future);
+Future<List<TeamMemberView>> _waitData(TeamMembersCubit cubit) async {
+  if (!cubit.state.isLoading) {
+    if (cubit.state.hasError) throw cubit.state.error!;
+    if (cubit.state.hasValue) return cubit.state.value!;
+  }
+  final next = await cubit.stream.firstWhere((s) => !s.isLoading);
+  if (next.hasError) throw next.error!;
+  return next.value!;
 }
-
-TeamMembersController _notifier(ProviderContainer container, String teamId) =>
-    container.read(teamMembersControllerProvider(teamId).notifier);
 
 Role? _roleOf(List<TeamMemberView>? list, String userId) =>
     list?.where((m) => m.userId == userId).firstOrNull?.role;
 
 void main() {
   test('loads Admins first, then Managers, then Members by name', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.finalYearProject;
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
 
-    final members = await _load(h.container, team.id);
+    final members = await _waitData(cubit);
 
     expect(members.map((m) => m.fullName).toList(), <String>[
       'Amina',
@@ -45,17 +45,28 @@ void main() {
   });
 
   test('nobody signed in gets an empty list', () async {
-    final h = makeTeamsContainer();
-    expect(
-      await _load(h.container, h.world.teams.finalYearProject.id),
-      isEmpty,
+    final h = makeTeamsScope();
+    final cubit = TeamMembersCubit(
+      teamId: h.world.teams.finalYearProject.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
     );
+    addTearDown(cubit.close);
+    expect(await _waitData(cubit), isEmpty);
   });
 
   test('a stranger gets notFound', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.omar);
+    final h = makeTeamsScope(signInAs: (u) => u.omar);
+    final cubit = TeamMembersCubit(
+      teamId: h.world.teams.finalYearProject.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
     await expectLater(
-      _load(h.container, h.world.teams.finalYearProject.id),
+      _waitData(cubit),
       throwsA(
         isA<ApiError>().having((e) => e.kind, 'kind', ApiErrorKind.notFound),
       ),
@@ -63,17 +74,23 @@ void main() {
   });
 
   test('changeRole saves and loads the list again', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.finalYearProject;
-    await _load(h.container, team.id);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    await _waitData(cubit);
 
-    await _notifier(
-      h.container,
-      team.id,
-    ).changeRole(memberId: h.world.users.yacine.id, role: Role.manager);
+    await cubit.changeRole(
+      memberId: h.world.users.yacine.id,
+      role: Role.manager,
+    );
 
-    final shown = h.container.read(teamMembersControllerProvider(team.id));
-    expect(_roleOf(shown.value, h.world.users.yacine.id), Role.manager);
+    expect(_roleOf(cubit.state.value, h.world.users.yacine.id), Role.manager);
     expect(
       h.store.findMembership(team.id, h.world.users.yacine.id)!.role,
       Role.manager,
@@ -83,37 +100,46 @@ void main() {
   test(
     'demoting the only Admin throws LAST_ADMIN and changes nothing',
     () async {
-      final h = makeTeamsContainer(signInAs: (u) => u.amina);
+      final h = makeTeamsScope(signInAs: (u) => u.amina);
       final team = h.world.teams.finalYearProject;
-      await _load(h.container, team.id);
+      final cubit = TeamMembersCubit(
+        teamId: team.id,
+        repository: h.repository,
+        authCubit: h.authCubit,
+        myTeamsCubit: h.myTeamsCubit,
+      );
+      addTearDown(cubit.close);
+      await _waitData(cubit);
 
       await expectLater(
-        _notifier(
-          h.container,
-          team.id,
-        ).changeRole(memberId: h.world.users.amina.id, role: Role.member),
+        cubit.changeRole(memberId: h.world.users.amina.id, role: Role.member),
         throwsA(
           isA<ApiError>().having((e) => e.kind, 'kind', ApiErrorKind.lastAdmin),
         ),
       );
 
-      final shown = h.container.read(teamMembersControllerProvider(team.id));
-      expect(_roleOf(shown.value, h.world.users.amina.id), Role.admin);
+      expect(_roleOf(cubit.state.value, h.world.users.amina.id), Role.admin);
     },
   );
 
   test('a Manager may not change roles or remove people', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.cafeAtlas; // Amina is a Manager here
-    await _load(h.container, team.id);
-    final notifier = _notifier(h.container, team.id);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    await _waitData(cubit);
 
     for (final action in <Future<void> Function()>[
-      () => notifier.changeRole(
+      () => cubit.changeRole(
         memberId: h.world.users.karim.id,
         role: Role.manager,
       ),
-      () => notifier.removeMember(memberId: h.world.users.karim.id),
+      () => cubit.removeMember(memberId: h.world.users.karim.id),
     ]) {
       await expectLater(
         action(),
@@ -125,17 +151,20 @@ void main() {
   });
 
   test('removeMember removes only that membership', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.finalYearProject;
-    await _load(h.container, team.id);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    await _waitData(cubit);
 
-    await _notifier(
-      h.container,
-      team.id,
-    ).removeMember(memberId: h.world.users.yacine.id);
+    await cubit.removeMember(memberId: h.world.users.yacine.id);
 
-    final shown = h.container.read(teamMembersControllerProvider(team.id));
-    expect(shown.value!.map((m) => m.fullName), <String>[
+    expect(cubit.state.value!.map((m) => m.fullName), <String>[
       'Amina',
       'Sara',
       'Karim',
@@ -152,15 +181,19 @@ void main() {
   });
 
   test('nobody can remove themselves', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.studyGroup;
-    await _load(h.container, team.id);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    await _waitData(cubit);
 
     await expectLater(
-      _notifier(
-        h.container,
-        team.id,
-      ).removeMember(memberId: h.world.users.amina.id),
+      cubit.removeMember(memberId: h.world.users.amina.id),
       throwsA(
         isA<ApiError>().having((e) => e.kind, 'kind', ApiErrorKind.forbidden),
       ),
@@ -168,39 +201,45 @@ void main() {
   });
 
   test('a failed change throws and keeps the list as it was', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.finalYearProject;
-    await _load(h.container, team.id);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    await _waitData(cubit);
 
     h.controls.failNext();
     await expectLater(
-      _notifier(
-        h.container,
-        team.id,
-      ).changeRole(memberId: h.world.users.yacine.id, role: Role.manager),
+      cubit.changeRole(memberId: h.world.users.yacine.id, role: Role.manager),
       throwsA(
         isA<ApiError>().having((e) => e.kind, 'kind', ApiErrorKind.network),
       ),
     );
-    final shown = h.container.read(teamMembersControllerProvider(team.id));
-    expect(_roleOf(shown.value, h.world.users.yacine.id), Role.member);
+    expect(_roleOf(cubit.state.value, h.world.users.yacine.id), Role.member);
   });
 
   test('a second change while one is running is ignored', () async {
-    final h = makeTeamsContainer(
+    final h = makeTeamsScope(
       signInAs: (u) => u.amina,
       controls: MockControls(latency: const Duration(milliseconds: 20)),
     );
     final team = h.world.teams.finalYearProject;
-    await _load(h.container, team.id);
-    final notifier = _notifier(h.container, team.id);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    await _waitData(cubit);
 
     await Future.wait(<Future<void>>[
-      notifier.changeRole(
-        memberId: h.world.users.yacine.id,
-        role: Role.manager,
-      ),
-      notifier.changeRole(memberId: h.world.users.yacine.id, role: Role.admin),
+      cubit.changeRole(memberId: h.world.users.yacine.id, role: Role.manager),
+      cubit.changeRole(memberId: h.world.users.yacine.id, role: Role.admin),
     ]);
 
     expect(
@@ -210,36 +249,49 @@ void main() {
   });
 
   test('changing your own role refreshes the active team', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.studyGroup; // a second Admin exists
-    final mine = await h.container
-        .read(teamRepositoryProvider)
-        .getTeam(userId: h.world.users.amina.id, teamId: team.id);
-    h.container.read(activeTeamProvider.notifier).select(mine);
-    expect(h.container.read(activeTeamProvider).role, Role.admin);
-    await _load(h.container, team.id);
+    final mine = await h.repository.getTeam(
+      userId: h.world.users.amina.id,
+      teamId: team.id,
+    );
+    h.activeTeamCubit.select(mine);
+    expect(h.activeTeamCubit.state.role, Role.admin);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    await _waitData(cubit);
 
-    await _notifier(
-      h.container,
-      team.id,
-    ).changeRole(memberId: h.world.users.amina.id, role: Role.manager);
+    await cubit.changeRole(
+      memberId: h.world.users.amina.id,
+      role: Role.manager,
+    );
 
-    expect(h.container.read(activeTeamProvider).role, Role.manager);
-    expect(h.container.read(activeTeamProvider).teamId, team.id);
+    expect(h.activeTeamCubit.state.role, Role.manager);
+    expect(h.activeTeamCubit.state.teamId, team.id);
   });
 
   test('another account gets its own list', () async {
-    final h = makeTeamsContainer(signInAs: (u) => u.amina);
+    final h = makeTeamsScope(signInAs: (u) => u.amina);
     final team = h.world.teams.finalYearProject;
-    final first = await _load(h.container, team.id);
+    final cubit = TeamMembersCubit(
+      teamId: team.id,
+      repository: h.repository,
+      authCubit: h.authCubit,
+      myTeamsCubit: h.myTeamsCubit,
+    );
+    addTearDown(cubit.close);
+    final first = await _waitData(cubit);
     expect(first.firstWhere((m) => m.isCurrentUser).fullName, 'Amina');
 
-    h.container
-        .read(authStateProvider.notifier)
-        .signIn(currentUserOf(h.world.users.sara));
-    final second = await h.container.read(
-      teamMembersControllerProvider(team.id).future,
-    );
+    final secondFuture = cubit.stream.firstWhere((s) => !s.isLoading);
+    h.authCubit.signIn(currentUserOf(h.world.users.sara));
+    final secondState = await secondFuture;
+    final second = secondState.value!;
 
     expect(second.firstWhere((m) => m.isCurrentUser).fullName, 'Sara');
     expect(second.where((m) => m.isCurrentUser), hasLength(1));

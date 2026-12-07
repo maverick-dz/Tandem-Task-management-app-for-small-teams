@@ -5,7 +5,6 @@ import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/widgets/app_button.dart';
 import 'package:tandem/features/auth/presentation/screens/check_email_screen.dart';
 import 'package:tandem/features/auth/presentation/screens/reset_password_screen.dart';
-import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 
 import 'auth_test_harness.dart';
 
@@ -84,10 +83,7 @@ void main() {
 
     expect(find.text('Check your email'), findsOneWidget);
     expect(find.text('amina@tandem.example'), findsOneWidget);
-    expect(
-      h.container.read(passwordResetControllerProvider).email,
-      'amina@tandem.example',
-    );
+    expect(h.passwordResetCubit.state.email, 'amina@tandem.example');
   });
 
   testWidgets('an unknown address looks exactly the same', (tester) async {
@@ -106,10 +102,7 @@ void main() {
     await _send(tester, '  amina@tandem.example  ');
 
     expect(find.text('Check your email'), findsOneWidget);
-    expect(
-      h.container.read(passwordResetControllerProvider).email,
-      'amina@tandem.example',
-    );
+    expect(h.passwordResetCubit.state.email, 'amina@tandem.example');
   });
 
   testWidgets('a network failure shows a banner, keeps the address, and '
@@ -177,7 +170,7 @@ void main() {
     expect(find.text('Check your email'), findsOneWidget);
 
     // The reset form was replaced, so back skips it.
-    h.router.pop();
+    h.pop();
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
   });
@@ -188,7 +181,7 @@ void main() {
     await _send(tester, 'amina@tandem.example');
     expect(find.text('Check your email'), findsOneWidget);
 
-    h.router.go(RouteNames.resetPassword);
+    h.goTo(RouteNames.resetPassword);
     await tester.pumpAndSettle();
     expect(_emailText(tester), 'amina@tandem.example');
   });

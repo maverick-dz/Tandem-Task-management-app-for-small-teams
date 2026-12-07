@@ -7,9 +7,7 @@ import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/records/user_record.dart';
 import 'package:tandem/core/permissions/role.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/screens/team_switcher_screen.dart';
-import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 import 'package:tandem/l10n/app_localizations_ar.dart';
 
 import 'teams_test_harness.dart';
@@ -86,7 +84,7 @@ void main() {
       final h = await _pumpSwitcher(tester);
       final first = h.store.teamsOf(h.world.users.amina.id).first;
 
-      final active = h.container.read(activeTeamProvider);
+      final active = h.activeTeamCubit.state;
       expect(active.status, ActiveTeamStatus.selected);
       expect(active.teamId, first.team.id);
       expect(find.text('Current team'), findsOneWidget);
@@ -102,7 +100,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('home-page'), findsOneWidget);
 
-      h.router.go(RouteNames.teamSwitcher);
+      h.goTo(RouteNames.teamSwitcher);
       await tester.pumpAndSettle();
 
       expect(
@@ -123,7 +121,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('home-page'), findsOneWidget);
-      final active = h.container.read(activeTeamProvider);
+      final active = h.activeTeamCubit.state;
       expect(active.teamId, cafe.id);
       expect(active.role, Role.manager);
       expect(active.teamName, 'Café Atlas');
@@ -168,7 +166,7 @@ void main() {
           purpose: TeamPurpose.other,
         );
       }
-      h.container.invalidate(myTeamsControllerProvider);
+      await h.myTeamsCubit.load();
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
@@ -180,7 +178,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('home-page'), findsOneWidget);
-      expect(h.container.read(activeTeamProvider).teamName, 'Team 12');
+      expect(h.activeTeamCubit.state.teamName, 'Team 12');
     });
 
     testWidgets('a role changed since the last load is picked up', (
@@ -191,17 +189,18 @@ void main() {
       final amina = h.world.users.amina.id;
 
       // She is an Admin of the Study group (Ines is the second Admin).
-      final team = await h.container
-          .read(teamRepositoryProvider)
-          .getTeam(userId: amina, teamId: study.id);
-      h.container.read(activeTeamProvider.notifier).select(team);
-      expect(h.container.read(activeTeamProvider).role, Role.admin);
+      final team = await h.deps.teamRepository.getTeam(
+        userId: amina,
+        teamId: study.id,
+      );
+      h.activeTeamCubit.select(team);
+      expect(h.activeTeamCubit.state.role, Role.admin);
 
       h.store.changeRole(study.id, amina, Role.member);
-      h.router.push(RouteNames.teamSwitcher);
+      h.pushTo(RouteNames.teamSwitcher);
       await tester.pumpAndSettle();
 
-      final active = h.container.read(activeTeamProvider);
+      final active = h.activeTeamCubit.state;
       expect(active.teamId, study.id);
       expect(active.role, Role.member);
     });
@@ -211,7 +210,7 @@ void main() {
       expect(find.text('Café Atlas'), findsOneWidget);
 
       h.controls.failNetwork = true;
-      h.router.push(RouteNames.teamSwitcher);
+      h.pushTo(RouteNames.teamSwitcher);
       await tester.pumpAndSettle();
 
       expect(find.text('Café Atlas'), findsWidgets);
@@ -277,7 +276,7 @@ void main() {
         name: 'فريق Alpha 2026 للمشروع',
         createdBy: h.world.users.omar.id,
       );
-      h.container.invalidate(myTeamsControllerProvider);
+      await h.myTeamsCubit.load();
       await tester.pumpAndSettle();
 
       expect(find.text('فريق Alpha 2026 للمشروع'), findsOneWidget);

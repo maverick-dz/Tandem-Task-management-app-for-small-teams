@@ -1,49 +1,62 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:tandem/app.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
+import 'package:tandem/core/di/app_providers.dart';
 import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/mock/records/user_record.dart';
 import 'package:tandem/core/network/current_user.dart';
-import 'package:tandem/core/router/route_guard.dart';
+import 'package:tandem/core/router/app_router.dart';
 import 'package:tandem/core/router/route_names.dart';
-import 'package:tandem/core/router/router_refresh.dart';
 import 'package:tandem/core/storage/app_settings.dart';
-import 'package:tandem/core/storage/storage_providers.dart';
-import 'package:tandem/core/theme/app_theme.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
+import 'package:tandem/core/storage/settings_store.dart';
+import 'package:tandem/features/teams/data/mock_team_repository.dart';
+import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/screens/invite_members_screen.dart';
-import 'package:tandem/features/teams/presentation/screens/joined_team_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/roles_info_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_and_roles_screen.dart';
-import 'package:tandem/features/teams/presentation/screens/team_settings_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_setup_screen.dart';
-import 'package:tandem/l10n/app_localizations.dart';
+import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 
 /// Everything a team screen test needs to look at after the pump.
 class TeamsHarness {
   TeamsHarness({
-    required this.container,
+    required this.deps,
     required this.router,
     required this.store,
     required this.clock,
     required this.world,
     required this.controls,
+    required this.authCubit,
+    required this.activeTeamCubit,
   });
 
-  final ProviderContainer container;
-  final GoRouter router;
+  final AppDependencies deps;
+  final AppRouter router;
   final MockStore store;
   final ManualMockClock clock;
   final DemoWorld world;
   final MockControls controls;
+  final AuthCubit authCubit;
+  final ActiveTeamCubit activeTeamCubit;
+
+  MyTeamsCubit get myTeamsCubit =>
+      router.navigatorKey.currentContext!.read<MyTeamsCubit>();
+
+  void goTo(String location) => router.navigatorKey.currentState!
+      .pushNamedAndRemoveUntil<void>(location, (_) => false);
+
+  Future<void> pushTo(String location) =>
+      router.navigatorKey.currentState!.pushNamed<void>(location);
 }
 
 CurrentUser currentUserOf(UserRecord user) => CurrentUser(
@@ -55,43 +68,57 @@ CurrentUser currentUserOf(UserRecord user) => CurrentUser(
 
 Widget _marker(String text) => Scaffold(body: Center(child: Text(text)));
 
-/// A store filled with the demo world and a container wired to it, without a
+/// A store filled with the demo world and Cubits wired to it, without a
 /// widget tree. For controller tests.
 ({
-  ProviderContainer container,
+  AuthCubit authCubit,
+  ActiveTeamCubit activeTeamCubit,
+  MyTeamsCubit myTeamsCubit,
+  TeamRepository repository,
   MockStore store,
   DemoWorld world,
   MockControls controls,
 })
-makeTeamsContainer({
+makeTeamsScope({
   UserRecord Function(DemoUsers users)? signInAs,
   MockControls? controls,
+  TeamRepository? repository,
 }) {
   final clock = ManualMockClock(DateTime.utc(2026, 11, 28, 12));
   final store = MockStore(clock: clock, ids: MockIdGenerator());
   final world = seedDemoFixtures(store);
   final usedControls = controls ?? MockControls.instant();
-  final container = ProviderContainer(
-    overrides: [
-      mockStoreProvider.overrideWithValue(store),
-      mockControlsProvider.overrideWithValue(usedControls),
-    ],
-  );
-  addTearDown(container.dispose);
+  final settingsCubit = SettingsCubit(store: InMemorySettingsStore());
+  final authCubit = AuthCubit(settings: settingsCubit, store: store);
   if (signInAs != null) {
-    container
-        .read(authStateProvider.notifier)
-        .signIn(currentUserOf(signInAs(world.users)));
+    authCubit.signIn(currentUserOf(signInAs(world.users)));
   }
+  final activeTeamCubit = ActiveTeamCubit(authCubit: authCubit);
+  final usedRepo =
+      repository ?? MockTeamRepository(store: store, controls: usedControls);
+  final myTeamsCubit = MyTeamsCubit(
+    repository: usedRepo,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
+  );
+  addTearDown(() async {
+    await myTeamsCubit.close();
+    await activeTeamCubit.close();
+    await authCubit.close();
+    await settingsCubit.close();
+  });
   return (
-    container: container,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
+    myTeamsCubit: myTeamsCubit,
+    repository: usedRepo,
     store: store,
     world: world,
     controls: usedControls,
   );
 }
 
-/// Pumps a team screen inside a small router that uses the real guard.
+/// Pumps a team screen inside [AppRouter] with the real guard.
 ///
 /// Pages the team screens lead to are plain text markers: `home-page`,
 /// `gate-page`, `sign-in-page`, `join-page`, `switcher-page`, `members-page`,
@@ -116,110 +143,80 @@ Future<TeamsHarness> pumpTeams(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
   final clock = ManualMockClock(DateTime.utc(2026, 11, 28, 12));
   final store = MockStore(clock: clock, ids: MockIdGenerator());
   final world = seedDemoFixtures(store);
   final usedControls = controls ?? MockControls.instant();
-
-  final container = ProviderContainer(
-    overrides: [
-      mockStoreProvider.overrideWithValue(store),
-      mockControlsProvider.overrideWithValue(usedControls),
-      initialSettingsProvider.overrideWithValue(
-        const AppSettings(reminderPromptSeen: true),
-      ),
-    ],
+  final initialSettings = AppSettings(
+    reminderPromptSeen: true,
+    followPhoneLanguage: locale == null,
+    languageCode: locale?.languageCode ?? 'en',
   );
-  addTearDown(container.dispose);
+  final settingsCubit = SettingsCubit(
+    store: InMemorySettingsStore(initialSettings),
+    initial: initialSettings,
+  );
+  final authCubit = AuthCubit(settings: settingsCubit, store: store);
   if (signInAs != null) {
-    container
-        .read(authStateProvider.notifier)
-        .signIn(currentUserOf(signInAs(world.users)));
+    authCubit.signIn(currentUserOf(signInAs(world.users)));
   }
+  final activeTeamCubit = ActiveTeamCubit(authCubit: authCubit);
 
-  GoRoute route(String path, WidgetBuilder builder) =>
-      GoRoute(path: path, builder: (context, _) => builder(context));
-
-  final router = GoRouter(
-    initialLocation: initialLocation,
-    refreshListenable: container.read(routerRefreshProvider),
-    redirect: (context, state) => redirectFor(
-      auth: container.read(authStateProvider),
-      team: container.read(activeTeamProvider),
-      location: state.uri.toString(),
-      reminderPromptSeen: container.read(settingsProvider).reminderPromptSeen,
-    ),
-    routes: <RouteBase>[
-      route(
-        RouteNames.teamSetup,
-        screens[RouteNames.teamSetup] ?? (_) => const TeamSetupScreen(),
-      ),
-      route(
-        RouteNames.joinTeam,
-        screens[RouteNames.joinTeam] ?? (_) => _marker('join-page'),
-      ),
-      route(
-        RouteNames.teamSwitcher,
-        screens[RouteNames.teamSwitcher] ?? (_) => _marker('switcher-page'),
-      ),
-      GoRoute(
-        path: RouteNames.joinedTeamPattern,
-        builder: (context, state) =>
-            JoinedTeamScreen(teamId: state.pathParameters['teamId']!),
-      ),
-      GoRoute(
-        path: RouteNames.teamMembersPattern,
-        builder: (context, state) => realMembers
-            ? TeamAndRolesScreen(teamId: state.pathParameters['teamId']!)
-            : _marker('members-page'),
-      ),
-      GoRoute(
-        path: RouteNames.invitePattern,
-        builder: (context, state) => realInvite
-            ? InviteMembersScreen(teamId: state.pathParameters['teamId']!)
-            : _marker('invite-page'),
-      ),
-      GoRoute(
-        path: RouteNames.teamSettingsPattern,
-        builder: (context, state) =>
-            TeamSettingsScreen(teamId: state.pathParameters['teamId']!),
-      ),
-      route(
-        RouteNames.rolesInfo,
-        screens[RouteNames.rolesInfo] ?? (_) => const RolesInfoScreen(),
-      ),
-      route(RouteNames.home, (_) => _marker('home-page')),
-      route(RouteNames.teamGate, (_) => _marker('gate-page')),
-      route(RouteNames.signIn, (_) => _marker('sign-in-page')),
-    ],
+  final deps = AppDependencies(
+    mockClock: clock,
+    mockStore: store,
+    mockControls: usedControls,
+    initialSettings: initialSettings,
+    settingsCubit: settingsCubit,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
   );
-  addTearDown(router.dispose);
+  addTearDown(deps.dispose);
+
+  final router = AppRouter(
+    readAuth: () => authCubit.state,
+    readTeam: () => activeTeamCubit.state,
+    readReminderPromptSeen: () => settingsCubit.state.reminderPromptSeen,
+    teamMembersBuilder: (_, teamId) => realMembers
+        ? TeamAndRolesScreen(teamId: teamId)
+        : _marker('members-page'),
+    inviteBuilder: (_, teamId) => realInvite
+        ? InviteMembersScreen(teamId: teamId)
+        : _marker('invite-page'),
+    overrides: <String, WidgetBuilder>{
+      RouteNames.teamSetup:
+          screens[RouteNames.teamSetup] ?? (_) => const TeamSetupScreen(),
+      RouteNames.joinTeam:
+          screens[RouteNames.joinTeam] ?? (_) => _marker('join-page'),
+      RouteNames.teamSwitcher:
+          screens[RouteNames.teamSwitcher] ?? (_) => _marker('switcher-page'),
+      RouteNames.rolesInfo:
+          screens[RouteNames.rolesInfo] ?? (_) => const RolesInfoScreen(),
+      RouteNames.home: (_) => _marker('home-page'),
+      RouteNames.teamGate: (_) => _marker('gate-page'),
+      RouteNames.signIn: (_) => _marker('sign-in-page'),
+    },
+  );
 
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp.router(
-        routerConfig: router,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: buildAppTheme(locale?.languageCode ?? 'en'),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child ?? const SizedBox.shrink(),
-        ),
-      ),
+    AppProviders(
+      dependencies: deps,
+      child: TandemApp(router: router, initialRoute: initialLocation),
     ),
   );
   await tester.pumpAndSettle();
 
   return TeamsHarness(
-    container: container,
+    deps: deps,
     router: router,
     store: store,
     clock: clock,
     world: world,
     controls: usedControls,
+    authCubit: authCubit,
+    activeTeamCubit: activeTeamCubit,
   );
 }

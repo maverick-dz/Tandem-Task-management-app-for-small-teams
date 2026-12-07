@@ -1,21 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:tandem/app.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
+import 'package:tandem/core/di/app_providers.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/domain/models/team_model.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/current_user.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/core/router/app_router.dart';
 import 'package:tandem/core/router/route_names.dart';
+import 'package:tandem/core/storage/app_settings.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
+import 'package:tandem/core/storage/settings_store.dart';
 import 'package:tandem/features/teams/data/team_repository.dart';
 import 'package:tandem/features/teams/presentation/screens/team_gate_screen.dart';
-import 'package:tandem/l10n/app_localizations.dart';
 
 const _amina = CurrentUser(
   id: 'u1',
@@ -49,41 +53,43 @@ class _FakeTeams implements TeamRepository {
 }
 
 void main() {
-  late ProviderContainer container;
+  late AuthCubit authCubit;
+  late ActiveTeamCubit activeTeamCubit;
 
   Future<void> pumpGate(WidgetTester tester, TeamRepository repo) async {
-    container = ProviderContainer(
-      overrides: [teamRepositoryProvider.overrideWithValue(repo)],
+    const initial = AppSettings(reminderPromptSeen: true);
+    final settingsCubit = SettingsCubit(
+      store: InMemorySettingsStore(initial),
+      initial: initial,
     );
-    addTearDown(container.dispose);
-    container.read(authStateProvider.notifier).signIn(_amina);
+    authCubit = AuthCubit(settings: settingsCubit)..signIn(_amina);
+    activeTeamCubit = ActiveTeamCubit(authCubit: authCubit);
 
-    final router = GoRouter(
-      initialLocation: RouteNames.teamGate,
-      routes: <RouteBase>[
-        GoRoute(
-          path: RouteNames.teamGate,
-          builder: (_, _) => const TeamGateScreen(),
-        ),
-        GoRoute(
-          path: RouteNames.home,
-          builder: (_, _) => const Scaffold(body: Text('home-page')),
-        ),
-        GoRoute(
-          path: RouteNames.teamSetup,
-          builder: (_, _) => const Scaffold(body: Text('setup-page')),
-        ),
-      ],
+    final deps = AppDependencies(
+      teamRepository: repo,
+      initialSettings: initial,
+      settingsCubit: settingsCubit,
+      authCubit: authCubit,
+      activeTeamCubit: activeTeamCubit,
+    );
+    addTearDown(deps.dispose);
+
+    final router = AppRouter(
+      readAuth: () => authCubit.state,
+      readTeam: () => activeTeamCubit.state,
+      readReminderPromptSeen: () => settingsCubit.state.reminderPromptSeen,
+      overrides: <String, WidgetBuilder>{
+        RouteNames.teamGate: (_) => const TeamGateScreen(),
+        RouteNames.home: (_) => const Scaffold(body: Text('home-page')),
+        RouteNames.teamSetup: (_) => const Scaffold(body: Text('setup-page')),
+        RouteNames.signIn: (_) => const Scaffold(body: Text('sign-in-page')),
+      },
     );
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp.router(
-          routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-        ),
+      AppProviders(
+        dependencies: deps,
+        child: TandemApp(router: router, initialRoute: RouteNames.teamGate),
       ),
     );
   }
@@ -102,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('home-page'), findsOneWidget);
-    final state = container.read(activeTeamProvider);
+    final state = activeTeamCubit.state;
     expect(state.status, ActiveTeamStatus.selected);
     expect(state.teamId, 'a');
     expect(state.role, Role.admin);
@@ -113,7 +119,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('setup-page'), findsOneWidget);
-    expect(container.read(activeTeamProvider).status, ActiveTeamStatus.none);
+    expect(activeTeamCubit.state.status, ActiveTeamStatus.none);
   });
 
   testWidgets('shows an error with retry, and retry works', (tester) async {
@@ -133,10 +139,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('home-page'), findsNothing);
-    expect(
-      container.read(activeTeamProvider).status,
-      ActiveTeamStatus.unresolved,
-    );
+    expect(activeTeamCubit.state.status, ActiveTeamStatus.unresolved);
 
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
@@ -152,14 +155,11 @@ void main() {
     await pumpGate(tester, _FakeTeams(() => completer.future));
     await tester.pump();
 
-    container.read(authStateProvider.notifier).signOut();
+    authCubit.signOut();
     completer.complete([_team('a', Role.admin)]);
     await tester.pumpAndSettle();
 
     expect(find.text('home-page'), findsNothing);
-    expect(
-      container.read(activeTeamProvider).status,
-      ActiveTeamStatus.unresolved,
-    );
+    expect(activeTeamCubit.state.status, ActiveTeamStatus.unresolved);
   });
 }

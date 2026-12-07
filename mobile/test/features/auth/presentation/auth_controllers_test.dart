@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
@@ -7,45 +6,80 @@ import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/network/current_user.dart';
+import 'package:tandem/core/storage/settings_cubit.dart';
+import 'package:tandem/core/storage/settings_store.dart';
+import 'package:tandem/features/auth/data/mock_auth_repository.dart';
 import 'package:tandem/features/auth/data/models/reset_status.dart';
 import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 import 'package:tandem/features/auth/presentation/state/sign_in_controller.dart';
 import 'package:tandem/features/auth/presentation/state/sign_up_controller.dart';
 
+typedef _AuthScope = ({
+  SettingsCubit settingsCubit,
+  AuthCubit authCubit,
+  MockAuthRepository repository,
+  SignInCubit signIn,
+  SignUpCubit signUp,
+  PasswordResetCubit reset,
+});
+
 void main() {
   late ManualMockClock clock;
   late MockStore store;
   late DemoWorld world;
-  late ProviderContainer container;
+  late _AuthScope scope;
 
-  ProviderContainer build({MockControls? controls}) {
-    final c = ProviderContainer(
-      overrides: [
-        mockStoreProvider.overrideWithValue(store),
-        mockControlsProvider.overrideWithValue(
-          controls ?? MockControls.instant(),
-        ),
-      ],
+  _AuthScope build({MockControls? controls}) {
+    final settingsCubit = SettingsCubit(store: InMemorySettingsStore());
+    final authCubit = AuthCubit(settings: settingsCubit, store: store);
+    final repository = MockAuthRepository(
+      store: store,
+      controls: controls ?? MockControls.instant(),
     );
-    addTearDown(c.dispose);
-    return c;
+    final signIn = SignInCubit(
+      repository: repository,
+      authCubit: authCubit,
+      settingsCubit: settingsCubit,
+    );
+    final signUp = SignUpCubit(
+      repository: repository,
+      authCubit: authCubit,
+      settingsCubit: settingsCubit,
+    );
+    final reset = PasswordResetCubit(
+      repository: repository,
+      authCubit: authCubit,
+    );
+    addTearDown(() async {
+      await reset.close();
+      await signUp.close();
+      await signIn.close();
+      await authCubit.close();
+      await settingsCubit.close();
+    });
+    return (
+      settingsCubit: settingsCubit,
+      authCubit: authCubit,
+      repository: repository,
+      signIn: signIn,
+      signUp: signUp,
+      reset: reset,
+    );
   }
 
   setUp(() {
     clock = ManualMockClock(DateTime.utc(2026, 11, 28, 12));
     store = MockStore(clock: clock, ids: MockIdGenerator());
     world = seedDemoFixtures(store);
-    container = build();
+    scope = build();
   });
 
-  group('SignInController', () {
-    SignInController ctrl() =>
-        container.read(signInControllerProvider.notifier);
-    SignInState state() => container.read(signInControllerProvider);
+  group('SignInCubit', () {
+    SignInCubit ctrl() => scope.signIn;
+    SignInState state() => scope.signIn.state;
 
     test('signs in and records the person', () async {
       final ok = await ctrl().submit(
@@ -53,7 +87,7 @@ void main() {
         password: demoPassword,
       );
       expect(ok, isTrue);
-      final auth = container.read(authStateProvider);
+      final auth = scope.authCubit.state;
       expect(auth.isSignedIn, isTrue);
       expect(auth.user!.id, world.users.amina.id);
       expect(state().error, isNull);
@@ -64,7 +98,7 @@ void main() {
       expect(ok, isFalse);
       expect(state().emailIssue, FieldIssue.invalidFormat);
       expect(state().passwordIssue, FieldIssue.required);
-      expect(container.read(authStateProvider).isSignedIn, isFalse);
+      expect(scope.authCubit.state.isSignedIn, isFalse);
     });
 
     test(
@@ -88,7 +122,7 @@ void main() {
       expect(ok, isFalse);
       expect(state().invalidCredentials, isTrue);
       expect(state().submitting, isFalse);
-      expect(container.read(authStateProvider).isSignedIn, isFalse);
+      expect(scope.authCubit.state.isSignedIn, isFalse);
     });
 
     test('unknown email looks the same as a wrong password', () async {
@@ -97,7 +131,7 @@ void main() {
     });
 
     test('a forced network failure is kept as a network error', () async {
-      container = build(
+      scope = build(
         controls: MockControls(latency: Duration.zero, failNetwork: true),
       );
       final ok = await ctrl().submit(
@@ -116,10 +150,9 @@ void main() {
     });
   });
 
-  group('SignUpController', () {
-    SignUpController ctrl() =>
-        container.read(signUpControllerProvider.notifier);
-    SignUpState state() => container.read(signUpControllerProvider);
+  group('SignUpCubit', () {
+    SignUpCubit ctrl() => scope.signUp;
+    SignUpState state() => scope.signUp.state;
 
     test('creates the account and signs the person in', () async {
       final ok = await ctrl().submit(
@@ -129,7 +162,7 @@ void main() {
         consent: true,
       );
       expect(ok, isTrue);
-      final user = container.read(authStateProvider).user!;
+      final user = scope.authCubit.state.user!;
       expect(user.fullName, 'Nour Haddad');
       // The address is kept as typed; only comparisons ignore letter case.
       expect(user.email.toLowerCase(), 'nour@tandem.example');
@@ -146,7 +179,7 @@ void main() {
       expect(state().nameIssue, FieldIssue.tooShort);
       expect(state().emailIssue, FieldIssue.invalidFormat);
       expect(state().passwordIssue, FieldIssue.tooShort);
-      expect(container.read(authStateProvider).isSignedIn, isFalse);
+      expect(scope.authCubit.state.isSignedIn, isFalse);
     });
 
     test('consent is required', () async {
@@ -174,7 +207,7 @@ void main() {
     });
 
     test('a network failure is a banner error and creates nothing', () async {
-      container = build(
+      scope = build(
         controls: MockControls(latency: Duration.zero, failNetwork: true),
       );
       final ok = await ctrl().submit(
@@ -189,11 +222,9 @@ void main() {
     });
   });
 
-  group('PasswordResetController', () {
-    PasswordResetController ctrl() =>
-        container.read(passwordResetControllerProvider.notifier);
-    PasswordResetState state() =>
-        container.read(passwordResetControllerProvider);
+  group('PasswordResetCubit', () {
+    PasswordResetCubit ctrl() => scope.reset;
+    PasswordResetState state() => scope.reset.state;
 
     test('a bad email is a field issue and starts nothing', () async {
       expect(await ctrl().request('nope'), isFalse);
@@ -263,9 +294,10 @@ void main() {
           isTrue,
         );
         expect(state().status, ResetStatus.used);
-        final signedIn = await container
-            .read(signInControllerProvider.notifier)
-            .submit(email: 'amina@tandem.example', password: 'brand-new-pass');
+        final signedIn = await scope.signIn.submit(
+          email: 'amina@tandem.example',
+          password: 'brand-new-pass',
+        );
         expect(signedIn, isTrue);
       },
     );
@@ -302,16 +334,15 @@ void main() {
 
     test('a change of account starts the flow again from nothing', () async {
       await ctrl().request('amina@tandem.example');
-      container
-          .read(authStateProvider.notifier)
-          .signIn(
-            const CurrentUser(
-              id: 'x',
-              email: 'x@tandem.example',
-              fullName: 'Xavier',
-              language: 'en',
-            ),
-          );
+      scope.authCubit.signIn(
+        const CurrentUser(
+          id: 'x',
+          email: 'x@tandem.example',
+          fullName: 'Xavier',
+          language: 'en',
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
       expect(state().email, '');
     });
   });

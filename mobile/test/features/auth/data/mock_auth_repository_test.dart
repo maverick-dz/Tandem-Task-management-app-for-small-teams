@@ -1,15 +1,13 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tandem/core/di/app_dependencies.dart';
 import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_errors.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
-import 'package:tandem/core/mock/mock_providers.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/features/auth/data/mock_auth_repository.dart';
 import 'package:tandem/features/auth/data/models/reset_status.dart';
 
@@ -358,13 +356,13 @@ void main() {
     });
   });
 
-  group('provider', () {
+  group('dependencies', () {
     test('the default repository is the mock on the demo store', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      final repository = container.read(authRepositoryProvider);
+      final deps = AppDependencies();
+      addTearDown(deps.dispose);
+      final repository = deps.authRepository;
       expect(repository, isA<MockAuthRepository>());
-      container.read(mockControlsProvider)
+      deps.mockControls
         ..latency = Duration.zero
         ..failNetwork = false;
       final user = await repository.signIn(
