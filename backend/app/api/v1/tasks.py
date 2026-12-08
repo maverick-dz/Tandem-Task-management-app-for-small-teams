@@ -1,5 +1,4 @@
-"""Tasks of a team. CONTRACT ONLY: every body is `raise NotImplementedError`. Rules live in
-`task_service`.
+"""Tasks of a team. Rules live in `task_service`.
 
 The status change (`PATCH /tasks/{id}/status`) and the board (`GET /teams/{id}/board`) are
 already written, in `task_status.py`.
@@ -16,6 +15,7 @@ from app.api.docs import errors
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import ErrorCode
 from app.schemas.tasks import TaskCreate, TaskOut, TaskUpdate
+from app.services import task_service
 
 router = APIRouter(tags=["tasks"])
 
@@ -28,7 +28,7 @@ router = APIRouter(tags=["tasks"])
 async def list_tasks(team_id: uuid.UUID, user: CurrentUser, session: DbSession) -> list[TaskOut]:
     """Every live task of the team, earliest deadline first (Dashboard, Tasks, Progress). Needs
     `view_team`."""
-    raise NotImplementedError
+    return await task_service.list_tasks(session, user, team_id)
 
 
 @router.post(
@@ -45,7 +45,7 @@ async def create_task(
     """New task (screen 008). Needs `create_task` and `assign_task` (Manager, Admin). The assignee
     must be a member of the team (else 422 with `assignee_id` in `detail.errors`) and gets an
     `assigned` alert and a push."""
-    raise NotImplementedError
+    return await task_service.create_task(session, user, team_id, body)
 
 
 @router.get(
@@ -55,7 +55,7 @@ async def create_task(
 )
 async def read_task(task_id: uuid.UUID, user: CurrentUser, session: DbSession) -> TaskOut:
     """Task detail (screen 023). Needs `view_team`."""
-    raise NotImplementedError
+    return await task_service.get_task(session, user, task_id)
 
 
 @router.put(
@@ -73,7 +73,7 @@ async def update_task(
     """Edit task (screen 024): every field is sent. Needs `edit_task` (Manager, Admin).
 
     Adds 1 to `version` and resets the reminders; a new assignee gets an `assigned` alert."""
-    raise NotImplementedError
+    return await task_service.update_task(session, user, task_id, body)
 
 
 @router.delete(
@@ -83,4 +83,5 @@ async def update_task(
 )
 async def delete_task(task_id: uuid.UUID, user: CurrentUser, session: DbSession) -> Response:
     """Delete a task (soft delete). Needs `delete_task` (Manager, Admin)."""
-    raise NotImplementedError
+    await task_service.delete_task(session, user, task_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,6 +1,7 @@
-from datetime import datetime
 import uuid
+from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.password_reset_token import PasswordResetToken
@@ -22,7 +23,9 @@ class PasswordResetTokenTable(DBBaseTable[PasswordResetToken]):
         token_hash: str,
     ) -> PasswordResetToken | None:
         """The row of one link."""
-        raise NotImplementedError
+        return await session.scalar(
+            select(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash)
+        )
 
     async def invalidate_pending(
         self,
@@ -31,4 +34,16 @@ class PasswordResetTokenTable(DBBaseTable[PasswordResetToken]):
         at: datetime,
     ) -> int:
         """Marks the person's unused links as used, so only the newest link works."""
-        raise NotImplementedError
+        rows = list(
+            await session.scalars(
+                select(PasswordResetToken).where(
+                    PasswordResetToken.user_id == user_id,
+                    PasswordResetToken.used_at.is_(None),
+                    PasswordResetToken.expires_at > at,
+                )
+            )
+        )
+        for row in rows:
+            row.used_at = at
+        await session.flush()
+        return len(rows)

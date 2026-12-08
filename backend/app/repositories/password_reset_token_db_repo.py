@@ -1,5 +1,5 @@
-from datetime import datetime
 import uuid
+from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,7 +23,8 @@ class PasswordResetTokenDBRepo(AbstractPasswordResetTokenRepo):
         expires_at: datetime,
     ) -> PasswordResetToken:
         """Stores a new link."""
-        raise NotImplementedError
+        row = PasswordResetToken(user_id=user_id, token_hash=token_hash, expires_at=expires_at)
+        return await self._table.insert_record(session, row)
 
     async def get_by_hash(
         self,
@@ -31,7 +32,7 @@ class PasswordResetTokenDBRepo(AbstractPasswordResetTokenRepo):
         token_hash: str,
     ) -> PasswordResetToken | None:
         """None for an unknown link."""
-        raise NotImplementedError
+        return await self._table.find_by_hash(session, token_hash)
 
     async def mark_used(
         self,
@@ -40,7 +41,7 @@ class PasswordResetTokenDBRepo(AbstractPasswordResetTokenRepo):
         used_at: datetime,
     ) -> None:
         """The link now reads as `used`."""
-        raise NotImplementedError
+        await self._table.update_record(session, row, {"used_at": used_at})
 
     async def invalidate_pending_for_user(
         self,
@@ -49,4 +50,4 @@ class PasswordResetTokenDBRepo(AbstractPasswordResetTokenRepo):
         at: datetime,
     ) -> int:
         """Only the newest link of a person works."""
-        raise NotImplementedError
+        return await self._table.invalidate_pending(session, user_id, at)

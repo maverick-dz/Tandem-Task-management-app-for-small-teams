@@ -1,9 +1,9 @@
-from datetime import datetime
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import ReminderOffset
+from app.models.enums import ReminderOffset, TaskStatus
 from app.models.task import Task
 from app.repositories.rows import TaskRow
 from app.repositories.tables.task_table import TaskTable
@@ -18,11 +18,11 @@ class TaskDBRepo(AbstractTaskRepo):
 
     async def list_for_team(self, session: AsyncSession, team_id: uuid.UUID) -> list[TaskRow]:
         """Live tasks of the team, earliest deadline first."""
-        raise NotImplementedError
+        return await self._table.rows_for_team(session, team_id)
 
     async def get(self, session: AsyncSession, task_id: uuid.UUID) -> TaskRow | None:
         """None for an unknown task and for a deleted one alike."""
-        raise NotImplementedError
+        return await self._table.row_by_id(session, task_id)
 
     async def create(
         self,
@@ -37,7 +37,17 @@ class TaskDBRepo(AbstractTaskRepo):
     ) -> Task:
         """Adds the task as `todo`, version 1. The service sets the reminder times
         (`reset_reminders`) and adds the assignee."""
-        raise NotImplementedError
+        task = Task(
+            team_id=team_id,
+            title=title,
+            notes=notes,
+            deadline=deadline,
+            status=TaskStatus.todo.value,
+            reminder_offset=reminder_offset.value,
+            version=1,
+            created_by=created_by,
+        )
+        return await self._table.insert_record(session, task)
 
     async def update(
         self,
@@ -50,8 +60,19 @@ class TaskDBRepo(AbstractTaskRepo):
         reminder_offset: ReminderOffset,
     ) -> Task:
         """Changes the fields and adds 1 to `version`."""
-        raise NotImplementedError
+        return await self._table.update_record(
+            session,
+            task,
+            {
+                "title": title,
+                "notes": notes,
+                "deadline": deadline,
+                "reminder_offset": reminder_offset.value,
+                "version": task.version + 1,
+                "updated_at": datetime.now(UTC),
+            },
+        )
 
     async def soft_delete(self, session: AsyncSession, task: Task, deleted_at: datetime) -> None:
         """Sets `deleted_at`. Assignees and alerts stay."""
-        raise NotImplementedError
+        await self._table.update_record(session, task, {"deleted_at": deleted_at})

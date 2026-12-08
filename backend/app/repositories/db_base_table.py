@@ -1,5 +1,6 @@
 from typing import Any, ClassVar, Generic, Self, TypeVar
 
+from sqlalchemy import func, inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import Base
@@ -29,26 +30,37 @@ class DBBaseTable(Generic[ModelT]):
         self, session: AsyncSession, *, limit: int | None = None, offset: int = 0
     ) -> list[ModelT]:
         """Rows of the table, in primary-key order."""
-        raise NotImplementedError
+        pk_cols = tuple(inspect(self.model).primary_key)
+        stmt = select(self.model).order_by(*pk_cols).offset(offset)
+        if limit is not None:
+            stmt = stmt.limit(limit)
+        return list(await session.scalars(stmt))
 
     async def get_by_id(self, session: AsyncSession, record_id: Any) -> ModelT | None:
         """The row with this primary key, or None."""
-        raise NotImplementedError
+        return await session.get(self.model, record_id)
 
     async def insert_record(self, session: AsyncSession, record: ModelT) -> ModelT:
         """Adds the row and flushes, so its defaults (id, timestamps) are filled."""
-        raise NotImplementedError
+        session.add(record)
+        await session.flush()
+        return record
 
     async def update_record(
         self, session: AsyncSession, record: ModelT, values: dict[str, Any]
     ) -> ModelT:
         """Sets the given columns and flushes."""
-        raise NotImplementedError
+        for key, value in values.items():
+            setattr(record, key, value)
+        await session.flush()
+        return record
 
     async def delete_record(self, session: AsyncSession, record: ModelT) -> None:
         """Deletes the row and flushes."""
-        raise NotImplementedError
+        await session.delete(record)
+        await session.flush()
 
     async def count_records(self, session: AsyncSession) -> int:
         """Number of rows."""
-        raise NotImplementedError
+        total = await session.scalar(select(func.count()).select_from(self.model))
+        return int(total or 0)
