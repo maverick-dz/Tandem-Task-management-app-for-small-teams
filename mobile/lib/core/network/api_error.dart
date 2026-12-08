@@ -15,6 +15,7 @@ enum ApiErrorKind {
   notAssignee,
   taskConflict,
   planRequired,
+  unavailable,
   network,
   unknown,
 }
@@ -31,6 +32,10 @@ const Map<String, ApiErrorKind> _kinds = <String, ApiErrorKind>{
   'NOT_ASSIGNEE': ApiErrorKind.notAssignee,
   'TASK_CONFLICT': ApiErrorKind.taskConflict,
   'PLAN_REQUIRED': ApiErrorKind.planRequired,
+  'INVALID_INVITE_CODE': ApiErrorKind.notFound,
+  'ALREADY_MEMBER': ApiErrorKind.validation,
+  'RESET_LINK_INVALID': ApiErrorKind.validation,
+  'NOT_IMPLEMENTED': ApiErrorKind.unavailable,
 };
 
 class ApiError implements Exception {
@@ -50,6 +55,18 @@ class ApiError implements Exception {
 
   /// Reads the body of an error response. Anything unexpected is `unknown`.
   factory ApiError.fromResponse(int? statusCode, Object? data) {
+    if (statusCode == 501) {
+      final code = data is Map<String, dynamic> ? data['code'] : null;
+      final detail = data is Map<String, dynamic> ? data['detail'] : null;
+      return ApiError(
+        kind: ApiErrorKind.unavailable,
+        code: code is String ? code : 'NOT_IMPLEMENTED',
+        statusCode: 501,
+        detail: detail is Map<String, dynamic>
+            ? detail
+            : const <String, dynamic>{},
+      );
+    }
     if (data is Map<String, dynamic>) {
       final code = data['code'];
       final detail = data['detail'];
@@ -73,6 +90,7 @@ class ApiError implements Exception {
   final Map<String, dynamic> detail;
 
   bool get isNetwork => kind == ApiErrorKind.network;
+  bool get isUnavailable => kind == ApiErrorKind.unavailable;
 
   @override
   String toString() => 'ApiError($kind, code: $code, status: $statusCode)';
