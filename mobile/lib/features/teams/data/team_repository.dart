@@ -1,19 +1,31 @@
+import 'package:tandem/core/config/app_config.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/domain/models/team_invite_model.dart';
 import 'package:tandem/core/domain/models/team_member_view_model.dart';
 import 'package:tandem/core/domain/models/team_model.dart';
 import 'package:tandem/core/domain/models/team_with_role_model.dart';
+import 'package:tandem/core/mock/mock_controls.dart';
+import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/features/teams/data/cached_team_repository.dart';
+import 'package:tandem/features/teams/data/mock_team_repository.dart';
 
 /// Everything the team screens need. Every failure is an `ApiError`.
-///
-/// Every method acts for [userId], the signed-in person. The caller passes it
-/// (it comes from `AuthState`), so the repository never has to know about
-/// sessions, and a change of account cannot leak the data of the previous one.
-///
-/// The permission checks inside the mock simulate the server. They are not
-/// security: the real authority is the backend.
 abstract interface class TeamRepository {
+  static TeamRepository? _instance;
+
+  /// Returns the singleton [TeamRepository] based on [AppConfig.useMockTeams].
+  static TeamRepository getInstance() => _instance ??= AppConfig.useMockTeams
+      ? MockTeamRepository(
+          store: MockStore.shared(),
+          controls: MockControls.fromEnvironment(),
+        )
+      : TeamCachedRepo();
+
+  /// Replaces the singleton for tests.
+  static void setInstance(TeamRepository instance) {
+    _instance = instance;
+  }
   /// The teams [userId] belongs to, oldest membership first. Teams that are
   /// deleted or archived are left out.
   Future<List<TeamWithRole>> listMyTeams({required String userId});

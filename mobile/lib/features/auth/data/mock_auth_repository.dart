@@ -77,7 +77,7 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<ResetStatus> resetStatus() async {
+  Future<ResetStatus> resetStatus({String? token}) async {
     final userId = _resetUserId;
     if (userId == null) return ResetStatus.none;
     final record = _store.latestPasswordReset(userId);
@@ -88,7 +88,10 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> completePasswordReset(String newPassword) async {
+  Future<void> completePasswordReset(
+    String newPassword, {
+    String? token,
+  }) async {
     await _controls.simulate();
     final userId = _resetUserId;
     if (userId == null || await resetStatus() != ResetStatus.pending) {
