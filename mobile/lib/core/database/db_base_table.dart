@@ -129,15 +129,11 @@ abstract class DBBaseTable<T> {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
-      await txn.insert(
-        'sync_meta',
-        <String, Object?>{
-          'account_id': accountId,
-          'table_name': syncKey ?? tableName,
-          'last_synced_at': syncedAt,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await txn.insert('sync_meta', <String, Object?>{
+        'account_id': accountId,
+        'table_name': syncKey ?? tableName,
+        'last_synced_at': syncedAt,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     });
   }
 }

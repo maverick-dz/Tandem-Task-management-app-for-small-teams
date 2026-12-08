@@ -26,10 +26,7 @@ class BoardApiRepo implements BoardRepository {
     final response = await guardApi(
       () => _dio.patch<Map<String, dynamic>>(
         '/tasks/$taskId/status',
-        data: <String, dynamic>{
-          'status': status.apiValue,
-          'version': ?version,
-        },
+        data: <String, dynamic>{'status': status.apiValue, 'version': ?version},
       ),
     );
     return StatusChangeResult.fromJson(response.data!);

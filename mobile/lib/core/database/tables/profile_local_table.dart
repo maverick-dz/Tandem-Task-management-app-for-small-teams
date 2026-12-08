@@ -3,10 +3,7 @@ import 'package:tandem/core/data/dto/user_dto.dart';
 import 'package:tandem/core/database/db_base_table.dart';
 
 class ProfileLocalRecord {
-  const ProfileLocalRecord({
-    required this.accountId,
-    required this.user,
-  });
+  const ProfileLocalRecord({required this.accountId, required this.user});
 
   final String accountId;
   final UserDto user;

@@ -28,46 +28,51 @@ void main() {
   });
 
   group('LocalDatabase & tables', () {
-    test('creates all tables with foreign keys ON and preserves data on upgrade', () async {
-      final tempDir = await Directory.systemTemp.createTemp('tandem_db_test_');
-      addTearDown(() => tempDir.delete(recursive: true));
-      final dbPath = p.join(tempDir.path, 'test.db');
+    test(
+      'creates all tables with foreign keys ON and preserves data on upgrade',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp(
+          'tandem_db_test_',
+        );
+        addTearDown(() => tempDir.delete(recursive: true));
+        final dbPath = p.join(tempDir.path, 'test.db');
 
-      final dbV1 = LocalDatabase(
-        databaseFactoryOverride: databaseFactoryFfi,
-        databasePath: dbPath,
-        version: 1,
-      );
-      final rawV1 = await dbV1.database;
-      final fkResult = await rawV1.rawQuery('PRAGMA foreign_keys');
-      expect(fkResult.single.values.single, 1);
+        final dbV1 = LocalDatabase(
+          databaseFactoryOverride: databaseFactoryFfi,
+          databasePath: dbPath,
+          version: 1,
+        );
+        final rawV1 = await dbV1.database;
+        final fkResult = await rawV1.rawQuery('PRAGMA foreign_keys');
+        expect(fkResult.single.values.single, 1);
 
-      final teamsTable = TeamsLocalTable(dbV1);
-      await teamsTable.insert(
-        TeamLocalRecord(
-          accountId: 'u1',
-          id: 't1',
-          name: 'Alpha',
-          purpose: TeamPurpose.other,
-          myRole: Role.admin,
-          memberCount: 1,
-          createdAt: DateTime.utc(2026),
-        ),
-      );
-      await dbV1.close();
+        final teamsTable = TeamsLocalTable(dbV1);
+        await teamsTable.insert(
+          TeamLocalRecord(
+            accountId: 'u1',
+            id: 't1',
+            name: 'Alpha',
+            purpose: TeamPurpose.other,
+            myRole: Role.admin,
+            memberCount: 1,
+            createdAt: DateTime.utc(2026),
+          ),
+        );
+        await dbV1.close();
 
-      // Reopen at version 2: onUpgrade must NOT drop user data.
-      final dbV2 = LocalDatabase(
-        databaseFactoryOverride: databaseFactoryFfi,
-        databasePath: dbPath,
-        version: 2,
-      );
-      final teamsTableV2 = TeamsLocalTable(dbV2);
-      final list = await teamsTableV2.listForAccount('u1');
-      expect(list, hasLength(1));
-      expect(list.single.name, 'Alpha');
-      await dbV2.close();
-    });
+        // Reopen at version 2: onUpgrade must NOT drop user data.
+        final dbV2 = LocalDatabase(
+          databaseFactoryOverride: databaseFactoryFfi,
+          databasePath: dbPath,
+          version: 2,
+        );
+        final teamsTableV2 = TeamsLocalTable(dbV2);
+        final list = await teamsTableV2.listForAccount('u1');
+        expect(list, hasLength(1));
+        expect(list.single.name, 'Alpha');
+        await dbV2.close();
+      },
+    );
 
     test('replaceAll, per-account isolation, and clearAccountData', () async {
       final localDb = LocalDatabase(

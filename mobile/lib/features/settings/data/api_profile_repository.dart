@@ -23,10 +23,7 @@ class ProfileApiRepo implements ProfileRepository {
     final response = await guardApi(
       () => _dio.patch<Map<String, dynamic>>(
         '/users/me',
-        data: <String, String>{
-          'full_name': ?fullName,
-          'email': ?email,
-        },
+        data: <String, String>{'full_name': ?fullName, 'email': ?email},
       ),
     );
     return UserDto.fromJson(response.data!).toDomain();

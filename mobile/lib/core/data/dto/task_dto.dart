@@ -108,7 +108,8 @@ class TaskDto {
     );
     final isDone = status == TaskStatus.done;
     final computedOverdue = !isDone && localDeadline.isBefore(reference);
-    final computedDueTomorrow = !isDone && !computedOverdue && dueDay == tomorrow;
+    final computedDueTomorrow =
+        !isDone && !computedOverdue && dueDay == tomorrow;
 
     return TaskView(
       id: id,

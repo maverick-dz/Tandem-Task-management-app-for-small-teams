@@ -359,7 +359,9 @@ void main() {
             },
           ]);
         }
-        return _jsonResponse(200, <String, dynamic>{'policy_version': '2026-01'});
+        return _jsonResponse(200, <String, dynamic>{
+          'policy_version': '2026-01',
+        });
       });
 
       final alertsRepo = AlertsApiRepo(dio: dio);

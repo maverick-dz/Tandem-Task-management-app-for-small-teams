@@ -160,11 +160,7 @@ class TeamCachedRepo implements TeamRepository {
     required String teamId,
     required String memberId,
   }) async {
-    await _api.removeMember(
-      userId: userId,
-      teamId: teamId,
-      memberId: memberId,
-    );
+    await _api.removeMember(userId: userId, teamId: teamId, memberId: memberId);
     await _membersTable.deleteWhere(
       where: 'account_id = ? AND team_id = ? AND user_id = ?',
       whereArgs: <Object?>[userId, teamId, memberId],

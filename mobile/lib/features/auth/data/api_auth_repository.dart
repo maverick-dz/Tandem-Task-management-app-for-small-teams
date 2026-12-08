@@ -24,7 +24,9 @@ class AuthApiRepo implements AuthRepository {
       () => _dio.post<Map<String, dynamic>>(
         '/auth/sign-in',
         data: <String, dynamic>{'email': email.trim(), 'password': password},
-        options: Options(extra: <String, Object?>{AuthInterceptor.skipRedirect: true}),
+        options: Options(
+          extra: <String, Object?>{AuthInterceptor.skipRedirect: true},
+        ),
       ),
     );
     final data = response.data!;
@@ -49,7 +51,9 @@ class AuthApiRepo implements AuthRepository {
           'email': email.trim(),
           'password': password,
         },
-        options: Options(extra: <String, Object?>{AuthInterceptor.skipRedirect: true}),
+        options: Options(
+          extra: <String, Object?>{AuthInterceptor.skipRedirect: true},
+        ),
       ),
     );
     final data = response.data!;

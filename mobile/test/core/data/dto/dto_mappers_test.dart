@@ -14,27 +14,30 @@ import 'package:tandem/core/permissions/role.dart';
 
 void main() {
   group('UserDto', () {
-    test('maps device language to followPhoneLanguage and null AppLanguage', () {
-      final dto = UserDto.fromJson(<String, dynamic>{
-        'id': 'u1',
-        'full_name': '  Amina Benali  ',
-        'email': 'amina@example.com',
-        'language': 'device',
-        'created_at': '2026-01-01T12:00:00+01:00',
-      });
+    test(
+      'maps device language to followPhoneLanguage and null AppLanguage',
+      () {
+        final dto = UserDto.fromJson(<String, dynamic>{
+          'id': 'u1',
+          'full_name': '  Amina Benali  ',
+          'email': 'amina@example.com',
+          'language': 'device',
+          'created_at': '2026-01-01T12:00:00+01:00',
+        });
 
-      expect(dto.fullName, 'Amina Benali');
-      expect(dto.language, 'device');
-      expect(dto.followPhoneLanguage, isTrue);
-      expect(dto.appLanguage, isNull);
-      expect(dto.createdAt, DateTime.utc(2026, 1, 1, 11));
-      expect(dto.createdAt!.isUtc, isTrue);
+        expect(dto.fullName, 'Amina Benali');
+        expect(dto.language, 'device');
+        expect(dto.followPhoneLanguage, isTrue);
+        expect(dto.appLanguage, isNull);
+        expect(dto.createdAt, DateTime.utc(2026, 1, 1, 11));
+        expect(dto.createdAt!.isUtc, isTrue);
 
-      final domain = dto.toDomain();
-      expect(domain.id, 'u1');
-      expect(domain.language, 'device');
-      expect(domain.consentVersion, isNull);
-    });
+        final domain = dto.toDomain();
+        expect(domain.id, 'u1');
+        expect(domain.language, 'device');
+        expect(domain.consentVersion, isNull);
+      },
+    );
 
     test('handles null fields and unknown enum values defensively', () {
       final dto = UserDto.fromJson(<String, dynamic>{
@@ -61,29 +64,32 @@ void main() {
   });
 
   group('TeamDto and TeamInviteDto', () {
-    test('handles unknown purpose/role, UTC conversion, and archived/deleted', () {
-      final dto = TeamDto.fromJson(<String, dynamic>{
-        'id': 't1',
-        'name': '  Design Team  ',
-        'purpose': 'rocket_science',
-        'role': 'super_admin',
-        'member_count': 4,
-        'created_at': '2026-03-10T15:30:00+02:00',
-        'archived_at': '2026-04-01T00:00:00Z',
-      });
+    test(
+      'handles unknown purpose/role, UTC conversion, and archived/deleted',
+      () {
+        final dto = TeamDto.fromJson(<String, dynamic>{
+          'id': 't1',
+          'name': '  Design Team  ',
+          'purpose': 'rocket_science',
+          'role': 'super_admin',
+          'member_count': 4,
+          'created_at': '2026-03-10T15:30:00+02:00',
+          'archived_at': '2026-04-01T00:00:00Z',
+        });
 
-      expect(dto.name, 'Design Team');
-      expect(dto.purpose, TeamPurpose.other);
-      expect(dto.role, Role.member);
-      expect(dto.isActive, isFalse);
-      expect(dto.createdAt, DateTime.utc(2026, 3, 10, 13, 30));
-      expect(dto.createdAt.isUtc, isTrue);
+        expect(dto.name, 'Design Team');
+        expect(dto.purpose, TeamPurpose.other);
+        expect(dto.role, Role.member);
+        expect(dto.isActive, isFalse);
+        expect(dto.createdAt, DateTime.utc(2026, 3, 10, 13, 30));
+        expect(dto.createdAt.isUtc, isTrue);
 
-      final model = dto.toTeamWithRole();
-      expect(model.team.name, 'Design Team');
-      expect(model.role, Role.member);
-      expect(model.memberCount, 4);
-    });
+        final model = dto.toTeamWithRole();
+        expect(model.team.name, 'Design Team');
+        expect(model.role, Role.member);
+        expect(model.memberCount, 4);
+      },
+    );
 
     test('TeamInviteDto reads code with invite_code fallback', () {
       final fromApi = TeamInviteDto.fromJson(<String, dynamic>{
@@ -121,35 +127,38 @@ void main() {
   });
 
   group('TaskDto', () {
-    test('reads API keys first, falls back to Neon columns, maps null notes', () {
-      final fromNeon = TaskDto.fromJson(<String, dynamic>{
-        'id': 'task1',
-        'team_id': 't1',
-        'title': '  Write tests  ',
-        'notes': null,
-        'owner_id': 'u1',
-        'created_by': 'u2',
-        'status': 'unknown_status',
-        'deadline': '2026-06-01T18:00:00+01:00',
-        'reminder': 'unknown_reminder',
-        'created_at': '2026-05-20T09:00:00Z',
-        'completed_at': null,
-      });
+    test(
+      'reads API keys first, falls back to Neon columns, maps null notes',
+      () {
+        final fromNeon = TaskDto.fromJson(<String, dynamic>{
+          'id': 'task1',
+          'team_id': 't1',
+          'title': '  Write tests  ',
+          'notes': null,
+          'owner_id': 'u1',
+          'created_by': 'u2',
+          'status': 'unknown_status',
+          'deadline': '2026-06-01T18:00:00+01:00',
+          'reminder': 'unknown_reminder',
+          'created_at': '2026-05-20T09:00:00Z',
+          'completed_at': null,
+        });
 
-      expect(fromNeon.title, 'Write tests');
-      expect(fromNeon.notes, '');
-      expect(fromNeon.assigneeId, 'u1');
-      expect(fromNeon.createdById, 'u2');
-      expect(fromNeon.status, TaskStatus.todo);
-      expect(fromNeon.reminderOffset, ReminderOffset.oneDayBefore);
-      expect(fromNeon.deadline, DateTime.utc(2026, 6, 1, 17));
-      expect(fromNeon.deadline.isUtc, isTrue);
-      expect(fromNeon.version, 1);
+        expect(fromNeon.title, 'Write tests');
+        expect(fromNeon.notes, '');
+        expect(fromNeon.assigneeId, 'u1');
+        expect(fromNeon.createdById, 'u2');
+        expect(fromNeon.status, TaskStatus.todo);
+        expect(fromNeon.reminderOffset, ReminderOffset.oneDayBefore);
+        expect(fromNeon.deadline, DateTime.utc(2026, 6, 1, 17));
+        expect(fromNeon.deadline.isUtc, isTrue);
+        expect(fromNeon.version, 1);
 
-      final view = fromNeon.toDomain(now: DateTime.utc(2026, 6, 2));
-      expect(view.isOverdue, isTrue);
-      expect(view.notes, '');
-    });
+        final view = fromNeon.toDomain(now: DateTime.utc(2026, 6, 2));
+        expect(view.isOverdue, isTrue);
+        expect(view.notes, '');
+      },
+    );
 
     test('prefers API keys over Neon fallback keys', () {
       final dto = TaskDto.fromJson(<String, dynamic>{

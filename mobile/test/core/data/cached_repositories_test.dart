@@ -187,75 +187,78 @@ void main() {
     expect(offlineAfterDelete.single.id, 'task1');
   });
 
-  test('TeamCachedRepo, AlertsCachedRepo, and AuthCachedRepo sign-out cleanup', () async {
-    final adapter = _ToggleAdapter((options) async {
-      if (options.path == '/auth/sign-in') {
-        return _json(200, <String, dynamic>{
-          'access_token': 'tok',
-          'user': <String, dynamic>{
-            'id': 'u1',
-            'email': 'amina@tandem.example',
-            'full_name': 'Amina',
-            'language': 'en',
-          },
-        });
-      }
-      if (options.path == '/teams') {
-        return _json(200, <dynamic>[
-          <String, dynamic>{
-            'id': 't1',
-            'name': 'Core',
-            'purpose': TeamPurpose.other.apiValue,
-            'role': 'admin',
-            'member_count': 1,
-            'created_at': '2026-01-01T00:00:00Z',
-          },
-        ]);
-      }
-      if (options.path == '/notifications') {
-        return _json(200, <dynamic>[
-          <String, dynamic>{
-            'id': 'n1',
-            'type': 'task_assigned',
-            'created_at': '2026-06-01T00:00:00Z',
-            'read_at': null,
-          },
-        ]);
-      }
-      return _json(200, <String, dynamic>{});
-    });
+  test(
+    'TeamCachedRepo, AlertsCachedRepo, and AuthCachedRepo sign-out cleanup',
+    () async {
+      final adapter = _ToggleAdapter((options) async {
+        if (options.path == '/auth/sign-in') {
+          return _json(200, <String, dynamic>{
+            'access_token': 'tok',
+            'user': <String, dynamic>{
+              'id': 'u1',
+              'email': 'amina@tandem.example',
+              'full_name': 'Amina',
+              'language': 'en',
+            },
+          });
+        }
+        if (options.path == '/teams') {
+          return _json(200, <dynamic>[
+            <String, dynamic>{
+              'id': 't1',
+              'name': 'Core',
+              'purpose': TeamPurpose.other.apiValue,
+              'role': 'admin',
+              'member_count': 1,
+              'created_at': '2026-01-01T00:00:00Z',
+            },
+          ]);
+        }
+        if (options.path == '/notifications') {
+          return _json(200, <dynamic>[
+            <String, dynamic>{
+              'id': 'n1',
+              'type': 'task_assigned',
+              'created_at': '2026-06-01T00:00:00Z',
+              'read_at': null,
+            },
+          ]);
+        }
+        return _json(200, <String, dynamic>{});
+      });
 
-    final dio = makeDio(adapter);
-    final authRepo = AuthCachedRepo(
-      api: AuthApiRepo(dio: dio, tokenStorage: InMemoryTokenStorage()),
-      profileTable: profileTable,
-      database: localDb,
-    );
-    final teamRepo = TeamCachedRepo(
-      api: TeamApiRepo(dio: dio),
-      teamsTable: teamsTable,
-      membersTable: membersTable,
-      syncMetaTable: syncMetaTable,
-    );
-    final alertsRepo = AlertsCachedRepo(
-      api: AlertsApiRepo(dio: dio),
-      notificationsTable: alertsTable,
-      teamsTable: teamsTable,
-      syncMetaTable: syncMetaTable,
-    );
+      final dio = makeDio(adapter);
+      final authRepo = AuthCachedRepo(
+        api: AuthApiRepo(dio: dio, tokenStorage: InMemoryTokenStorage()),
+        profileTable: profileTable,
+        database: localDb,
+      );
+      final teamRepo = TeamCachedRepo(
+        api: TeamApiRepo(dio: dio),
+        teamsTable: teamsTable,
+        membersTable: membersTable,
+        syncMetaTable: syncMetaTable,
+      );
+      final alertsRepo = AlertsCachedRepo(
+        api: AlertsApiRepo(dio: dio),
+        notificationsTable: alertsTable,
+        teamsTable: teamsTable,
+        syncMetaTable: syncMetaTable,
+      );
 
-    await authRepo.signIn(email: 'amina@tandem.example', password: 'secret');
-    await teamRepo.listMyTeams(userId: 'u1');
-    await alertsRepo.listAlerts(userId: 'u1');
+      await authRepo.signIn(email: 'amina@tandem.example', password: 'secret');
+      await teamRepo.listMyTeams(userId: 'u1');
+      await alertsRepo.listAlerts(userId: 'u1');
 
-    adapter.offline = true;
-    expect(await teamRepo.listMyTeams(userId: 'u1'), hasLength(1));
-    expect(await alertsRepo.listAlerts(userId: 'u1'), hasLength(1));
+      adapter.offline = true;
+      expect(await teamRepo.listMyTeams(userId: 'u1'), hasLength(1));
+      expect(await alertsRepo.listAlerts(userId: 'u1'), hasLength(1));
 
-    // Sign out clears all local rows for u1.
-    await authRepo.signOut();
-    expect(await teamsTable.listForAccount('u1'), isEmpty);
-    expect(await alertsTable.listForAccount('u1'), isEmpty);
-    expect(await profileTable.getById('u1'), isNull);
-  });
+      // Sign out clears all local rows for u1.
+      await authRepo.signOut();
+      expect(await teamsTable.listForAccount('u1'), isEmpty);
+      expect(await alertsTable.listForAccount('u1'), isEmpty);
+      expect(await profileTable.getById('u1'), isNull);
+    },
+  );
 }

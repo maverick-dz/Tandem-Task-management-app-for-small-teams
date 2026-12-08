@@ -105,10 +105,7 @@ class TaskApiRepo implements TaskRepository {
     final response = await guardApi(
       () => _dio.patch<Map<String, dynamic>>(
         '/tasks/$taskId/status',
-        data: <String, dynamic>{
-          'status': status.apiValue,
-          'version': ?version,
-        },
+        data: <String, dynamic>{'status': status.apiValue, 'version': ?version},
       ),
     );
     final data = response.data!;
@@ -119,10 +116,8 @@ class TaskApiRepo implements TaskRepository {
   }
 
   @override
-  Future<void> deleteTask({
-    required String userId,
-    required String taskId,
-  }) => guardApi(() => _dio.delete<void>('/tasks/$taskId'));
+  Future<void> deleteTask({required String userId, required String taskId}) =>
+      guardApi(() => _dio.delete<void>('/tasks/$taskId'));
 
   @override
   Future<List<TeamMemberView>> listMembers({

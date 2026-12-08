@@ -90,19 +90,18 @@ class NotificationsLocalTable extends DBBaseTable<NotificationLocalRecord> {
       );
 
   @override
-  Map<String, Object?> toMap(NotificationLocalRecord item) =>
-      <String, Object?>{
-        'account_id': item.accountId,
-        'id': item.id,
-        'type': item.type.apiValue,
-        'team_id': item.teamId,
-        'team_name': item.teamName,
-        'task_id': item.taskId,
-        'actor_id': item.actorId,
-        'actor_name': item.actorName,
-        'read_at': item.readAt == null ? null : toUtcIso8601(item.readAt!),
-        'created_at': toUtcIso8601(item.createdAt),
-      };
+  Map<String, Object?> toMap(NotificationLocalRecord item) => <String, Object?>{
+    'account_id': item.accountId,
+    'id': item.id,
+    'type': item.type.apiValue,
+    'team_id': item.teamId,
+    'team_name': item.teamName,
+    'task_id': item.taskId,
+    'actor_id': item.actorId,
+    'actor_name': item.actorName,
+    'read_at': item.readAt == null ? null : toUtcIso8601(item.readAt!),
+    'created_at': toUtcIso8601(item.createdAt),
+  };
 
   Future<List<AlertView>> listForAccount(String accountId) async {
     final rows = await getRecords(

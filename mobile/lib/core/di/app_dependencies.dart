@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/data/task_repository.dart';
+import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
@@ -82,7 +83,9 @@ class AppDependencies {
     if (mockStore != null) {
       this.mockStore = mockStore;
     } else {
-      this.mockStore = MockStore.shared();
+      final created = MockStore(clock: this.mockClock, ids: this.mockIds);
+      seedDemoFixtures(created);
+      this.mockStore = created;
     }
     this.dio =
         dio ??
@@ -137,10 +140,7 @@ class AppDependencies {
     this.boardRepository =
         boardRepository ??
         (useIsolatedMock
-            ? BoardMockRepo(
-                store: this.mockStore,
-                controls: this.mockControls,
-              )
+            ? BoardMockRepo(store: this.mockStore, controls: this.mockControls)
             : BoardRepository.getInstance());
     this.profileRepository =
         profileRepository ??

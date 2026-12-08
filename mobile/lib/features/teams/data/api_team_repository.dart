@@ -18,9 +18,7 @@ class TeamApiRepo implements TeamRepository {
 
   @override
   Future<List<TeamWithRole>> listMyTeams({required String userId}) async {
-    final response = await guardApi(
-      () => _dio.get<List<dynamic>>('/teams'),
-    );
+    final response = await guardApi(() => _dio.get<List<dynamic>>('/teams'));
     final list = response.data ?? const <dynamic>[];
     final teams = <TeamWithRole>[];
     for (final item in list) {
@@ -104,9 +102,8 @@ class TeamApiRepo implements TeamRepository {
         data: <String, dynamic>{'role': role.apiValue},
       ),
     );
-    return TeamMemberDto.fromJson(
-      response.data!,
-    ).toDomain(currentUserId: userId);
+    return TeamMemberDto.fromJson(response.data!)
+        .toDomain(currentUserId: userId);
   }
 
   @override
@@ -114,9 +111,7 @@ class TeamApiRepo implements TeamRepository {
     required String userId,
     required String teamId,
     required String memberId,
-  }) => guardApi(
-    () => _dio.delete<void>('/teams/$teamId/members/$memberId'),
-  );
+  }) => guardApi(() => _dio.delete<void>('/teams/$teamId/members/$memberId'));
 
   @override
   Future<TeamInvite> getInvite({

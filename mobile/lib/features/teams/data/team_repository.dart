@@ -26,6 +26,7 @@ abstract interface class TeamRepository {
   static void setInstance(TeamRepository instance) {
     _instance = instance;
   }
+
   /// The teams [userId] belongs to, oldest membership first. Teams that are
   /// deleted or archived are left out.
   Future<List<TeamWithRole>> listMyTeams({required String userId});

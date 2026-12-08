@@ -22,6 +22,7 @@ abstract interface class AlertsRepository {
   static void setInstance(AlertsRepository instance) {
     _instance = instance;
   }
+
   /// The alerts of [userId] from all of their teams, newest first.
   Future<List<AlertView>> listAlerts({required String userId});
 

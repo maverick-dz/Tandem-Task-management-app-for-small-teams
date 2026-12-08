@@ -8,11 +8,9 @@ import 'package:tandem/features/settings/data/profile_repository.dart';
 /// Read-through cached [ProfileRepository] composing [ProfileApiRepo] and
 /// `profile_local`.
 class ProfileCachedRepo implements ProfileRepository {
-  ProfileCachedRepo({
-    ProfileApiRepo? api,
-    ProfileLocalTable? profileTable,
-  }) : _api = api ?? ProfileApiRepo(),
-       _profileTable = profileTable ?? ProfileLocalTable.getInstance();
+  ProfileCachedRepo({ProfileApiRepo? api, ProfileLocalTable? profileTable})
+    : _api = api ?? ProfileApiRepo(),
+      _profileTable = profileTable ?? ProfileLocalTable.getInstance();
 
   final ProfileApiRepo _api;
   final ProfileLocalTable _profileTable;

@@ -43,7 +43,8 @@ class TeamMemberDto {
   };
 
   TeamMemberView toDomain({String? currentUserId, bool? isLastAdminOverride}) {
-    final me = isCurrentUser ?? (currentUserId != null && userId == currentUserId);
+    final me =
+        isCurrentUser ?? (currentUserId != null && userId == currentUserId);
     final rawLastAdmin = isLastAdminOverride ?? isLastAdmin ?? false;
     return TeamMemberView(
       userId: userId,

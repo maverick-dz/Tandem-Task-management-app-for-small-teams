@@ -25,10 +25,8 @@ class AlertsApiRepo implements AlertsRepository {
   }
 
   @override
-  Future<void> markRead({
-    required String userId,
-    required String alertId,
-  }) => guardApi(() => _dio.post<void>('/notifications/$alertId/read'));
+  Future<void> markRead({required String userId, required String alertId}) =>
+      guardApi(() => _dio.post<void>('/notifications/$alertId/read'));
 
   @override
   Future<void> markAllRead({required String userId}) =>
@@ -36,9 +34,7 @@ class AlertsApiRepo implements AlertsRepository {
 
   @override
   Future<Set<String>> listMyTeamIds({required String userId}) async {
-    final response = await guardApi(
-      () => _dio.get<List<dynamic>>('/teams'),
-    );
+    final response = await guardApi(() => _dio.get<List<dynamic>>('/teams'));
     final list = response.data ?? const <dynamic>[];
     final ids = <String>{};
     for (final item in list) {

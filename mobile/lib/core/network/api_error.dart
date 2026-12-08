@@ -48,10 +48,10 @@ class ApiError implements Exception {
 
   /// No answer from the server: offline, timeout, DNS.
   const ApiError.network()
-      : kind = ApiErrorKind.network,
-        code = null,
-        statusCode = null,
-        detail = const <String, dynamic>{};
+    : kind = ApiErrorKind.network,
+      code = null,
+      statusCode = null,
+      detail = const <String, dynamic>{};
 
   /// Reads the body of an error response. Anything unexpected is `unknown`.
   factory ApiError.fromResponse(int? statusCode, Object? data) {

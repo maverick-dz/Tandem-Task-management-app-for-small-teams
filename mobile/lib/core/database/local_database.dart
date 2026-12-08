@@ -47,7 +47,8 @@ class LocalDatabase {
 
     final factory = databaseFactoryOverride ?? databaseFactory;
     final path =
-        databasePath ?? p.join(await factory.getDatabasesPath(), defaultFileName);
+        databasePath ??
+        p.join(await factory.getDatabasesPath(), defaultFileName);
 
     final opened = await factory.openDatabase(
       path,
