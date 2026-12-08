@@ -1,13 +1,28 @@
+import 'package:tandem/core/config/app_config.dart';
 import 'package:tandem/core/domain/models/alert_view_model.dart';
+import 'package:tandem/core/mock/mock_controls.dart';
+import 'package:tandem/core/mock/mock_store.dart';
+import 'package:tandem/features/notifications/data/cached_alerts_repository.dart';
+import 'package:tandem/features/notifications/data/mock_alerts_repository.dart';
 
 /// Everything the Alerts screen needs. Every failure is an `ApiError`.
-///
-/// Every method acts for [userId], the signed-in person. The caller passes it
-/// (it comes from `AuthState`), as in `TeamRepository`.
-///
-/// There is no delete and no mark-unread: neither is in the spec. An alert is
-/// unread while its `read_at` is empty.
 abstract interface class AlertsRepository {
+  static AlertsRepository? _instance;
+
+  /// Returns the singleton [AlertsRepository] based on
+  /// [AppConfig.useMockAlerts].
+  static AlertsRepository getInstance() => _instance ??= AppConfig.useMockAlerts
+      ? MockAlertsRepository(
+          store: MockStore.shared(),
+          controls: MockControls.fromEnvironment(),
+        )
+      : AlertsCachedRepo();
+
+  /// Replaces the singleton for tests.
+  static void setInstance(AlertsRepository instance) {
+    _instance = instance;
+  }
+
   /// The alerts of [userId] from all of their teams, newest first.
   Future<List<AlertView>> listAlerts({required String userId});
 

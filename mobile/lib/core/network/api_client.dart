@@ -12,6 +12,39 @@ const String apiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8000/api/v1',
 );
 
+/// Shared HTTP client singleton wrapping [Dio].
+class ApiClient {
+  ApiClient({
+    Dio? dio,
+    TokenStorage? tokenStorage,
+    UnauthorizedSignal? unauthorizedSignal,
+    String baseUrl = apiBaseUrl,
+  }) : tokenStorage = tokenStorage ?? SecureTokenStorage(),
+       unauthorizedSignal = unauthorizedSignal ?? UnauthorizedSignal() {
+    this.dio =
+        dio ??
+        buildAppDio(
+          tokenStorage: this.tokenStorage,
+          unauthorizedSignal: this.unauthorizedSignal,
+          baseUrl: baseUrl,
+        );
+  }
+
+  static ApiClient? _instance;
+
+  /// Returns the shared [ApiClient] singleton.
+  static ApiClient getInstance() => _instance ??= ApiClient();
+
+  /// Replaces the singleton for tests or custom composition.
+  static void setInstance(ApiClient instance) {
+    _instance = instance;
+  }
+
+  final TokenStorage tokenStorage;
+  final UnauthorizedSignal unauthorizedSignal;
+  late final Dio dio;
+}
+
 /// Builds the configured [Dio] client with [AuthInterceptor].
 Dio buildAppDio({
   required TokenStorage tokenStorage,
@@ -23,6 +56,7 @@ Dio buildAppDio({
       baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 20),
+      contentType: Headers.jsonContentType,
       headers: <String, String>{'Accept': 'application/json'},
     ),
   );
@@ -60,8 +94,12 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    final path = err.requestOptions.path;
+    final isAuthEndpoint =
+        path.endsWith('/auth/sign-in') || path.endsWith('/auth/sign-up');
     final expired =
         err.response?.statusCode == 401 &&
+        !isAuthEndpoint &&
         err.requestOptions.extra[skipRedirect] != true;
     if (expired) onUnauthorized();
     handler.next(err);

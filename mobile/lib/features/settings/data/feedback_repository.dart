@@ -1,5 +1,7 @@
-import 'package:dio/dio.dart';
-import 'package:tandem/core/network/api_client.dart';
+import 'package:tandem/core/config/app_config.dart';
+import 'package:tandem/core/mock/mock_controls.dart';
+import 'package:tandem/features/settings/data/cached_feedback_repository.dart';
+import 'package:tandem/features/settings/data/mock_feedback_repository.dart';
 
 enum FeedbackKind {
   problem('problem'),
@@ -11,19 +13,20 @@ enum FeedbackKind {
   final String apiValue;
 }
 
-class FeedbackRepository {
-  FeedbackRepository(this._dio);
+abstract interface class FeedbackRepository {
+  static FeedbackRepository? _instance;
 
-  final Dio _dio;
+  /// Returns the singleton [FeedbackRepository] based on
+  /// [AppConfig.useMockFeedback].
+  static FeedbackRepository getInstance() =>
+      _instance ??= AppConfig.useMockFeedback
+      ? FeedbackMockRepo(controls: MockControls.fromEnvironment())
+      : FeedbackCachedRepo();
 
-  Future<void> send({required FeedbackKind kind, required String message}) =>
-      guardApi(
-        () => _dio.post<void>(
-          '/feedback',
-          data: <String, String>{
-            'kind': kind.apiValue,
-            'message': message.trim(),
-          },
-        ),
-      );
+  /// Replaces the singleton for tests.
+  static void setInstance(FeedbackRepository instance) {
+    _instance = instance;
+  }
+
+  Future<void> send({required FeedbackKind kind, required String message});
 }

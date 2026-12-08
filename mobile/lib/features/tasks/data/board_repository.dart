@@ -1,7 +1,8 @@
-import 'package:dio/dio.dart';
-import 'package:tandem/core/network/api_client.dart';
-import 'package:tandem/core/network/api_error.dart';
-import 'package:tandem/core/storage/json_cache.dart';
+import 'package:tandem/core/config/app_config.dart';
+import 'package:tandem/core/mock/mock_controls.dart';
+import 'package:tandem/core/mock/mock_store.dart';
+import 'package:tandem/features/tasks/data/cached_board_repository.dart';
+import 'package:tandem/features/tasks/data/mock_board_repository.dart';
 import 'package:tandem/features/tasks/data/models/board_models.dart';
 
 /// A board, and whether it came from the phone's copy instead of the server.
@@ -17,36 +18,25 @@ class BoardLoad {
       BoardLoad(board: board ?? this.board, fromCache: fromCache);
 }
 
-/// The board and status calls of the API (`task_status.py`).
-class BoardRepository {
-  BoardRepository({required Dio dio, required JsonCache cache})
-    : _dio = dio,
-      _cache = cache;
+/// The board and status calls contract.
+abstract interface class BoardRepository {
+  static BoardRepository? _instance;
 
-  final Dio _dio;
-  final JsonCache _cache;
+  /// Returns the singleton [BoardRepository] based on [AppConfig.useMockBoard].
+  static BoardRepository getInstance() => _instance ??= AppConfig.useMockBoard
+      ? BoardMockRepo(
+          store: MockStore.shared(),
+          controls: MockControls.fromEnvironment(),
+        )
+      : BoardCachedRepo();
 
-  static String _key(String teamId) => 'board.$teamId';
-
-  /// Loads the board. With no connection it falls back to the last copy
-  /// (spec 5.1: the list opens without a network).
-  Future<BoardLoad> loadBoard(String teamId) async {
-    try {
-      final response = await guardApi(
-        () => _dio.get<Map<String, dynamic>>('/teams/$teamId/board'),
-      );
-      final data = response.data!;
-      await _cache.write(_key(teamId), data);
-      return BoardLoad(board: BoardModel.fromJson(data));
-    } on ApiError catch (error) {
-      if (!error.isNetwork) rethrow;
-      final cached = await _cache.read(_key(teamId));
-      if (cached is Map<String, dynamic>) {
-        return BoardLoad(board: BoardModel.fromJson(cached), fromCache: true);
-      }
-      rethrow;
-    }
+  /// Replaces the singleton for tests.
+  static void setInstance(BoardRepository instance) {
+    _instance = instance;
   }
+
+  /// Loads the board. With no connection it falls back to the last copy.
+  Future<BoardLoad> loadBoard(String teamId);
 
   /// One tap or one move. [version] is the version the person saw, so that two
   /// people changing the same task do not silently overwrite each other.
@@ -54,16 +44,5 @@ class BoardRepository {
     required String taskId,
     required TaskStatus status,
     int? version,
-  }) async {
-    final response = await guardApi(
-      () => _dio.patch<Map<String, dynamic>>(
-        '/tasks/$taskId/status',
-        data: <String, dynamic>{
-          'status': status.apiValue,
-          if (version != null) 'version': version,
-        },
-      ),
-    );
-    return StatusChangeResult.fromJson(response.data!);
-  }
+  });
 }

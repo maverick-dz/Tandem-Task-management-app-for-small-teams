@@ -1,3 +1,5 @@
+import 'package:tandem/core/config/app_config.dart';
+import 'package:tandem/core/data/cached_task_repository.dart';
 import 'package:tandem/core/domain/enums/reminder_offset.dart';
 import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/models/task_view_model.dart';
@@ -20,6 +22,21 @@ const ApiError _unauthenticated = ApiError(
 
 /// Shared task contract used by Dashboard, Tasks and Progress.
 abstract interface class TaskRepository {
+  static TaskRepository? _instance;
+
+  /// Returns the singleton [TaskRepository] based on [AppConfig.useMockTasks].
+  static TaskRepository getInstance() => _instance ??= AppConfig.useMockTasks
+      ? MockTaskRepository(
+          store: MockStore.shared(),
+          controls: MockControls.fromEnvironment(),
+        )
+      : TaskCachedRepo();
+
+  /// Replaces the singleton for tests.
+  static void setInstance(TaskRepository instance) {
+    _instance = instance;
+  }
+
   Future<List<TaskView>> listTasks({
     required String userId,
     required String teamId,

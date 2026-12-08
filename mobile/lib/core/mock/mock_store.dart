@@ -4,6 +4,7 @@ import 'package:tandem/core/domain/enums/reminder_offset.dart';
 import 'package:tandem/core/domain/enums/task_status.dart';
 import 'package:tandem/core/domain/enums/team_purpose.dart';
 import 'package:tandem/core/domain/validation/field_validators.dart';
+import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_errors.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
@@ -24,6 +25,26 @@ import 'package:tandem/core/permissions/role.dart';
 /// Failures throw `ApiError` values from `mock_errors.dart`.
 class MockStore {
   MockStore({required this.clock, required this.ids});
+
+  static MockStore? _shared;
+
+  /// Returns the shared demo [MockStore] singleton.
+  static MockStore shared() {
+    final existing = _shared;
+    if (existing != null) return existing;
+    final created = MockStore(
+      clock: const SystemMockClock(),
+      ids: MockIdGenerator(),
+    );
+    seedDemoFixtures(created);
+    _shared = created;
+    return created;
+  }
+
+  /// Replaces the shared [MockStore] (for composition or tests).
+  static void setShared(MockStore store) {
+    _shared = store;
+  }
 
   final MockClock clock;
   final MockIdGenerator ids;
