@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:tandem/core/context/active_team.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/data/task_repository.dart';
-import 'package:tandem/core/mock/fixtures/demo_fixtures.dart';
 import 'package:tandem/core/mock/mock_clock.dart';
 import 'package:tandem/core/mock/mock_controls.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
@@ -29,8 +28,11 @@ import 'package:tandem/features/settings/data/consent_sync.dart';
 import 'package:tandem/features/settings/data/feedback_repository.dart';
 import 'package:tandem/features/settings/data/profile_repository.dart';
 import 'package:tandem/features/tasks/data/board_repository.dart';
+import 'package:tandem/features/tasks/data/mock_board_repository.dart';
 import 'package:tandem/features/teams/data/mock_team_repository.dart';
 import 'package:tandem/features/teams/data/team_repository.dart';
+import 'package:tandem/features/settings/data/mock_feedback_repository.dart';
+import 'package:tandem/features/settings/data/mock_profile_repository.dart';
 
 DateTime _defaultAlertsNow() => DateTime.now().toUtc();
 
@@ -80,16 +82,16 @@ class AppDependencies {
     if (mockStore != null) {
       this.mockStore = mockStore;
     } else {
-      final created = MockStore(clock: this.mockClock, ids: this.mockIds);
-      seedDemoFixtures(created);
-      this.mockStore = created;
+      this.mockStore = MockStore.shared();
     }
     this.dio =
         dio ??
-        buildAppDio(
-          tokenStorage: this.tokenStorage,
-          unauthorizedSignal: this.unauthorizedSignal,
-        );
+        (tokenStorage == null && unauthorizedSignal == null
+            ? ApiClient.getInstance().dio
+            : buildAppDio(
+                tokenStorage: this.tokenStorage,
+                unauthorizedSignal: this.unauthorizedSignal,
+              ));
     this.pushRegistration =
         pushRegistration ??
         PushRegistration(
@@ -99,27 +101,60 @@ class AppDependencies {
               ? 'ios'
               : 'android',
         );
+    final useIsolatedMock = mockStore != null || mockControls != null;
     this.authRepository =
         authRepository ??
-        MockAuthRepository(store: this.mockStore, controls: this.mockControls);
+        (useIsolatedMock
+            ? MockAuthRepository(
+                store: this.mockStore,
+                controls: this.mockControls,
+              )
+            : AuthRepository.getInstance());
     this.teamRepository =
         teamRepository ??
-        MockTeamRepository(store: this.mockStore, controls: this.mockControls);
+        (useIsolatedMock
+            ? MockTeamRepository(
+                store: this.mockStore,
+                controls: this.mockControls,
+              )
+            : TeamRepository.getInstance());
     this.alertsRepository =
         alertsRepository ??
-        MockAlertsRepository(
-          store: this.mockStore,
-          controls: this.mockControls,
-        );
+        (useIsolatedMock
+            ? MockAlertsRepository(
+                store: this.mockStore,
+                controls: this.mockControls,
+              )
+            : AlertsRepository.getInstance());
     this.taskRepository =
         taskRepository ??
-        MockTaskRepository(store: this.mockStore, controls: this.mockControls);
+        (useIsolatedMock
+            ? MockTaskRepository(
+                store: this.mockStore,
+                controls: this.mockControls,
+              )
+            : TaskRepository.getInstance());
     this.boardRepository =
         boardRepository ??
-        BoardRepository(dio: this.dio, cache: this.jsonCache);
-    this.profileRepository = profileRepository ?? ProfileRepository(this.dio);
+        (useIsolatedMock
+            ? BoardMockRepo(
+                store: this.mockStore,
+                controls: this.mockControls,
+              )
+            : BoardRepository.getInstance());
+    this.profileRepository =
+        profileRepository ??
+        (useIsolatedMock
+            ? ProfileMockRepo(
+                store: this.mockStore,
+                controls: this.mockControls,
+              )
+            : ProfileRepository.getInstance());
     this.feedbackRepository =
-        feedbackRepository ?? FeedbackRepository(this.dio);
+        feedbackRepository ??
+        (useIsolatedMock
+            ? FeedbackMockRepo(controls: this.mockControls)
+            : FeedbackRepository.getInstance());
   }
 
   final AppSettings initialSettings;

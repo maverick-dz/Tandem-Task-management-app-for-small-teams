@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/database/local_database.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/current_user.dart';
@@ -86,13 +87,31 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  void signIn(CurrentUser user) => emit(AuthState.signedIn(user));
+  void signIn(CurrentUser user) {
+    final previousId = state.user?.id;
+    if (previousId != null && previousId != user.id) {
+      unawaited(_clearLocalBestEffort(previousId));
+    }
+    emit(AuthState.signedIn(user));
+  }
 
   void signOut() {
+    final previousId = state.user?.id;
     emit(const AuthState.signedOut());
+    if (previousId != null) {
+      unawaited(_clearLocalBestEffort(previousId));
+    }
     final settings = _settings;
     if (settings != null) {
       unawaited(settings.clearSignedInUser());
+    }
+  }
+
+  Future<void> _clearLocalBestEffort(String accountId) async {
+    try {
+      await LocalDatabase.getInstance().clearAccountData(accountId);
+    } on Object {
+      // Bare unit tests without sqflite FFI do not have an open database.
     }
   }
 }

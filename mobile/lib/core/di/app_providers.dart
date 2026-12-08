@@ -118,7 +118,7 @@ class AppProviders extends StatelessWidget {
           ),
           BlocProvider<CurrentUserCubit>(
             create: (context) => CurrentUserCubit(
-              dio: d.dio,
+              profileRepository: d.profileRepository,
               authCubit: context.read<AuthCubit>(),
             ),
           ),

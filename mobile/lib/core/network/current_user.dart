@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/network/api_client.dart';
 import 'package:tandem/core/state/load_cubit.dart';
+import 'package:tandem/features/settings/data/profile_repository.dart';
 
 /// The signed-in person, from `GET /users/me`.
 class CurrentUser {
@@ -42,9 +43,11 @@ class CurrentUser {
 }
 
 class CurrentUserCubit extends LoadCubit<CurrentUser> {
-  CurrentUserCubit({required Dio dio, required AuthCubit authCubit})
-    : _dio = dio,
-      _lastUserId = authCubit.state.user?.id {
+  CurrentUserCubit({
+    required AuthCubit authCubit,
+    this.profileRepository,
+    this.dio,
+  }) : _lastUserId = authCubit.state.user?.id {
     track(
       authCubit.stream.listen((auth) {
         final nextUserId = auth.user?.id;
@@ -56,14 +59,21 @@ class CurrentUserCubit extends LoadCubit<CurrentUser> {
     unawaited(load());
   }
 
-  final Dio _dio;
+  final ProfileRepository? profileRepository;
+  final Dio? dio;
   String? _lastUserId;
 
   @override
   Future<CurrentUser> fetch() async {
-    final response = await guardApi(
-      () => _dio.get<Map<String, dynamic>>('/users/me'),
-    );
-    return CurrentUser.fromJson(response.data!);
+    final repo = profileRepository;
+    if (repo != null) return repo.getMe();
+    final client = dio;
+    if (client != null) {
+      final response = await guardApi(
+        () => client.get<Map<String, dynamic>>('/users/me'),
+      );
+      return CurrentUser.fromJson(response.data!);
+    }
+    return ProfileRepository.getInstance().getMe();
   }
 }
