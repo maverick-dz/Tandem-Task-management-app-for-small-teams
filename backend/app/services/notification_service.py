@@ -1,16 +1,18 @@
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import session as db_session
+from app.core.errors import ErrorCode, not_found
 from app.models.device_token import DeviceToken
-from app.models.enums import NotificationKind
-from app.models.notification import Notification
+from app.models.enums import NOTIFICATION_API_TYPE, NotificationKind
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
 from app.models.user import User
 from app.schemas.notifications import AlertOut
+from app.repositories.notification_repo import AbstractNotificationRepo
 from app.services.membership_service import team_leaders
 from app.services.push_sender import get_push_sender
 
@@ -44,8 +46,9 @@ async def create_alerts(
     session: AsyncSession, user_ids: list[uuid.UUID], kind: str, payload: dict
 ) -> None:
     """Adds rows to the Alerts list inside the caller's transaction (no push)."""
-    for user_id in dict.fromkeys(user_ids):
-        session.add(Notification(user_id=user_id, type=kind, payload=payload))
+    await AbstractNotificationRepo.get_instance().create_many(
+        session, user_ids, NotificationKind(kind), payload
+    )
 
 
 async def notify_task_assignees(task_id: uuid.UUID, kind: str) -> None:
@@ -111,25 +114,48 @@ async def send_push(tokens: list[str], title: str, body: str, data: dict) -> lis
 
 
 # ---------------------------------------------------------------------------------------------
-# CONTRACT ONLY: the functions below (the Alerts screen) are not written yet. They use
-# NotificationRepo. Every function acts only on the caller's own alerts.
+# Alerts API use cases. Each operation is scoped to the signed-in user's own notifications.
 # ---------------------------------------------------------------------------------------------
 
-
 async def list_alerts(session: AsyncSession, user: User) -> list[AlertOut]:
-    """The person's alerts from all their teams, newest first.
-
-    `type` is the API value (`NOTIFICATION_API_TYPE[kind]`). Team name and actor name are joined;
-    a missing team, task or actor is null.
-    """
-    raise NotImplementedError
+    rows = await AbstractNotificationRepo.get_instance().list_alerts(session, user.id)
+    result: list[AlertOut] = []
+    for row in rows:
+        notification = row.notification
+        kind = NotificationKind(notification.type)
+        result.append(
+            AlertOut(
+                id=notification.id,
+                type=NOTIFICATION_API_TYPE[kind],
+                created_at=notification.created_at,
+                read_at=notification.read_at,
+                team_id=row.team_id,
+                team_name=row.team_name,
+                task_id=row.task_id,
+                actor_name=row.actor_name,
+            )
+        )
+    return result
 
 
 async def mark_alert_read(session: AsyncSession, user: User, alert_id: uuid.UUID) -> None:
-    """Idempotent. Errors: NOT_FOUND (404) for an unknown alert and for somebody else's alike."""
-    raise NotImplementedError
+    repo = AbstractNotificationRepo.get_instance()
+    notification = await repo.get_for_user(session, user.id, alert_id)
+    if notification is None:
+        raise not_found(ErrorCode.NOT_FOUND, "Notification not found.")
+    try:
+        await repo.mark_read(session, notification, datetime.now(UTC))
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
 
 
 async def mark_all_alerts_read(session: AsyncSession, user: User) -> None:
-    """Marks every unread alert of the person as read."""
-    raise NotImplementedError
+    repo = AbstractNotificationRepo.get_instance()
+    try:
+        await repo.mark_all_read(session, user.id, datetime.now(UTC))
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise

@@ -1,68 +1,104 @@
 import uuid
-
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import AppError, ErrorCode, forbidden, not_found
+from app.core.permissions import Permission, can
 from app.models.enums import Role
 from app.models.team_member import TeamMember
 from app.models.user import User
+from app.repositories.team_member_repo import AbstractTeamMemberRepo
 from app.schemas.members import MemberOut
 
 
 async def get_membership(
     session: AsyncSession, user_id: uuid.UUID, team_id: uuid.UUID
 ) -> TeamMember | None:
-    return await session.scalar(
-        select(TeamMember).where(TeamMember.user_id == user_id, TeamMember.team_id == team_id)
-    )
+    return await AbstractTeamMemberRepo.get_instance().get(session, team_id, user_id)
 
 
 async def team_leaders(session: AsyncSession, team_id: uuid.UUID) -> list[uuid.UUID]:
-    """Admins and Managers of a team: the people told about overdue and finished tasks."""
-    rows = await session.scalars(
-        select(TeamMember.user_id).where(
-            TeamMember.team_id == team_id,
-            TeamMember.role.in_([Role.admin.value, Role.manager.value]),
-        )
+    return await AbstractTeamMemberRepo.get_instance().leaders(session, team_id)
+
+
+async def _require_permission(
+    session: AsyncSession, user: User, team_id: uuid.UUID, permission: Permission
+) -> None:
+    repo = AbstractTeamMemberRepo.get_instance()
+    membership = await repo.get(session, team_id, user.id)
+    if membership is None:
+        raise not_found(ErrorCode.NOT_FOUND, "Team not found.")
+    if not can(membership.role, permission):
+        raise forbidden()
+
+
+def _member_view(row, current_user_id: uuid.UUID, admin_count: int) -> MemberOut:
+    role = Role(row.role)
+    return MemberOut(
+        user_id=row.user_id,
+        full_name=row.full_name,
+        role=role,
+        joined_at=row.joined_at,
+        is_current_user=row.user_id == current_user_id,
+        is_last_admin=role == Role.admin and admin_count == 1,
     )
-    return list(rows)
-
-
-# ---------------------------------------------------------------------------------------------
-# CONTRACT ONLY: the three functions below are not written yet. They use TeamMemberRepo.
-# A person who is not a member of the team gets NOT_FOUND (404), never FORBIDDEN.
-# ---------------------------------------------------------------------------------------------
 
 
 async def list_members(
     session: AsyncSession, user: User, team_id: uuid.UUID
 ) -> list[MemberOut]:
-    """Admins first, then Managers, then Members, each group by name. Needs `view_team`.
-
-    `is_current_user` marks the caller; `is_last_admin` is true for the only Admin of the team.
-    """
-    raise NotImplementedError
+    await _require_permission(session, user, team_id, Permission.view_team)
+    repo = AbstractTeamMemberRepo.get_instance()
+    rows = await repo.list_members(session, team_id)
+    admin_count = await repo.count_admins(session, team_id)
+    return [_member_view(row, user.id, admin_count) for row in rows]
 
 
 async def change_role(
     session: AsyncSession, user: User, team_id: uuid.UUID, member_id: uuid.UUID, role: Role
 ) -> MemberOut:
-    """Gives `member_id` the role `role`. Needs `manage_roles`.
+    await _require_permission(session, user, team_id, Permission.manage_roles)
+    repo = AbstractTeamMemberRepo.get_instance()
+    target = await repo.get(session, team_id, member_id)
+    if target is None:
+        raise not_found(ErrorCode.NOT_FOUND, "Member not found.")
 
-    The role the person already has is a no-op that answers the current member. Errors:
-    NOT_FOUND (404) when `member_id` is not in the team; LAST_ADMIN (409) when it would leave
-    the team without an Admin.
-    """
-    raise NotImplementedError
+    if target.role == Role.admin.value and role != Role.admin:
+        if await repo.count_admins(session, team_id) <= 1:
+            raise AppError(ErrorCode.LAST_ADMIN, 409, "A team must keep at least one Admin.")
+
+    if target.role != role.value:
+        try:
+            await repo.set_role(session, target, role)
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
+
+    rows = await repo.list_members(session, team_id)
+    admin_count = await repo.count_admins(session, team_id)
+    for row in rows:
+        if row.user_id == member_id:
+            return _member_view(row, user.id, admin_count)
+    raise not_found(ErrorCode.NOT_FOUND, "Member not found.")
 
 
 async def remove_member(
     session: AsyncSession, user: User, team_id: uuid.UUID, member_id: uuid.UUID
 ) -> None:
-    """Removes the membership only: the person's tasks and alerts are untouched. Needs
-    `manage_members`.
+    await _require_permission(session, user, team_id, Permission.manage_members)
+    if member_id == user.id:
+        raise forbidden(message="You cannot remove yourself from this team.")
 
-    Errors: FORBIDDEN (403) when `member_id` is the caller (there is no "leave team" in v1);
-    NOT_FOUND (404) when `member_id` is not in the team; LAST_ADMIN (409) for the last Admin.
-    """
-    raise NotImplementedError
+    repo = AbstractTeamMemberRepo.get_instance()
+    target = await repo.get(session, team_id, member_id)
+    if target is None:
+        raise not_found(ErrorCode.NOT_FOUND, "Member not found.")
+    if target.role == Role.admin.value and await repo.count_admins(session, team_id) <= 1:
+        raise AppError(ErrorCode.LAST_ADMIN, 409, "A team must keep at least one Admin.")
+
+    try:
+        await repo.remove(session, target)
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
