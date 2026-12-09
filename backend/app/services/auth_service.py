@@ -63,7 +63,7 @@ def _user_out(user: User, consent: Consent | None) -> UserOut:
         full_name=user.full_name,
         language=Language(user.language),
         consent=(
-            ConsentOut(policy_version=consent.policy_version, accepted_at=consent.accepted_at)
+            ConsentOut(policy_version=consent.policy_version, accepted_at=consent.agreed_at)
             if consent
             else None
         ),

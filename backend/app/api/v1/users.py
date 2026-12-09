@@ -17,7 +17,7 @@ def _out(user: User, consent: Consent | None) -> UserOut:
         full_name=user.full_name,
         language=user.language,
         consent=(
-            ConsentOut(policy_version=consent.policy_version, accepted_at=consent.accepted_at)
+            ConsentOut(policy_version=consent.policy_version, accepted_at=consent.agreed_at)
             if consent
             else None
         ),
@@ -49,7 +49,7 @@ async def update_language(body: LanguageUpdate, user: CurrentUser, session: DbSe
 async def give_consent(body: ConsentCreate, user: CurrentUser, session: DbSession) -> ConsentOut:
     """Privacy consent (screen 054)."""
     consent = await user_service.record_consent(session, user, body.policy_version)
-    return ConsentOut(policy_version=consent.policy_version, accepted_at=consent.accepted_at)
+    return ConsentOut(policy_version=consent.policy_version, accepted_at=consent.agreed_at)
 
 
 @router.get("/policy-version")

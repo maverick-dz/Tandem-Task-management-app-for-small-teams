@@ -47,7 +47,7 @@ class TeamMemberTable(DBBaseTable[TeamMember]):
     async def count(
         self, session: AsyncSession, team_id: uuid.UUID, *, role: Role | None = None
     ) -> int:
-        statement = select(func.count(TeamMember.id)).where(TeamMember.team_id == team_id)
+        statement = select(func.count(TeamMember.user_id)).where(TeamMember.team_id == team_id)
         if role is not None:
             statement = statement.where(TeamMember.role == role.value)
         return int(await session.scalar(statement) or 0)

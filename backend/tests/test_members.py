@@ -77,7 +77,7 @@ async def test_remove_member_protects_self_and_keeps_tasks_alerts(
     omar = await make_user(session, "Omar")
     team = await make_team(session, [(sara, "admin"), (lina, "admin"), (omar, "member")])
     task = await make_task(session, team, omar)
-    alert = Notification(user_id=omar.id, type="assigned", payload={"task_id": str(task.id)})
+    alert = Notification(user_id=omar.id, type="task_assigned", task_id=task.id)
     session.add(alert)
     await session.commit()
 

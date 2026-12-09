@@ -12,9 +12,11 @@ router = APIRouter(prefix="/notifications/device-tokens", tags=["notifications"]
 @router.put("", status_code=status.HTTP_204_NO_CONTENT)
 async def register_token(body: DeviceTokenIn, user: CurrentUser, session: DbSession) -> Response:
     """Called by the app after sign-in and whenever Firebase rotates the token."""
-    row = await session.scalar(select(DeviceToken).where(DeviceToken.token == body.token))
+    row = await session.scalar(select(DeviceToken).where(DeviceToken.push_token == body.token))
     if row is None:
-        session.add(DeviceToken(user_id=user.id, token=body.token, platform=body.platform.value))
+        session.add(
+            DeviceToken(user_id=user.id, push_token=body.token, platform=body.platform.value)
+        )
     else:  # the phone changed owner or the app was reinstalled
         row.user_id = user.id
         row.platform = body.platform.value
@@ -28,7 +30,9 @@ async def unregister_token(
 ) -> Response:
     """Called on sign out, so the next owner of the phone gets nothing meant for you."""
     await session.execute(
-        delete(DeviceToken).where(DeviceToken.token == body.token, DeviceToken.user_id == user.id)
+        delete(DeviceToken).where(
+            DeviceToken.push_token == body.token, DeviceToken.user_id == user.id
+        )
     )
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

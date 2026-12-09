@@ -54,9 +54,10 @@ class AbstractTaskRepo(ABC):
         notes: str,
         deadline: datetime,
         reminder_offset: ReminderOffset,
+        owner_id: uuid.UUID,
         created_by: uuid.UUID,
     ) -> Task:
-        """Adds the task as `todo`, version 1. The service sets the reminder times
+        """Adds the task as `todo`, version 1. The service resets reminder flags
         (`reset_reminders`) and adds the assignee."""
 
     @abstractmethod
@@ -69,6 +70,7 @@ class AbstractTaskRepo(ABC):
         notes: str,
         deadline: datetime,
         reminder_offset: ReminderOffset,
+        owner_id: uuid.UUID | None = None,
     ) -> Task:
         """Changes the fields and adds 1 to `version`."""
 

@@ -14,7 +14,7 @@ async def test_feedback_is_stored_with_its_author(client, session):
     assert response.status_code == 201
     row = await session.scalar(select(Feedback))
     assert row.user_id == sara.id
-    assert row.kind == "idea"
+    assert row.category == "idea"
     assert row.message == "A calendar view would help."  # trimmed
 
 

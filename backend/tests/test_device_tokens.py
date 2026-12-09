@@ -56,7 +56,7 @@ async def test_sign_out_removes_only_your_own_token(client, session):
 
 async def test_invalid_platform_or_token_is_rejected(client, session):
     sara = await make_user(session)
-    for body in ({"token": TOKEN, "platform": "web"}, {"token": "short", "platform": "ios"}):
+    for body in ({"token": TOKEN, "platform": "desktop"}, {"token": "short", "platform": "ios"}):
         response = await client.put(
             "/api/v1/notifications/device-tokens", json=body, headers=auth(sara)
         )

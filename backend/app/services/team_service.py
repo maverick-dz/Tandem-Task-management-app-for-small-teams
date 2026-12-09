@@ -39,7 +39,7 @@ async def create_team(
     teams = AbstractTeamRepo.get_instance()
     members = AbstractTeamMemberRepo.get_instance()
     try:
-        team = await teams.create(session, name=name, purpose=purpose)
+        team = await teams.create(session, name=name, purpose=purpose, created_by=user.id)
         await members.add(session, team_id=team.id, user_id=user.id, role=Role.admin)
         row = await teams.get_for_user(session, user.id, team.id)
         if row is None:  # defensive: the just-created Admin must be able to read their team

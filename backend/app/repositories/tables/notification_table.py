@@ -4,6 +4,7 @@ import uuid
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.enums import NOTIFICATION_API_TYPE, NotificationKind, NotificationType
 from app.models.notification import Notification
 from app.models.task import Task
 from app.models.team import Team
@@ -38,24 +39,9 @@ class NotificationTable(DBBaseTable[Notification]):
     async def rows_for_user(self, session: AsyncSession, user_id: uuid.UUID) -> list[AlertRow]:
         """Newest-first Alerts projections. References to deleted rows become null."""
         notifications = await self.list_for_user(session, user_id)
-        task_ids = {
-            parsed
-            for notification in notifications
-            if (parsed := self._payload_uuid((notification.payload or {}).get("task_id")))
-            is not None
-        }
-        actor_ids = {
-            parsed
-            for notification in notifications
-            if (parsed := self._payload_uuid((notification.payload or {}).get("actor_id")))
-            is not None
-        }
-        explicit_team_ids = {
-            parsed
-            for notification in notifications
-            if (parsed := self._payload_uuid((notification.payload or {}).get("team_id")))
-            is not None
-        }
+        task_ids = {n.task_id for n in notifications if n.task_id is not None}
+        actor_ids = {n.actor_id for n in notifications if n.actor_id is not None}
+        explicit_team_ids = {n.team_id for n in notifications if n.team_id is not None}
 
         tasks = {}
         if task_ids:
@@ -84,14 +70,10 @@ class NotificationTable(DBBaseTable[Notification]):
 
         result: list[AlertRow] = []
         for notification in notifications:
-            payload = notification.payload or {}
-            task_id = self._payload_uuid(payload.get("task_id"))
-            actor_id = self._payload_uuid(payload.get("actor_id"))
-            explicit_team_id = self._payload_uuid(payload.get("team_id"))
-            task = tasks.get(task_id) if task_id else None
-            resolved_team_id = explicit_team_id or (task.team_id if task else None)
+            task = tasks.get(notification.task_id) if notification.task_id else None
+            resolved_team_id = notification.team_id or (task.team_id if task else None)
             team = teams.get(resolved_team_id) if resolved_team_id else None
-            actor = users.get(actor_id) if actor_id else None
+            actor = users.get(notification.actor_id) if notification.actor_id else None
             result.append(
                 AlertRow(
                     notification=notification,
@@ -136,8 +118,23 @@ class NotificationTable(DBBaseTable[Notification]):
         self, session: AsyncSession, user_ids: list[uuid.UUID], kind: str, payload: dict
     ) -> None:
         """Insert one alert per distinct recipient; the service owns the commit."""
+        try:
+            api_type = NOTIFICATION_API_TYPE[NotificationKind(kind)].value
+        except ValueError:
+            api_type = NotificationType(kind).value
+        team_id = self._payload_uuid((payload or {}).get("team_id"))
+        task_id = self._payload_uuid((payload or {}).get("task_id"))
+        actor_id = self._payload_uuid((payload or {}).get("actor_id"))
         for user_id in dict.fromkeys(user_ids):
-            session.add(Notification(user_id=user_id, type=kind, payload=dict(payload)))
+            session.add(
+                Notification(
+                    user_id=user_id,
+                    type=api_type,
+                    team_id=team_id,
+                    task_id=task_id,
+                    actor_id=actor_id,
+                )
+            )
         await session.flush()
 
     async def delete_for_user(self, session: AsyncSession, user_id: uuid.UUID) -> None:

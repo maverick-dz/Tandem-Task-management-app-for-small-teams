@@ -140,13 +140,13 @@ async def test_create_task_by_manager_and_admin_notifies_assignee(client, sessio
     assert body["reminder_offset"] == "one_day_before"
 
     db_task = await session.get(Task, uuid.UUID(body["id"]))
-    assert db_task.reminder_at is not None
+    assert db_task.reminder == "one_day_before"
 
     alerts = (await session.scalars(select(Notification))).all()
     assert len(alerts) == 1
     assert alerts[0].user_id == omar.id
-    assert alerts[0].type == "assigned"
-    assert alerts[0].payload == {"task_id": body["id"]}
+    assert alerts[0].type == "task_assigned"
+    assert str(alerts[0].task_id) == body["id"]
     assert len(push.calls) == 1
     assert push.calls[0]["tokens"] == ["tok-omar"]
 
@@ -213,7 +213,7 @@ async def test_create_task_permissions_and_validation(client, session):
     )
     assert past_rem.status_code == 201
     db_task = await session.get(Task, uuid.UUID(past_rem.json()["id"]))
-    assert db_task.reminder_at is None
+    assert db_task.reminder == "one_day_before"
 
 
 async def test_read_task_detail_and_deleted(client, session):
@@ -272,7 +272,7 @@ async def test_update_task_bumps_version_resets_reminders_and_notifies_new_assig
     assert push.calls == []
 
     await session.refresh(task)
-    assert task.reminder_at is not None
+    assert task.reminder == "one_day_before"
     assert task.reminder_sent_at is None
     assert task.overdue_notified_at is None
 

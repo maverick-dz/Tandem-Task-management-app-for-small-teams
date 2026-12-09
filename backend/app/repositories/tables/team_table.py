@@ -15,7 +15,13 @@ class TeamTable(DBBaseTable[Team]):
     model = Team
 
     async def find_by_invite_code(self, session: AsyncSession, code: str) -> Team | None:
-        return await session.scalar(select(Team).where(Team.invite_code == code))
+        return await session.scalar(
+            select(Team).where(
+                Team.invite_code == code,
+                Team.deleted_at.is_(None),
+                Team.archived_at.is_(None),
+            )
+        )
 
     async def invite_code_exists(self, session: AsyncSession, code: str) -> bool:
         return (await session.scalar(select(Team.id).where(Team.invite_code == code))) is not None
@@ -23,7 +29,7 @@ class TeamTable(DBBaseTable[Team]):
     @staticmethod
     def _team_rows_statement(user_id: uuid.UUID, team_id: uuid.UUID | None = None):
         member_count = (
-            select(func.count(TeamMember.id))
+            select(func.count(TeamMember.user_id))
             .where(TeamMember.team_id == Team.id)
             .correlate(Team)
             .scalar_subquery()
@@ -31,7 +37,11 @@ class TeamTable(DBBaseTable[Team]):
         statement = (
             select(Team, TeamMember.role, TeamMember.joined_at, member_count)
             .join(TeamMember, TeamMember.team_id == Team.id)
-            .where(TeamMember.user_id == user_id)
+            .where(
+                TeamMember.user_id == user_id,
+                Team.deleted_at.is_(None),
+                Team.archived_at.is_(None),
+            )
             .order_by(TeamMember.joined_at.asc(), Team.id.asc())
         )
         if team_id is not None:

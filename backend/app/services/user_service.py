@@ -22,7 +22,7 @@ async def latest_consent(session: AsyncSession, user_id: uuid.UUID) -> Consent |
     return await session.scalar(
         select(Consent)
         .where(Consent.user_id == user_id)
-        .order_by(Consent.accepted_at.desc())
+        .order_by(Consent.agreed_at.desc())
         .limit(1)
     )
 
@@ -116,7 +116,6 @@ async def delete_account(session: AsyncSession, user: User) -> None:
     await session.execute(delete(Notification).where(Notification.user_id == user.id))
     await session.execute(delete(Consent).where(Consent.user_id == user.id))
     await session.execute(delete(Feedback).where(Feedback.user_id == user.id))
-    await session.execute(update(Task).where(Task.created_by == user.id).values(created_by=None))
 
     user.email = f"deleted-{user.id}@deleted.invalid"
     user.full_name = "Deleted user"

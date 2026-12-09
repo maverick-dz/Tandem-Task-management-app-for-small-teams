@@ -97,7 +97,7 @@ async def test_finishing_a_task_tells_the_leaders_but_not_the_person_who_did_it(
     await _status(client, task, sara, "done")
     alerts = (await session.scalars(select(Notification))).all()
     assert {a.user_id for a in alerts} == {lina.id}
-    assert alerts[0].type == "task_done" and "title" not in alerts[0].payload
+    assert alerts[0].type == "task_completed" and alerts[0].task_id == task.id
 
 
 async def test_overdue_and_due_tomorrow_are_flagged_with_a_label_flag(client, session):

@@ -33,15 +33,15 @@ async def test_an_alert_row_is_created_for_the_alerts_screen(session, push):
     task = await make_task(session, team, omar)
     await notify_task_assignees(task.id, "assigned")  # no device token at all
     alert = await session.scalar(select(Notification))
-    assert alert.user_id == omar.id and alert.type == "assigned"
-    assert alert.payload == {"task_id": str(task.id)}
+    assert alert.user_id == omar.id and alert.type == "task_assigned"
+    assert alert.task_id == task.id
     assert push.calls == []
 
 
 async def test_each_person_gets_the_text_in_their_own_language(session, push):
     sara = await make_user(session, "Sara", language="ar")
     omar = await make_user(session, "Omar", language="fr")
-    yacine = await make_user(session, "Yacine", language="xx")  # unknown: falls back to English
+    yacine = await make_user(session, "Yacine", language="device")  # device: falls back to English
     team = await make_team(session, [(sara, "member"), (omar, "member"), (yacine, "member")])
     task = await make_task(session, team, sara)
     from app.models.task_assignee import TaskAssignee
@@ -107,7 +107,7 @@ async def test_tokens_that_firebase_rejects_are_forgotten(session, push):
 
     await notify_task_assignees(task.id, "assigned")
 
-    left = set(await session.scalars(select(DeviceToken.token)))
+    left = set(await session.scalars(select(DeviceToken.push_token)))
     assert left == {"tok-good"}
 
 

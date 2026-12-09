@@ -35,11 +35,6 @@ def compute_reminder_at(deadline: datetime | None, offset: str | None) -> dateti
 
 def reset_reminders(task) -> None:
     """Call whenever the deadline or the reminder offset is set or changed."""
-    reminder_at = compute_reminder_at(task.deadline, task.reminder_offset)
-    # A reminder time already in the past would fire instantly, so skip it.
-    if reminder_at and reminder_at <= datetime.now(UTC):
-        reminder_at = None
-    task.reminder_at = reminder_at
     task.reminder_sent_at = None
     task.overdue_notified_at = None
 
@@ -68,7 +63,7 @@ def task_view(row: TaskRow, now: datetime) -> TaskOut:
         created_by_id=created_by_id,
         created_by_name=row.created_by_name,
         deadline=task.deadline,
-        reminder_offset=ReminderOffset(task.reminder_offset) if task.reminder_offset else None,
+        reminder_offset=ReminderOffset(task.reminder) if task.reminder else None,
         status=TaskStatus(task.status),
         created_at=task.created_at,
         completed_at=task.completed_at,
@@ -166,6 +161,7 @@ async def create_task(
         notes=body.notes,
         deadline=body.deadline.astimezone(UTC),
         reminder_offset=body.reminder_offset,
+        owner_id=body.assignee_id,
         created_by=user.id,
     )
     reset_reminders(task)
@@ -212,6 +208,7 @@ async def update_task(
         notes=body.notes,
         deadline=body.deadline.astimezone(UTC),
         reminder_offset=body.reminder_offset,
+        owner_id=body.assignee_id,
     )
     reset_reminders(task)
 

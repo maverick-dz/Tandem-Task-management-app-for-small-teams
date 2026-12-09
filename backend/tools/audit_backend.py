@@ -35,7 +35,7 @@ from app.models.password_reset_token import PasswordResetToken
 from app.models.user import User
 from app.services.auth_service import set_reset_sender
 
-INVITE_ALPHABET = set("23456789ABCDEFGHJKMNPQRSTUVWXYZ")
+INVITE_ALPHABET = set("23456789ABCDEFGHJKLMNPQRSTUVWXYZ")
 
 
 class CaptureResetSender:

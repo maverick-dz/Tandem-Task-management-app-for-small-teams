@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import session as db_session
 from app.core.errors import ErrorCode, not_found
 from app.models.device_token import DeviceToken
-from app.models.enums import NOTIFICATION_API_TYPE, NotificationKind
+from app.models.enums import NOTIFICATION_API_TYPE, NotificationKind, NotificationType
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
 from app.models.user import User
@@ -81,16 +81,20 @@ async def _notify(task_id: uuid.UUID, kind: str, *, include_leaders: bool) -> No
         await create_alerts(session, user_ids, kind, {"task_id": str(task_id)})
         rows = (
             await session.execute(
-                select(DeviceToken.token, User.language)
+                select(DeviceToken.push_token, User.language)
                 .join(User, User.id == DeviceToken.user_id)
-                .where(DeviceToken.user_id.in_(user_ids))
+                .where(
+                    DeviceToken.user_id.in_(user_ids),
+                    DeviceToken.push_token.is_not(None),
+                )
             )
         ).all()
         await session.commit()
 
     by_language: dict[str, list[str]] = {}
     for token, language in rows:
-        by_language.setdefault(language, []).append(token)
+        if token:
+            by_language.setdefault(language, []).append(token)
 
     invalid: list[str] = []
     for language, tokens in by_language.items():
@@ -101,7 +105,7 @@ async def _notify(task_id: uuid.UUID, kind: str, *, include_leaders: bool) -> No
 
     if invalid:
         async with db_session.SessionLocal() as session:
-            await session.execute(delete(DeviceToken).where(DeviceToken.token.in_(invalid)))
+            await session.execute(delete(DeviceToken).where(DeviceToken.push_token.in_(invalid)))
             await session.commit()
 
 
@@ -122,11 +126,14 @@ async def list_alerts(session: AsyncSession, user: User) -> list[AlertOut]:
     result: list[AlertOut] = []
     for row in rows:
         notification = row.notification
-        kind = NotificationKind(notification.type)
+        try:
+            api_type = NotificationType(notification.type)
+        except ValueError:
+            api_type = NOTIFICATION_API_TYPE[NotificationKind(notification.type)]
         result.append(
             AlertOut(
                 id=notification.id,
-                type=NOTIFICATION_API_TYPE[kind],
+                type=api_type,
                 created_at=notification.created_at,
                 read_at=notification.read_at,
                 team_id=row.team_id,
