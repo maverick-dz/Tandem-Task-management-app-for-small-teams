@@ -887,22 +887,23 @@ void main() {
   });
 
   group('dependencies', () {
-    test('the default repository is TeamCachedRepo and mockControls selects mock', () async {
-      final defaultDeps = AppDependencies();
-      addTearDown(defaultDeps.dispose);
-      expect(defaultDeps.teamRepository, isA<TeamCachedRepo>());
+    test(
+      'the default repository is TeamCachedRepo and mockControls selects mock',
+      () async {
+        final defaultDeps = AppDependencies();
+        addTearDown(defaultDeps.dispose);
+        expect(defaultDeps.teamRepository, isA<TeamCachedRepo>());
 
-      final deps = AppDependencies(
-        mockControls: MockControls.instant(),
-      );
-      addTearDown(deps.dispose);
-      final repository = deps.teamRepository;
-      expect(repository, isA<MockTeamRepository>());
-      final aminaId = deps.mockStore
-          .findUserByEmail('amina@tandem.example')!
-          .id;
-      final teams = await repository.listMyTeams(userId: aminaId);
-      expect(teams, hasLength(4));
-    });
+        final deps = AppDependencies(mockControls: MockControls.instant());
+        addTearDown(deps.dispose);
+        final repository = deps.teamRepository;
+        expect(repository, isA<MockTeamRepository>());
+        final aminaId = deps.mockStore
+            .findUserByEmail('amina@tandem.example')!
+            .id;
+        final teams = await repository.listMyTeams(userId: aminaId);
+        expect(teams, hasLength(4));
+      },
+    );
   });
 }

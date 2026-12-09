@@ -358,22 +358,23 @@ void main() {
   });
 
   group('dependencies', () {
-    test('the default repository is AuthCachedRepo and mockControls selects mock', () async {
-      final defaultDeps = AppDependencies();
-      addTearDown(defaultDeps.dispose);
-      expect(defaultDeps.authRepository, isA<AuthCachedRepo>());
+    test(
+      'the default repository is AuthCachedRepo and mockControls selects mock',
+      () async {
+        final defaultDeps = AppDependencies();
+        addTearDown(defaultDeps.dispose);
+        expect(defaultDeps.authRepository, isA<AuthCachedRepo>());
 
-      final deps = AppDependencies(
-        mockControls: MockControls.instant(),
-      );
-      addTearDown(deps.dispose);
-      final repository = deps.authRepository;
-      expect(repository, isA<MockAuthRepository>());
-      final user = await repository.signIn(
-        email: 'amina@tandem.example',
-        password: demoPassword,
-      );
-      expect(user.fullName, 'Amina');
-    });
+        final deps = AppDependencies(mockControls: MockControls.instant());
+        addTearDown(deps.dispose);
+        final repository = deps.authRepository;
+        expect(repository, isA<MockAuthRepository>());
+        final user = await repository.signIn(
+          email: 'amina@tandem.example',
+          password: demoPassword,
+        );
+        expect(user.fullName, 'Amina');
+      },
+    );
   });
 }

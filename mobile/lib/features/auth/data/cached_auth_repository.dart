@@ -92,18 +92,18 @@ class AuthCachedRepo implements AuthRepository {
   @override
   Future<void> requestPasswordReset(String email) =>
       AppConfig.useMockPasswordReset
-          ? _mockReset.requestPasswordReset(email)
-          : _api.requestPasswordReset(email);
+      ? _mockReset.requestPasswordReset(email)
+      : _api.requestPasswordReset(email);
 
   @override
   Future<ResetStatus> resetStatus({String? token}) =>
       AppConfig.useMockPasswordReset
-          ? _mockReset.resetStatus(token: token)
-          : _api.resetStatus(token: token);
+      ? _mockReset.resetStatus(token: token)
+      : _api.resetStatus(token: token);
 
   @override
   Future<void> completePasswordReset(String newPassword, {String? token}) =>
       AppConfig.useMockPasswordReset
-          ? _mockReset.completePasswordReset(newPassword, token: token)
-          : _api.completePasswordReset(newPassword, token: token);
+      ? _mockReset.completePasswordReset(newPassword, token: token)
+      : _api.completePasswordReset(newPassword, token: token);
 }
