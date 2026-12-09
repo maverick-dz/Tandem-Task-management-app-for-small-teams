@@ -8,6 +8,7 @@ import 'package:tandem/core/mock/mock_errors.dart';
 import 'package:tandem/core/mock/mock_ids.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/features/auth/data/cached_auth_repository.dart';
 import 'package:tandem/features/auth/data/mock_auth_repository.dart';
 import 'package:tandem/features/auth/data/models/reset_status.dart';
 
@@ -357,14 +358,17 @@ void main() {
   });
 
   group('dependencies', () {
-    test('the default repository is the mock on the demo store', () async {
-      final deps = AppDependencies();
+    test('the default repository is AuthCachedRepo and mockControls selects mock', () async {
+      final defaultDeps = AppDependencies();
+      addTearDown(defaultDeps.dispose);
+      expect(defaultDeps.authRepository, isA<AuthCachedRepo>());
+
+      final deps = AppDependencies(
+        mockControls: MockControls.instant(),
+      );
       addTearDown(deps.dispose);
       final repository = deps.authRepository;
       expect(repository, isA<MockAuthRepository>());
-      deps.mockControls
-        ..latency = Duration.zero
-        ..failNetwork = false;
       final user = await repository.signIn(
         email: 'amina@tandem.example',
         password: demoPassword,

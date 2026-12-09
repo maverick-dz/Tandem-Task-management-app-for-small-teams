@@ -8,6 +8,10 @@ class AppConfig {
 
   static const bool useMockAuth = bool.fromEnvironment(
     'USE_MOCK_AUTH',
+    defaultValue: false,
+  );
+  static const bool useMockPasswordReset = bool.fromEnvironment(
+    'USE_MOCK_PASSWORD_RESET',
     defaultValue: true,
   );
   static const bool useMockTeams = bool.fromEnvironment(

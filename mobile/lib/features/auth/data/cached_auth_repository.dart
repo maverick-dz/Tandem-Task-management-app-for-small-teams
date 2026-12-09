@@ -1,22 +1,34 @@
+import 'package:tandem/core/config/app_config.dart';
 import 'package:tandem/core/data/dto/user_dto.dart';
 import 'package:tandem/core/database/local_database.dart';
 import 'package:tandem/core/database/tables/profile_local_table.dart';
+import 'package:tandem/core/mock/mock_controls.dart';
+import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/current_user.dart';
 import 'package:tandem/features/auth/data/api_auth_repository.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
+import 'package:tandem/features/auth/data/mock_auth_repository.dart';
 import 'package:tandem/features/auth/data/models/reset_status.dart';
 
 /// Cached [AuthRepository] composing [AuthApiRepo] and local SQLite cleanup.
 class AuthCachedRepo implements AuthRepository {
   AuthCachedRepo({
     AuthApiRepo? api,
+    MockAuthRepository? mockReset,
     ProfileLocalTable? profileTable,
     LocalDatabase? database,
   }) : _api = api ?? AuthApiRepo(),
+       _mockReset =
+           mockReset ??
+           MockAuthRepository(
+             store: MockStore.shared(),
+             controls: MockControls.fromEnvironment(),
+           ),
        _profileTable = profileTable ?? ProfileLocalTable.getInstance(),
        _database = database ?? LocalDatabase.getInstance();
 
   final AuthApiRepo _api;
+  final MockAuthRepository _mockReset;
   final ProfileLocalTable _profileTable;
   final LocalDatabase _database;
 
@@ -79,13 +91,19 @@ class AuthCachedRepo implements AuthRepository {
 
   @override
   Future<void> requestPasswordReset(String email) =>
-      _api.requestPasswordReset(email);
+      AppConfig.useMockPasswordReset
+          ? _mockReset.requestPasswordReset(email)
+          : _api.requestPasswordReset(email);
 
   @override
   Future<ResetStatus> resetStatus({String? token}) =>
-      _api.resetStatus(token: token);
+      AppConfig.useMockPasswordReset
+          ? _mockReset.resetStatus(token: token)
+          : _api.resetStatus(token: token);
 
   @override
   Future<void> completePasswordReset(String newPassword, {String? token}) =>
-      _api.completePasswordReset(newPassword, token: token);
+      AppConfig.useMockPasswordReset
+          ? _mockReset.completePasswordReset(newPassword, token: token)
+          : _api.completePasswordReset(newPassword, token: token);
 }
