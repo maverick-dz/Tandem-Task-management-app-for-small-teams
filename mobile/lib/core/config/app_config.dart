@@ -16,7 +16,7 @@ class AppConfig {
   );
   static const bool useMockTeams = bool.fromEnvironment(
     'USE_MOCK_TEAMS',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockTasks = bool.fromEnvironment(
     'USE_MOCK_TASKS',
