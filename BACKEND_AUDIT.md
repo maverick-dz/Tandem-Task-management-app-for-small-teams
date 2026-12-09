@@ -38,6 +38,19 @@ All 34 contract endpoints (+ `/health`) are implemented and pass behavioural HTT
   - `NotificationKind` (DB): `assigned`, `due_soon`, `overdue`, `task_done`, `member_joined`, `weekly_summary`; `NotificationType` (API): `task_assigned`, `task_reminder`, `task_overdue`, `task_completed`, `member_joined`, `weekly_summary`.
   - `sessions` table: does not exist; JWT access tokens are stateless (`app/core/security.py`).
 
+## A2. Schema compatibility (Postgres)
+
+- **Target:** `ep-wispy-cloud-bakcl866-pooler.c-8.eu-central-1.aws.neon.tech` (Neon pooler endpoint, `neondb`)
+- **Date:** 2026-12-09
+- **Server version:** NOT RUN
+- **Safety check:** Stopped before running any query per Safety Rule 1 — `DATABASE_URL` in `backend/.env` points to `ep-wispy-cloud-bakcl866-pooler.c-8.eu-central-1.aws.neon.tech` (`neondb`), which is neither a local Postgres nor identifiable as a Neon *test branch* (and uses the `-pooler` host).
+- **Step 1 (Connectivity):** NOT RUN (stopped by Safety Rule 1).
+- **Step 2 (Schema comparison):** NOT RUN (stopped by Safety Rule 1).
+- **Step 3 (Query-level check):** NOT RUN (stopped by Safety Rule 1).
+- **Step 4 (Behaviour tests on Postgres):** NOT RUN (stopped by Safety Rule 1).
+
+SCHEMA VERDICT: NOT RUN
+
 ---
 
 ## A3. Endpoint Audit Table (via `backend/tools/audit_backend.py`)
