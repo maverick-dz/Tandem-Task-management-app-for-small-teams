@@ -28,11 +28,11 @@ class AppConfig {
   );
   static const bool useMockProfile = bool.fromEnvironment(
     'USE_MOCK_PROFILE',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockFeedback = bool.fromEnvironment(
     'USE_MOCK_FEEDBACK',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockBoard = bool.fromEnvironment(
     'USE_MOCK_BOARD',
