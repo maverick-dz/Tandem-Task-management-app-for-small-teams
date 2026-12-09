@@ -18,48 +18,28 @@ class NotificationDBRepo(AbstractNotificationRepo):
         self._table = NotificationTable.get_instance()
 
     async def list_alerts(self, session: AsyncSession, user_id: uuid.UUID) -> list[AlertRow]:
-        """Newest first, each joined with the team name and the actor name. The team comes
-        from `payload.team_id`, else from the task; a missing team, task or actor stays
-        null."""
-        raise NotImplementedError
+        return await self._table.rows_for_user(session, user_id)
 
     async def get_for_user(
-        self,
-        session: AsyncSession,
-        user_id: uuid.UUID,
-        notification_id: uuid.UUID,
+        self, session: AsyncSession, user_id: uuid.UUID, notification_id: uuid.UUID
     ) -> Notification | None:
-        """None for an unknown alert and for somebody else's alike."""
-        raise NotImplementedError
+        return await self._table.find_for_user(session, user_id, notification_id)
 
     async def mark_read(
-        self,
-        session: AsyncSession,
-        notification: Notification,
-        read_at: datetime,
+        self, session: AsyncSession, notification: Notification, read_at: datetime
     ) -> None:
-        """Idempotent: an alert that is already read keeps its first `read_at`."""
-        raise NotImplementedError
+        await self._table.mark_read(session, notification, read_at)
 
     async def mark_all_read(
-        self,
-        session: AsyncSession,
-        user_id: uuid.UUID,
-        read_at: datetime,
+        self, session: AsyncSession, user_id: uuid.UUID, read_at: datetime
     ) -> int:
-        """Marks every unread alert of the person as read."""
-        raise NotImplementedError
+        return await self._table.mark_all_read(session, user_id, read_at)
 
     async def create_many(
-        self,
-        session: AsyncSession,
-        user_ids: list[uuid.UUID],
-        kind: NotificationKind,
+        self, session: AsyncSession, user_ids: list[uuid.UUID], kind: NotificationKind,
         payload: dict[str, Any],
     ) -> None:
-        """One row per person (duplicates ignored), in the caller's transaction. No push."""
-        raise NotImplementedError
+        await self._table.create_many(session, user_ids, kind.value, payload)
 
     async def delete_for_user(self, session: AsyncSession, user_id: uuid.UUID) -> None:
-        """Account deletion."""
-        raise NotImplementedError
+        await self._table.delete_for_user(session, user_id)

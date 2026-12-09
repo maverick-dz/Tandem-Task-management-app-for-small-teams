@@ -1,39 +1,55 @@
 import uuid
 
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.team import Team
+from app.models.team_member import TeamMember
 from app.repositories.db_base_table import DBBaseTable
 from app.repositories.rows import TeamRow
 
 
 class TeamTable(DBBaseTable[Team]):
-    """The `teams` table.
-
-    Teams. The invite code is six characters of `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` and is
-    unique.
-    """
+    """The `teams` table and its team/member read projections."""
 
     model = Team
 
-    # Queries of this table beyond the common ones.
     async def find_by_invite_code(self, session: AsyncSession, code: str) -> Team | None:
-        """The team with this exact, already normalised code."""
-        raise NotImplementedError
+        return await session.scalar(select(Team).where(Team.invite_code == code))
 
     async def invite_code_exists(self, session: AsyncSession, code: str) -> bool:
-        """True when a team already uses the code."""
-        raise NotImplementedError
+        return (await session.scalar(select(Team.id).where(Team.invite_code == code))) is not None
+
+    @staticmethod
+    def _team_rows_statement(user_id: uuid.UUID, team_id: uuid.UUID | None = None):
+        member_count = (
+            select(func.count(TeamMember.id))
+            .where(TeamMember.team_id == Team.id)
+            .correlate(Team)
+            .scalar_subquery()
+        )
+        statement = (
+            select(Team, TeamMember.role, TeamMember.joined_at, member_count)
+            .join(TeamMember, TeamMember.team_id == Team.id)
+            .where(TeamMember.user_id == user_id)
+            .order_by(TeamMember.joined_at.asc(), Team.id.asc())
+        )
+        if team_id is not None:
+            statement = statement.where(Team.id == team_id)
+        return statement
 
     async def rows_for_user(self, session: AsyncSession, user_id: uuid.UUID) -> list[TeamRow]:
-        """The teams of the person with their role and member count, oldest membership first."""
-        raise NotImplementedError
+        rows = (await session.execute(self._team_rows_statement(user_id))).all()
+        return [
+            TeamRow(team=team, role=role, member_count=int(member_count), joined_at=joined_at)
+            for team, role, joined_at, member_count in rows
+        ]
 
     async def row_for_user(
-        self,
-        session: AsyncSession,
-        user_id: uuid.UUID,
-        team_id: uuid.UUID,
+        self, session: AsyncSession, user_id: uuid.UUID, team_id: uuid.UUID
     ) -> TeamRow | None:
-        """One of the person's teams; None when they are not a member."""
-        raise NotImplementedError
+        row = (await session.execute(self._team_rows_statement(user_id, team_id))).first()
+        if row is None:
+            return None
+        team, role, joined_at, member_count = row
+        return TeamRow(team=team, role=role, member_count=int(member_count), joined_at=joined_at)

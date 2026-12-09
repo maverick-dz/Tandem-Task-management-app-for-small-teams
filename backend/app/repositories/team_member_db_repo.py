@@ -16,63 +16,43 @@ class TeamMemberDBRepo(AbstractTeamMemberRepo):
         self._table = TeamMemberTable.get_instance()
 
     async def get(
-        self,
-        session: AsyncSession,
-        team_id: uuid.UUID,
-        user_id: uuid.UUID,
+        self, session: AsyncSession, team_id: uuid.UUID, user_id: uuid.UUID
     ) -> TeamMember | None:
-        """The caller's membership: None means "not in this team"."""
-        raise NotImplementedError
+        return await self._table.find(session, team_id, user_id)
 
     async def list_members(self, session: AsyncSession, team_id: uuid.UUID) -> list[MemberRow]:
-        """Admins first, then Managers, then Members, each group by name."""
-        raise NotImplementedError
+        return await self._table.rows_for_team(session, team_id)
 
     async def count_members(self, session: AsyncSession, team_id: uuid.UUID) -> int:
-        """Number of members."""
-        raise NotImplementedError
+        return await self._table.count(session, team_id)
 
     async def count_admins(self, session: AsyncSession, team_id: uuid.UUID) -> int:
-        """Number of Admins: the service refuses what would leave zero (LAST_ADMIN)."""
-        raise NotImplementedError
+        return await self._table.count(session, team_id, role=Role.admin)
 
     async def leaders(self, session: AsyncSession, team_id: uuid.UUID) -> list[uuid.UUID]:
-        """Admins and Managers: the people told about overdue and finished tasks."""
-        raise NotImplementedError
+        return await self._table.user_ids_with_roles(
+            session, team_id, [Role.admin, Role.manager]
+        )
 
     async def admins(self, session: AsyncSession, team_id: uuid.UUID) -> list[uuid.UUID]:
-        """The people told when somebody joins."""
-        raise NotImplementedError
+        return await self._table.user_ids_with_roles(session, team_id, [Role.admin])
 
     async def add(
-        self,
-        session: AsyncSession,
-        *,
-        team_id: uuid.UUID,
-        user_id: uuid.UUID,
-        role: Role,
+        self, session: AsyncSession, *, team_id: uuid.UUID, user_id: uuid.UUID, role: Role
     ) -> TeamMember:
-        """Adds the membership. A person already in the team is ALREADY_MEMBER (409): the
-        unique key decides."""
-        raise NotImplementedError
+        membership = TeamMember(team_id=team_id, user_id=user_id, role=role.value)
+        return await self._table.insert_record(session, membership)
 
     async def set_role(
-        self,
-        session: AsyncSession,
-        membership: TeamMember,
-        role: Role,
+        self, session: AsyncSession, membership: TeamMember, role: Role
     ) -> TeamMember:
-        """Changes the role."""
-        raise NotImplementedError
+        return await self._table.update_record(session, membership, {"role": role.value})
 
     async def remove(self, session: AsyncSession, membership: TeamMember) -> None:
-        """Removes the membership only: tasks and alerts are untouched."""
-        raise NotImplementedError
+        await self._table.delete_record(session, membership)
 
     async def admin_team_ids(self, session: AsyncSession, user_id: uuid.UUID) -> list[uuid.UUID]:
-        """Teams where the person is an Admin (account deletion checks them)."""
-        raise NotImplementedError
+        return await self._table.team_ids_where_role(session, user_id, Role.admin)
 
     async def delete_for_user(self, session: AsyncSession, user_id: uuid.UUID) -> None:
-        """Account deletion."""
-        raise NotImplementedError
+        await self._table.delete_for_user(session, user_id)
