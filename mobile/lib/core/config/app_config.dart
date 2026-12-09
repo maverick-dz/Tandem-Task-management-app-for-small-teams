@@ -24,7 +24,7 @@ class AppConfig {
   );
   static const bool useMockAlerts = bool.fromEnvironment(
     'USE_MOCK_ALERTS',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockProfile = bool.fromEnvironment(
     'USE_MOCK_PROFILE',
