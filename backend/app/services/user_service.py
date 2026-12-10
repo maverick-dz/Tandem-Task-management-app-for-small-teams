@@ -17,6 +17,7 @@ from app.models.team import Team
 from app.models.team_member import TeamMember
 from app.models.user import User
 
+from app.repositories.task_repo import AbstractTaskRepo 
 
 async def latest_consent(session: AsyncSession, user_id: uuid.UUID) -> Consent | None:
     return await session.scalar(
@@ -107,7 +108,23 @@ async def delete_account(session: AsyncSession, user: User) -> None:
             "Make another member an Admin before you leave.",
             detail={"team_ids": blocking},
         )
-
+        task_repo = AbstractTaskRepo.get_instance()
+    member_team_ids = list(
+        await session.scalars(select(TeamMember.team_id).where(TeamMember.user_id == user.id))
+    )
+    stuck = [
+        str(team_id)
+        for team_id in member_team_ids
+        if team_id not in empty_teams
+        and await task_repo.count_open_for_user(session, team_id, user.id)
+    ]
+    if stuck:
+        raise AppError(
+            ErrorCode.MEMBER_HAS_OPEN_TASKS,
+            409,
+            "Reassign your open tasks before deleting your account.",
+            detail={"team_ids": stuck},
+        )
     if empty_teams:
         await session.execute(delete(Team).where(Team.id.in_(empty_teams)))  # tasks cascade
     await session.execute(delete(TaskAssignee).where(TaskAssignee.user_id == user.id))

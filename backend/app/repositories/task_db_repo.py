@@ -78,3 +78,6 @@ class TaskDBRepo(AbstractTaskRepo):
     async def soft_delete(self, session: AsyncSession, task: Task, deleted_at: datetime) -> None:
         """Sets `deleted_at`. Assignees and alerts stay."""
         await self._table.update_record(session, task, {"deleted_at": deleted_at})
+    
+    async def count_open_for_user(self, session, team_id, user_id) -> int:
+        return await self._table.count_open_for_user(session, team_id, user_id)

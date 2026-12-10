@@ -8,7 +8,7 @@ from app.models.team_member import TeamMember
 from app.models.user import User
 from app.repositories.team_member_repo import AbstractTeamMemberRepo
 from app.schemas.members import MemberOut
-
+from app.repositories.task_repo import AbstractTaskRepo
 
 async def get_membership(
     session: AsyncSession, user_id: uuid.UUID, team_id: uuid.UUID
@@ -95,7 +95,16 @@ async def remove_member(
         raise not_found(ErrorCode.NOT_FOUND, "Member not found.")
     if target.role == Role.admin.value and await repo.count_admins(session, team_id) <= 1:
         raise AppError(ErrorCode.LAST_ADMIN, 409, "A team must keep at least one Admin.")
-
+    open_tasks = await AbstractTaskRepo.get_instance().count_open_for_user(
+        session, team_id, member_id
+    )
+    if open_tasks:
+        raise AppError(
+            ErrorCode.MEMBER_HAS_OPEN_TASKS,
+            409,
+            "Reassign this person's open tasks before removing them.",
+            detail={"open_tasks": open_tasks},
+        )
     try:
         await repo.remove(session, target)
         await session.commit()

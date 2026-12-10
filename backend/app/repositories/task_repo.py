@@ -77,3 +77,9 @@ class AbstractTaskRepo(ABC):
     @abstractmethod
     async def soft_delete(self, session: AsyncSession, task: Task, deleted_at: datetime) -> None:
         """Sets `deleted_at`. Assignees and alerts stay."""
+
+    @abstractmethod
+    async def count_open_for_user(
+        self, session: AsyncSession, team_id: uuid.UUID, user_id: uuid.UUID
+    ) -> int:
+        """Open tasks the person owns or is assigned to in the team."""
