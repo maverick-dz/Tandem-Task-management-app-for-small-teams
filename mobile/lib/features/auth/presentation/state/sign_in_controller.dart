@@ -67,6 +67,7 @@ class SignInCubit extends Cubit<SignInState> {
         password: password,
       );
       if (isClosed) return false;
+      _sessionCubit?.markSignedIn();
       _authCubit.signIn(user);
       await _settingsCubit.saveSignedInUser(user);
       if (isClosed) return false;
