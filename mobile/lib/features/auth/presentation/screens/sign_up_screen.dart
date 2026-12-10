@@ -16,6 +16,7 @@ import 'package:tandem/features/auth/presentation/widgets/auth_messages.dart';
 import 'package:tandem/features/auth/presentation/widgets/auth_page.dart';
 import 'package:tandem/features/auth/presentation/widgets/consent_checkbox.dart';
 import 'package:tandem/features/auth/presentation/widgets/password_field.dart';
+import 'package:tandem/core/network/session.dart';
 
 /// Screen 003: create an account. The email-taken error sits on the email
 /// field; every other failure is a banner.
@@ -30,9 +31,11 @@ class SignUpScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<SignUpCubit>(
       create: (context) => SignUpCubit(
+        // SignUpCubit in the other file
         repository: context.read<AuthRepository>(),
         authCubit: context.read<AuthCubit>(),
         settingsCubit: context.read<SettingsCubit>(),
+        sessionCubit: context.read<SessionCubit>(),
       ),
       child: const _SignUpView(),
     );

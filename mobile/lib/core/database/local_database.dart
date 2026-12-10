@@ -199,6 +199,30 @@ class LocalDatabase {
     });
   }
 
+  /// Deletes every cached row of every account in one transaction.
+  Future<void> clearAllAccountData() async {
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final table in accountTables) {
+        await txn.delete(table);
+      }
+    });
+  }
+
+  /// Deletes the cached rows of every account except [keepAccountId].
+  Future<void> clearAccountDataExcept(String keepAccountId) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final table in accountTables) {
+        await txn.delete(
+          table,
+          where: 'account_id <> ?',
+          whereArgs: <Object?>[keepAccountId],
+        );
+      }
+    });
+  }
+
   /// Closes the database connection if open.
   Future<void> close() async {
     final db = _db;

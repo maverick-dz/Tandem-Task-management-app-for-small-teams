@@ -53,6 +53,12 @@ class SessionCubit extends Cubit<SessionState>
     emit(const SessionState(restored: true, signedIn: true));
   }
 
+  /// The repository already stored the token. Only record that we are signed in.
+  void markSignedIn() {
+    if (isClosed) return;
+    emit(const SessionState(restored: true, signedIn: true));
+  }
+
   /// Unregisters the phone from push first, so the next owner of the phone gets
   /// nothing meant for you, then forgets the token.
   Future<void> signOut() async {

@@ -60,10 +60,7 @@ class AuthCachedRepo implements AuthRepository {
   }
 
   Future<void> _onSignedIn(CurrentUser user) async {
-    final previous = _lastAccountId;
-    if (previous != null && previous != user.id) {
-      await _database.clearAccountData(previous);
-    }
+    await _database.clearAccountDataExcept(user.id);
     _lastAccountId = user.id;
     await _profileTable.insert(
       ProfileLocalRecord(
@@ -82,11 +79,8 @@ class AuthCachedRepo implements AuthRepository {
   @override
   Future<void> signOut() async {
     await _api.signOut();
-    final accountId = _lastAccountId;
     _lastAccountId = null;
-    if (accountId != null) {
-      await _database.clearAccountData(accountId);
-    }
+    await _database.clearAllAccountData();
   }
 
   @override
