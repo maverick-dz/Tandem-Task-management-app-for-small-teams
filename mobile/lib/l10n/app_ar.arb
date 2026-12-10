@@ -344,5 +344,9 @@
   "teams_youBadge": "أنت",
     "errors_memberHasOpenTasks": "لا تزال هناك مهام مفتوحة تحتاج إلى إعادة إسناد. افعل ذلك أولًا ثم حاول مرة أخرى.",
   "errors_conflict": "إحدى قواعد الفريق تمنع هذا التغيير. حدّث الصفحة وحاول مرة أخرى.",
-  "settings_deleteAccountDone": "تم حذف حسابك."
+  "settings_deleteAccountDone": "تم حذف حسابك.",
+  "settings_currentPasswordLabel":"كلمة المرور الحالية",
+  "settings_currentPasswordWrong":"هذه ليست كلمة مرورك الحالية.",
+  "settings_newPasswordSame":"اختر كلمة مرور مختلفة عن الحالية.",
+  "settings_changePasswordDone":"تم تغيير كلمة مرورك."
 }

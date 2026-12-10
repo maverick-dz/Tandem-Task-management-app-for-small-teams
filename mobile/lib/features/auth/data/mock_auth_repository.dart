@@ -116,4 +116,12 @@ class MockAuthRepository implements AuthRepository {
     fullName: user.fullName,
     language: user.language,
   );
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _controls.simulate();
+  }
 }

@@ -111,4 +111,17 @@ class AuthApiRepo implements AuthRepository {
           },
         ),
       );
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => guardApi(
+    () => _dio.put<void>(
+      '/users/me/password',
+      data: <String, dynamic>{
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      },
+    ),
+  );
 }

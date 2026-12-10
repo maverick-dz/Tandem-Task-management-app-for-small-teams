@@ -2169,6 +2169,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You'**
   String get teams_youBadge;
+
+  /// No description provided for @settings_currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get settings_currentPasswordLabel;
+
+  /// No description provided for @settings_currentPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not your current password.'**
+  String get settings_currentPasswordWrong;
+
+  /// No description provided for @settings_newPasswordSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from the current one.'**
+  String get settings_newPasswordSame;
+
+  /// No description provided for @settings_changePasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed.'**
+  String get settings_changePasswordDone;
 }
 
 class _AppLocalizationsDelegate

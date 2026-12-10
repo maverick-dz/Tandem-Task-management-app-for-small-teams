@@ -344,5 +344,9 @@
   "teams_youBadge": "Vous",
   "errors_memberHasOpenTasks": "Il reste des tâches ouvertes à réassigner. Faites-le d'abord, puis réessayez.",
   "errors_conflict": "Une règle de l'équipe empêche ce changement. Actualisez et réessayez.",
-  "settings_deleteAccountDone": "Votre compte a été supprimé."
+  "settings_deleteAccountDone": "Votre compte a été supprimé.",
+  "settings_currentPasswordLabel":"Mot de passe actuel",
+  "settings_currentPasswordWrong":"Ce n'est pas votre mot de passe actuel.",
+  "settings_newPasswordSame":"Choisissez un mot de passe différent de l'actuel.",
+  "settings_changePasswordDone":"Votre mot de passe a été modifié."
 }

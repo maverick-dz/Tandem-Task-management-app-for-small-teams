@@ -107,4 +107,13 @@ class AuthCachedRepo implements AuthRepository {
       AppConfig.useMockPasswordReset
       ? _mockReset.completePasswordReset(newPassword, token: token)
       : _api.completePasswordReset(newPassword, token: token);
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _api.changePassword(
+    currentPassword: currentPassword,
+    newPassword: newPassword,
+  );
 }

@@ -37,6 +37,7 @@ import 'package:tandem/features/teams/presentation/screens/team_gate_screen.dart
 import 'package:tandem/features/teams/presentation/screens/team_settings_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_setup_screen.dart';
 import 'package:tandem/features/teams/presentation/screens/team_switcher_screen.dart';
+import 'package:tandem/features/settings/presentation/screens/change_password_screen.dart';
 
 typedef _PatternRouteBuilder = Widget Function(
   BuildContext context,
@@ -173,9 +174,7 @@ class AppRouter {
       RouteNames.alerts => (_) => const AlertsScreen(),
       RouteNames.profileSettings => (_) => const ProfileSettingsScreen(),
       RouteNames.newTask => (_) => const TaskFormScreen(),
-      RouteNames.changePassword => (_) => const _Placeholder(
-        path: RouteNames.changePassword,
-      ),
+      RouteNames.changePassword => (_) => const ChangePasswordScreen(),
       RouteNames.home => (context) => AppShell(
         location: resolved,
         child: homeBuilder?.call(context) ?? const TeamDashboardScreen(),

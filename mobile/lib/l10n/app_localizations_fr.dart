@@ -1219,4 +1219,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get teams_youBadge => 'Vous';
+
+  @override
+  String get settings_currentPasswordLabel => 'Mot de passe actuel';
+
+  @override
+  String get settings_currentPasswordWrong =>
+      'Ce n\'est pas votre mot de passe actuel.';
+
+  @override
+  String get settings_newPasswordSame =>
+      'Choisissez un mot de passe différent de l\'actuel.';
+
+  @override
+  String get settings_changePasswordDone => 'Votre mot de passe a été modifié.';
 }

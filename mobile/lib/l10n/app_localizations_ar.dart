@@ -1210,4 +1210,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teams_youBadge => 'أنت';
+
+  @override
+  String get settings_currentPasswordLabel => 'كلمة المرور الحالية';
+
+  @override
+  String get settings_currentPasswordWrong => 'هذه ليست كلمة مرورك الحالية.';
+
+  @override
+  String get settings_newPasswordSame => 'اختر كلمة مرور مختلفة عن الحالية.';
+
+  @override
+  String get settings_changePasswordDone => 'تم تغيير كلمة مرورك.';
 }

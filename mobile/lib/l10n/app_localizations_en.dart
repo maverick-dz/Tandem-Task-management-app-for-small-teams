@@ -1207,4 +1207,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teams_youBadge => 'You';
+
+  @override
+  String get settings_currentPasswordLabel => 'Current password';
+
+  @override
+  String get settings_currentPasswordWrong =>
+      'This is not your current password.';
+
+  @override
+  String get settings_newPasswordSame =>
+      'Choose a password different from the current one.';
+
+  @override
+  String get settings_changePasswordDone => 'Your password has been changed.';
 }

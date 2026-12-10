@@ -674,5 +674,9 @@
   "teams_switcherTitle": "Your teams",
   "teams_teamNameHint": "For example, Studio 4 Capstone",
   "teams_teamNameLabel": "Team name",
-  "teams_youBadge": "You"
+  "teams_youBadge": "You",
+  "settings_currentPasswordLabel":"Current password",
+  "settings_currentPasswordWrong":"This is not your current password.",
+  "settings_newPasswordSame":"Choose a password different from the current one.",
+  "settings_changePasswordDone":"Your password has been changed."
 }
