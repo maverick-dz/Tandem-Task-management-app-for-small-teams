@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, Enum as SAEnum, String
+from sqlalchemy import DateTime, String
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import ENUM as PG_ENUM
 from sqlalchemy.types import TypeDecorator
 

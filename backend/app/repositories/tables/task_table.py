@@ -1,18 +1,16 @@
 import uuid
 
-from sqlalchemy import and_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.models.enums import TaskStatus
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
 from app.models.user import User
 from app.repositories.db_base_table import DBBaseTable
 from app.repositories.rows import TaskRow
-from app.models.enums import TaskStatus
 
-from sqlalchemy import func
-from sqlalchemy import or_
 
 class TaskTable(DBBaseTable[Task]):
     """The `tasks` table.

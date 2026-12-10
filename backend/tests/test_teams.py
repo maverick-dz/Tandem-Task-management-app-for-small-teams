@@ -1,7 +1,6 @@
 import re
 import uuid
 
-import pytest
 from sqlalchemy import select
 
 from app.models.enums import Role

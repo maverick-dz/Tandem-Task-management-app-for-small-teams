@@ -1,25 +1,23 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, ErrorCode
+from app.core.security import hash_password, verify_password
 from app.models.consent import Consent
 from app.models.device_token import DeviceToken
 from app.models.enums import Language, Role
 from app.models.feedback import Feedback
 from app.models.notification import Notification
-from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
 from app.models.team import Team
 from app.models.team_member import TeamMember
 from app.models.user import User
+from app.repositories.task_repo import AbstractTaskRepo
 
-from app.repositories.task_repo import AbstractTaskRepo 
-
-from app.core.security import hash_password, verify_password
 
 async def latest_consent(session: AsyncSession, user_id: uuid.UUID) -> Consent | None:
     return await session.scalar(
@@ -118,7 +116,8 @@ async def delete_account(session: AsyncSession, user: User) -> None:
             "Make another member an Admin before you leave.",
             detail={"team_ids": blocking},
         )
-        task_repo = AbstractTaskRepo.get_instance()
+
+    task_repo = AbstractTaskRepo.get_instance()
     member_team_ids = list(
         await session.scalars(select(TeamMember.team_id).where(TeamMember.user_id == user.id))
     )
@@ -135,6 +134,7 @@ async def delete_account(session: AsyncSession, user: User) -> None:
             "Reassign your open tasks before deleting your account.",
             detail={"team_ids": stuck},
         )
+
     if empty_teams:
         await session.execute(delete(Team).where(Team.id.in_(empty_teams)))  # tasks cascade
     await session.execute(delete(TaskAssignee).where(TaskAssignee.user_id == user.id))

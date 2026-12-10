@@ -1,12 +1,10 @@
-import uuid
 
 from sqlalchemy import select
 
-from app.models.enums import Role
 from app.models.notification import Notification
 from app.models.task import Task
 from app.models.team_member import TeamMember
-from tests.factories import auth, make_task, make_team, make_user, now
+from tests.factories import auth, make_task, make_team, make_user
 
 
 async def test_list_members_orders_roles_and_marks_current_and_last_admin(client, session):

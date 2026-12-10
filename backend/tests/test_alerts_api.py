@@ -1,9 +1,6 @@
-from datetime import UTC, datetime, timedelta
 import uuid
+from datetime import timedelta
 
-from sqlalchemy import select
-
-from app.models.enums import NotificationKind
 from app.models.notification import Notification
 from tests.factories import auth, make_task, make_team, make_user, now
 

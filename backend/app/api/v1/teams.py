@@ -7,7 +7,12 @@ from app.api.docs import errors
 from app.core.deps import CurrentUser, DbSession
 from app.core.errors import ErrorCode
 from app.schemas.teams import (
-    InviteOut, JoinTeamIn, TeamCreate, TeamOut, TeamUpdate, TeamWithRoleOut,
+    InviteOut,
+    JoinTeamIn,
+    TeamCreate,
+    TeamOut,
+    TeamUpdate,
+    TeamWithRoleOut,
 )
 from app.services import team_service
 

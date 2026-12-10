@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError
 
+
 class ErrorCode(str, enum.Enum):
     """Stable codes the app maps to translated messages (never English text)."""
 

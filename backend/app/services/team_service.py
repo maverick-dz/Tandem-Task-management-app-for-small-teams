@@ -1,6 +1,7 @@
 """Team lifecycle and team settings use cases."""
 
 import uuid
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 

@@ -26,7 +26,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 import httpx
 from sqlalchemy import select
 
-import app.models  # noqa: F401
+import app.models
 from app.core.security import create_access_token
 from app.db import session as db_session
 from app.db.base import Base

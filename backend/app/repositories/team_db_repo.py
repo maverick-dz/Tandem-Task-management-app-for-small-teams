@@ -1,5 +1,5 @@
-import secrets
 import re
+import secrets
 import uuid
 
 from sqlalchemy.exc import IntegrityError
@@ -10,7 +10,6 @@ from app.models.team import Team
 from app.repositories.rows import TeamRow
 from app.repositories.tables.team_table import TeamTable
 from app.repositories.team_repo import AbstractTeamRepo
-
 
 _INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _INVITE_PATTERN = re.compile(r"^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$")

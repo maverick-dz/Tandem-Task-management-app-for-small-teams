@@ -1,11 +1,17 @@
-from backend.app.schemas.users import PasswordChangeIn
 from fastapi import APIRouter, Response, status
 
 from app.core.config import settings
 from app.core.deps import CurrentUser, DbSession
 from app.models.consent import Consent
 from app.models.user import User
-from app.schemas.users import ConsentCreate, ConsentOut, LanguageUpdate, UserOut, UserUpdate
+from app.schemas.users import (
+    ConsentCreate,
+    ConsentOut,
+    LanguageUpdate,
+    PasswordChangeIn,
+    UserOut,
+    UserUpdate,
+)
 from app.services import user_service
 
 router = APIRouter(prefix="/users", tags=["users"])
