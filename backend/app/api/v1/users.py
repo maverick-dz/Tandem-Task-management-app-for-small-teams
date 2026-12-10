@@ -1,3 +1,4 @@
+from backend.app.schemas.users import PasswordChangeIn
 from fastapi import APIRouter, Response, status
 
 from app.core.config import settings
