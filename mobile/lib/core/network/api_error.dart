@@ -18,6 +18,8 @@ enum ApiErrorKind {
   unavailable,
   network,
   unknown,
+  memberHasOpenTasks,
+  conflict,
 }
 
 const Map<String, ApiErrorKind> _kinds = <String, ApiErrorKind>{
@@ -36,6 +38,8 @@ const Map<String, ApiErrorKind> _kinds = <String, ApiErrorKind>{
   'ALREADY_MEMBER': ApiErrorKind.validation,
   'RESET_LINK_INVALID': ApiErrorKind.validation,
   'NOT_IMPLEMENTED': ApiErrorKind.unavailable,
+  'MEMBER_HAS_OPEN_TASKS': ApiErrorKind.memberHasOpenTasks,
+  'CONFLICT': ApiErrorKind.conflict,
 };
 
 class ApiError implements Exception {

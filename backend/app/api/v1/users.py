@@ -23,6 +23,16 @@ def _out(user: User, consent: Consent | None) -> UserOut:
         ),
     )
 
+@router.put("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_password(
+    body: PasswordChangeIn, user: CurrentUser, session: DbSession
+) -> Response:
+    """Change password (screen 057)."""
+    await user_service.change_password(
+        session, user, current_password=body.current_password, new_password=body.new_password
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
 
 @router.get("/me", response_model=UserOut)
 async def read_me(user: CurrentUser, session: DbSession) -> UserOut:

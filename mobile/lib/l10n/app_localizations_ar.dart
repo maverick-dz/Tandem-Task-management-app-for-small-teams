@@ -420,6 +420,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get errors_memberHasOpenTasks =>
+      'لا تزال هناك مهام مفتوحة تحتاج إلى إعادة إسناد. افعل ذلك أولًا ثم حاول مرة أخرى.';
+
+  @override
+  String get errors_conflict =>
+      'إحدى قواعد الفريق تمنع هذا التغيير. حدّث الصفحة وحاول مرة أخرى.';
+
+  @override
+  String get settings_deleteAccountDone => 'تم حذف حسابك.';
+
+  @override
   String notifications_alertsTaskReminder(String team) {
     return 'اقترب موعد مهمة في $team.';
   }
@@ -528,10 +539,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_deleteAccountConfirm => 'حذف الحساب';
-
-  @override
-  String get settings_deleteAccountDone =>
-      'حذف الحساب التجريبي معطّل في هذه المعاينة.';
 
   @override
   String get settings_deleteAccountKeep => 'الاحتفاظ بالحساب';

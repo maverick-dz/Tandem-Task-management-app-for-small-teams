@@ -45,6 +45,13 @@ class AuthCachedRepo implements AuthRepository {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    await _api.deleteAccount();
+    _lastAccountId = null;
+    await _database.clearAllAccountData();
+  }
+
+  @override
   Future<CurrentUser> signUp({
     required String fullName,
     required String email,

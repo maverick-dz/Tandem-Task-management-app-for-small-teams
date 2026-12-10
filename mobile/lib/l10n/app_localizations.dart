@@ -784,6 +784,24 @@ abstract class AppLocalizations {
   /// **'A task in {team} is overdue.'**
   String notifications_alertsTaskOverdue(String team);
 
+  /// No description provided for @errors_memberHasOpenTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'There are still open tasks to reassign. Do that first, then try again.'**
+  String get errors_memberHasOpenTasks;
+
+  /// No description provided for @errors_conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'A team rule prevents this change. Refresh and try again.'**
+  String get errors_conflict;
+
+  /// No description provided for @settings_deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get settings_deleteAccountDone;
+
   /// No description provided for @notifications_alertsTaskReminder.
   ///
   /// In en, this message translates to:
@@ -963,12 +981,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete account'**
   String get settings_deleteAccountConfirm;
-
-  /// No description provided for @settings_deleteAccountDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo account deletion is disabled in this preview.'**
-  String get settings_deleteAccountDone;
 
   /// No description provided for @settings_deleteAccountKeep.
   ///

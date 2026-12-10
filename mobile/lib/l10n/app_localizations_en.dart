@@ -413,6 +413,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errors_memberHasOpenTasks =>
+      'There are still open tasks to reassign. Do that first, then try again.';
+
+  @override
+  String get errors_conflict =>
+      'A team rule prevents this change. Refresh and try again.';
+
+  @override
+  String get settings_deleteAccountDone => 'Your account has been deleted.';
+
+  @override
   String notifications_alertsTaskReminder(String team) {
     return 'A task in $team is due soon.';
   }
@@ -521,10 +532,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_deleteAccountConfirm => 'Delete account';
-
-  @override
-  String get settings_deleteAccountDone =>
-      'Demo account deletion is disabled in this preview.';
 
   @override
   String get settings_deleteAccountKeep => 'Keep account';

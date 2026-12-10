@@ -19,6 +19,8 @@ from app.models.user import User
 
 from app.repositories.task_repo import AbstractTaskRepo 
 
+from app.core.security import hash_password, verify_password
+
 async def latest_consent(session: AsyncSession, user_id: uuid.UUID) -> Consent | None:
     return await session.scalar(
         select(Consent)
@@ -27,6 +29,14 @@ async def latest_consent(session: AsyncSession, user_id: uuid.UUID) -> Consent |
         .limit(1)
     )
 
+async def change_password(
+    session: AsyncSession, user: User, *, current_password: str, new_password: str
+) -> None:
+    """A wrong current password is 400, never 401: a 401 would sign the person out."""
+    if not user.password_hash or not verify_password(current_password, user.password_hash):
+        raise AppError(ErrorCode.INVALID_CREDENTIALS, 400, "Your current password is wrong.")
+    user.password_hash = hash_password(new_password)
+    await session.commit()
 
 async def update_profile(
     session: AsyncSession, user: User, *, full_name: str | None, email: str | None

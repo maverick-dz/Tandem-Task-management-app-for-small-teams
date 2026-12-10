@@ -144,7 +144,6 @@
   "settings_deleteAccount": "Supprimer le compte",
   "settings_deleteAccountBody": "Votre compte et vos données personnelles seront supprimés. Les comptes de démonstration restent en mémoire dans cet aperçu.",
   "settings_deleteAccountConfirm": "Supprimer le compte",
-  "settings_deleteAccountDone": "La suppression du compte de démonstration est désactivée dans cet aperçu.",
   "settings_deleteAccountKeep": "Conserver le compte",
   "settings_deleteAccountTitle": "Supprimer votre compte ?",
   "settings_editProfileTitle": "Modifier le profil",
@@ -342,5 +341,8 @@
   "teams_switcherTitle": "Vos équipes",
   "teams_teamNameHint": "Par exemple, Projet de fin d'études",
   "teams_teamNameLabel": "Nom de l'équipe",
-  "teams_youBadge": "Vous"
+  "teams_youBadge": "Vous",
+  "errors_memberHasOpenTasks": "Il reste des tâches ouvertes à réassigner. Faites-le d'abord, puis réessayez.",
+  "errors_conflict": "Une règle de l'équipe empêche ce changement. Actualisez et réessayez.",
+  "settings_deleteAccountDone": "Votre compte a été supprimé."
 }
