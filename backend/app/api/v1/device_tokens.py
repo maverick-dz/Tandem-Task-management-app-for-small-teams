@@ -5,6 +5,7 @@ from sqlalchemy import delete, select
 from app.core.deps import CurrentUser, DbSession
 from app.models.device_token import DeviceToken
 from app.schemas.device_tokens import DeviceTokenDelete, DeviceTokenIn
+from app.services.notification_service import claim_welcome, send_welcome_push
 
 router = APIRouter(prefix="/notifications/device-tokens", tags=["notifications"])
 
@@ -20,7 +21,10 @@ async def register_token(body: DeviceTokenIn, user: CurrentUser, session: DbSess
     else:  # the phone changed owner or the app was reinstalled
         row.user_id = user.id
         row.platform = body.platform.value
+    first_time = await claim_welcome(session, user.id)
     await session.commit()
+    if first_time:
+        await send_welcome_push(user.id, body.token, user.language)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

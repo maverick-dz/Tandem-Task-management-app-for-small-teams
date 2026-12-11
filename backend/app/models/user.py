@@ -29,6 +29,7 @@ class User(Base):
         default="one_day_before",
     )
     email_verified_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
+    welcome_push_sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     # Push (Firebase Cloud Messaging). Without credentials push is a no-op and
     # the in-app Alerts list still works.
     firebase_credentials_path: str | None = None
+    firebase_credentials_json: str | None = None
 
     # Version of the privacy policy a person consents to (screen 054).
     policy_version: str = "2026-11"

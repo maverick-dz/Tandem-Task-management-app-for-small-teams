@@ -5,6 +5,7 @@ without credentials the default sender does nothing, so the Alerts list keeps wo
 """
 
 import asyncio
+import json
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -33,7 +34,7 @@ class NullPushSender:
 
 
 class FcmPushSender:
-    def __init__(self, credentials_path: str) -> None:
+    def __init__(self, credentials_path: str | dict) -> None:
         self._credentials_path = credentials_path
 
     async def send(
@@ -79,8 +80,12 @@ _sender: PushSender | None = None
 def get_push_sender() -> PushSender:
     global _sender
     if _sender is None:
-        path = settings.firebase_credentials_path
-        _sender = FcmPushSender(path) if path else NullPushSender()
+        if settings.firebase_credentials_json:
+            _sender = FcmPushSender(json.loads(settings.firebase_credentials_json))
+        elif settings.firebase_credentials_path:
+            _sender = FcmPushSender(settings.firebase_credentials_path)
+        else:
+            _sender = NullPushSender()
     return _sender
 
 

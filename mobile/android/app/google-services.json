@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "452441093826",
+    "project_id": "great-work-b7896",
+    "storage_bucket": "great-work-b7896.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:452441093826:android:c55d146054fbfa9b86ad5b",
+        "android_client_info": {
+          "package_name": "com.example.demostarter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYbXq1-lbhRFdyPmskDXbuqO11W0oo_wc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:452441093826:android:7f63f53f3f28c2a486ad5b",
+        "android_client_info": {
+          "package_name": "com.example.tandem"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYbXq1-lbhRFdyPmskDXbuqO11W0oo_wc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
