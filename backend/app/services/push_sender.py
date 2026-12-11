@@ -76,16 +76,16 @@ class FcmPushSender:
 
 _sender: PushSender | None = None
 
+def _load_credentials(raw: str) -> str | dict:
+    """A file path, or the JSON text of the service account itself."""
+    raw = raw.strip()
+    return json.loads(raw) if raw.startswith("{") else raw
 
 def get_push_sender() -> PushSender:
     global _sender
     if _sender is None:
-        if settings.firebase_credentials_json:
-            _sender = FcmPushSender(json.loads(settings.firebase_credentials_json))
-        elif settings.firebase_credentials_path:
-            _sender = FcmPushSender(settings.firebase_credentials_path)
-        else:
-            _sender = NullPushSender()
+        value = settings.firebase_credentials_path
+        _sender = FcmPushSender(_load_credentials(value)) if value else NullPushSender()
     return _sender
 
 
