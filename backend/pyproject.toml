@@ -12,10 +12,11 @@ dependencies = [
   "argon2-cffi",
   "python-multipart",
   "apscheduler>=3.10,<4",
+  "httpx",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-asyncio", "httpx", "ruff", "aiosqlite"]
+dev = ["pytest", "pytest-asyncio",  "ruff", "aiosqlite"]
 push = ["firebase-admin"]
 
 [tool.setuptools.packages.find]

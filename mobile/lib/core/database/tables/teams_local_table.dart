@@ -99,4 +99,50 @@ class TeamsLocalTable extends DBBaseTable<TeamLocalRecord> {
     );
     return rows.isNotEmpty;
   }
+
+  /// Deletes cached tasks, members and their sync markers for every team of
+  /// [accountId] that is not in [keepTeamIds] (the person left it, was
+  /// removed, or the team was deleted).
+  Future<void> pruneOrphans({
+    required String accountId,
+    required Iterable<String> keepTeamIds,
+  }) async {
+    final keep = keepTeamIds.toList();
+    final database = await db;
+    final marks = List<String>.filled(keep.length, '?').join(',');
+    final notIn = keep.isEmpty ? '' : ' AND team_id NOT IN ($marks)';
+
+    await database.transaction((txn) async {
+      for (final table in const <String>['tasks_local', 'team_members_local']) {
+        await txn.delete(
+          table,
+          where: 'account_id = ?$notIn',
+          whereArgs: <Object?>[accountId, ...keep],
+        );
+      }
+
+      // sync_meta keys look like 'tasks_local:<teamId>'.
+      for (final prefix in const <String>[
+        'tasks_local:',
+        'team_members_local:',
+      ]) {
+        final rows = await txn.query(
+          'sync_meta',
+          columns: <String>['table_name'],
+          where: 'account_id = ? AND table_name LIKE ?',
+          whereArgs: <Object?>[accountId, '$prefix%'],
+        );
+        for (final row in rows) {
+          final name = row['table_name']! as String;
+          final teamId = name.substring(prefix.length);
+          if (keep.contains(teamId)) continue;
+          await txn.delete(
+            'sync_meta',
+            where: 'account_id = ? AND table_name = ?',
+            whereArgs: <Object?>[accountId, name],
+          );
+        }
+      }
+    });
+  }
 }

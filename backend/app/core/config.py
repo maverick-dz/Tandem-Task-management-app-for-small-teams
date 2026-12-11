@@ -25,6 +25,9 @@ class Settings(BaseSettings):
 
     # How long a password-reset link stays usable (the app shows "expired" after this).
     password_reset_minutes: int = 30
+    resend_api_key: str | None = None
+    mail_from: str = "Tandem <onboarding@resend.dev>"
+    public_base_url: str = ""  # e.g. https://tandem-task-management-app-for-smal.vercel.app
 
 
 settings = Settings()
