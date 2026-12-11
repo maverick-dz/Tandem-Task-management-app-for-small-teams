@@ -12,6 +12,7 @@ import 'package:tandem/core/mock/mock_ids.dart';
 import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/permissions/role.dart';
+import 'package:tandem/features/teams/data/cached_team_repository.dart';
 import 'package:tandem/features/teams/data/mock_team_repository.dart';
 
 Matcher _apiError(ApiErrorKind kind, {String? code}) => isA<ApiError>()
@@ -886,19 +887,23 @@ void main() {
   });
 
   group('dependencies', () {
-    test('the default repository is the mock on the demo store', () async {
-      final deps = AppDependencies();
-      addTearDown(deps.dispose);
-      final repository = deps.teamRepository;
-      expect(repository, isA<MockTeamRepository>());
-      deps.mockControls
-        ..latency = Duration.zero
-        ..failNetwork = false;
-      final aminaId = deps.mockStore
-          .findUserByEmail('amina@tandem.example')!
-          .id;
-      final teams = await repository.listMyTeams(userId: aminaId);
-      expect(teams, hasLength(4));
-    });
+    test(
+      'the default repository is TeamCachedRepo and mockControls selects mock',
+      () async {
+        final defaultDeps = AppDependencies();
+        addTearDown(defaultDeps.dispose);
+        expect(defaultDeps.teamRepository, isA<TeamCachedRepo>());
+
+        final deps = AppDependencies(mockControls: MockControls.instant());
+        addTearDown(deps.dispose);
+        final repository = deps.teamRepository;
+        expect(repository, isA<MockTeamRepository>());
+        final aminaId = deps.mockStore
+            .findUserByEmail('amina@tandem.example')!
+            .id;
+        final teams = await repository.listMyTeams(userId: aminaId);
+        expect(teams, hasLength(4));
+      },
+    );
   });
 }

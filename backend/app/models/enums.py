@@ -20,6 +20,7 @@ class TaskStatus(str, enum.Enum):
 
 
 class Language(str, enum.Enum):
+    device = "device"
     ar = "ar"
     fr = "fr"
     en = "en"
@@ -83,3 +84,4 @@ class ResetStatus(str, enum.Enum):
 class Platform(str, enum.Enum):
     android = "android"
     ios = "ios"
+    web = "web"

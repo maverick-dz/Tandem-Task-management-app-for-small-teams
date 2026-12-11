@@ -784,6 +784,24 @@ abstract class AppLocalizations {
   /// **'A task in {team} is overdue.'**
   String notifications_alertsTaskOverdue(String team);
 
+  /// No description provided for @errors_memberHasOpenTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'There are still open tasks to reassign. Do that first, then try again.'**
+  String get errors_memberHasOpenTasks;
+
+  /// No description provided for @errors_conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'A team rule prevents this change. Refresh and try again.'**
+  String get errors_conflict;
+
+  /// No description provided for @settings_deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get settings_deleteAccountDone;
+
   /// No description provided for @notifications_alertsTaskReminder.
   ///
   /// In en, this message translates to:
@@ -963,12 +981,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete account'**
   String get settings_deleteAccountConfirm;
-
-  /// No description provided for @settings_deleteAccountDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo account deletion is disabled in this preview.'**
-  String get settings_deleteAccountDone;
 
   /// No description provided for @settings_deleteAccountKeep.
   ///
@@ -2157,6 +2169,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You'**
   String get teams_youBadge;
+
+  /// No description provided for @settings_currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get settings_currentPasswordLabel;
+
+  /// No description provided for @settings_currentPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not your current password.'**
+  String get settings_currentPasswordWrong;
+
+  /// No description provided for @settings_newPasswordSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from the current one.'**
+  String get settings_newPasswordSame;
+
+  /// No description provided for @settings_changePasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed.'**
+  String get settings_changePasswordDone;
+
+  /// No description provided for @auth_checkEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It can take a minute. Check your spam folder, then open the link on this phone.'**
+  String get auth_checkEmailHint;
 }
 
 class _AppLocalizationsDelegate

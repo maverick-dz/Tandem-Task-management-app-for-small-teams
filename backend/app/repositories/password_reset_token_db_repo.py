@@ -51,3 +51,10 @@ class PasswordResetTokenDBRepo(AbstractPasswordResetTokenRepo):
     ) -> int:
         """Only the newest link of a person works."""
         return await self._table.invalidate_pending(session, user_id, at)
+    async def latest_created_at(
+        self,
+        session: AsyncSession,
+        user_id: uuid.UUID,
+    ) -> datetime | None:
+        """When the person's newest link was made, or None."""
+        return await self._table.latest_created_at(session, user_id)

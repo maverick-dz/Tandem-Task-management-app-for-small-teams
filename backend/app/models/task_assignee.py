@@ -1,23 +1,24 @@
-# Owner: N (tasks). Agreed stub. Version 1 has one assignee per task; the row keeps
-# a per-person status for the "several assignees" feature after v1.
 import uuid
+from datetime import datetime
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint, Uuid
+from sqlalchemy import ForeignKey, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-from app.models._common import uuid_pk
+from app.db.types import UTCDateTime, pg_enum
 
 
 class TaskAssignee(Base):
     __tablename__ = "task_assignees"
-    __table_args__ = (UniqueConstraint("task_id", "user_id"),)
 
-    id: Mapped[uuid.UUID] = uuid_pk()
     task_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("tasks.id", ondelete="CASCADE"), index=True
+        Uuid, ForeignKey("tasks.id", ondelete="CASCADE"), primary_key=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True
     )
-    status: Mapped[str] = mapped_column(String(16), default="todo")
+    status: Mapped[str] = mapped_column(
+        pg_enum("task_status", ("todo", "in_progress", "done")),
+        default="todo",
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, default=None)

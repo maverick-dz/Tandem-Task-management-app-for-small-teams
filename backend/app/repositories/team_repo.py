@@ -55,7 +55,9 @@ class AbstractTeamRepo(ABC):
         for a badly formed code and for an unknown one alike."""
 
     @abstractmethod
-    async def create(self, session: AsyncSession, *, name: str, purpose: TeamPurpose) -> Team:
+    async def create(
+        self, session: AsyncSession, *, name: str, purpose: TeamPurpose, created_by: uuid.UUID
+    ) -> Team:
         """Adds the team with a new unique invite code (random, from the alphabet; tries
         again on a collision). The service adds the Admin."""
 

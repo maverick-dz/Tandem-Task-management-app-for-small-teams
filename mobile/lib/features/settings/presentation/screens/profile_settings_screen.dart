@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/app_context.dart';
+import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/enums/reminder_offset.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
+import 'package:tandem/core/network/api_error.dart';
+import 'package:tandem/core/network/error_messages.dart';
+import 'package:tandem/core/network/session.dart';
 import 'package:tandem/core/router/navigation.dart';
 import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/storage/app_language.dart';
@@ -17,6 +21,7 @@ import 'package:tandem/core/widgets/app_dialog.dart';
 import 'package:tandem/core/widgets/app_scaffold.dart';
 import 'package:tandem/core/widgets/app_text.dart';
 import 'package:tandem/core/widgets/avatar_initial.dart';
+import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/features/settings/presentation/widgets/sign_out_dialog.dart';
 
 /// Screen 015 (Profile and settings).
@@ -67,6 +72,10 @@ class ProfileSettingsScreen extends StatelessWidget {
 
   Future<void> _confirmDeleteAccount(BuildContext context) async {
     final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final sessionCubit = context.read<SessionCubit>();
+    final authCubit = context.read<AuthCubit>();
+    final repository = context.read<AuthRepository>();
     final confirmed = await showConfirmSheet(
       context: context,
       title: l10n.settings_deleteAccountTitle,
@@ -74,11 +83,21 @@ class ProfileSettingsScreen extends StatelessWidget {
       safeLabel: l10n.settings_deleteAccountKeep,
       confirmLabel: l10n.settings_deleteAccountConfirm,
     );
-    if (confirmed == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.settings_deleteAccountDone)));
+    if (confirmed != true) return;
+    try {
+      await repository.deleteAccount();
+    } on ApiError catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(apiErrorMessage(l10n, error))),
+      );
+      return;
     }
+    await sessionCubit.signOut();
+    authCubit.signOut();
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.settings_deleteAccountDone)),
+    );
+    if (context.mounted) await context.goTo<void>(RouteNames.signIn);
   }
 
   @override

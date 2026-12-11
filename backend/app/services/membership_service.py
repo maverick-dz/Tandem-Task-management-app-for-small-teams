@@ -1,4 +1,5 @@
 import uuid
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError, ErrorCode, forbidden, not_found
@@ -6,6 +7,7 @@ from app.core.permissions import Permission, can
 from app.models.enums import Role
 from app.models.team_member import TeamMember
 from app.models.user import User
+from app.repositories.task_repo import AbstractTaskRepo
 from app.repositories.team_member_repo import AbstractTeamMemberRepo
 from app.schemas.members import MemberOut
 
@@ -62,10 +64,13 @@ async def change_role(
     if target is None:
         raise not_found(ErrorCode.NOT_FOUND, "Member not found.")
 
-    if target.role == Role.admin.value and role != Role.admin:
-        if await repo.count_admins(session, team_id) <= 1:
-            raise AppError(ErrorCode.LAST_ADMIN, 409, "A team must keep at least one Admin.")
-
+    if (
+        target.role == Role.admin.value
+        and role != Role.admin
+        and await repo.count_admins(session, team_id) <= 1
+    ):
+        raise AppError(ErrorCode.LAST_ADMIN, 409, "A team must keep at least one Admin.")
+    
     if target.role != role.value:
         try:
             await repo.set_role(session, target, role)
@@ -95,7 +100,16 @@ async def remove_member(
         raise not_found(ErrorCode.NOT_FOUND, "Member not found.")
     if target.role == Role.admin.value and await repo.count_admins(session, team_id) <= 1:
         raise AppError(ErrorCode.LAST_ADMIN, 409, "A team must keep at least one Admin.")
-
+    open_tasks = await AbstractTaskRepo.get_instance().count_open_for_user(
+        session, team_id, member_id
+    )
+    if open_tasks:
+        raise AppError(
+            ErrorCode.MEMBER_HAS_OPEN_TASKS,
+            409,
+            "Reassign this person's open tasks before removing them.",
+            detail={"open_tasks": open_tasks},
+        )
     try:
         await repo.remove(session, target)
         await session.commit()

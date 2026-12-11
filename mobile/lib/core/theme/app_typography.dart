@@ -33,10 +33,18 @@ class AppTypography {
   String get _mono => isArabic ? AppFonts.arabic : AppFonts.mono;
 
   /// The variable fonts take their weight from the `wght` axis.
-  static List<FontVariation> _wght(double w) => <FontVariation>[FontVariation('wght', w)];
+  static List<FontVariation> _wght(double w) => <FontVariation>[
+    FontVariation('wght', w),
+  ];
 
-  TextStyle _style(String family, double size, double weight, Color color,
-      {double height = 1.4, double letterSpacing = 0}) {
+  TextStyle _style(
+    String family,
+    double size,
+    double weight,
+    Color color, {
+    double height = 1.4,
+    double letterSpacing = 0,
+  }) {
     return TextStyle(
       fontFamily: family,
       fontSize: size,
@@ -50,13 +58,13 @@ class AppTypography {
 
   /// Headings: one weight, tight tracking in Latin only (Arabic letters join).
   TextStyle heading(double size, {Color color = AppColors.ink}) => _style(
-        _display,
-        size,
-        700,
-        color,
-        height: 1.1,
-        letterSpacing: isArabic ? 0 : -0.03 * size,
-      );
+    _display,
+    size,
+    700,
+    color,
+    height: 1.1,
+    letterSpacing: isArabic ? 0 : -0.03 * size,
+  );
 
   TextStyle body({double? size, Color color = AppColors.ink}) =>
       _style(_body, size ?? md, isArabic ? 500 : 400, color);

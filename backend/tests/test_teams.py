@@ -1,7 +1,6 @@
 import re
 import uuid
 
-import pytest
 from sqlalchemy import select
 
 from app.models.enums import Role
@@ -61,7 +60,7 @@ async def test_join_team_normalizes_code_notifies_admins_and_rejects_duplicate(
     alert = await session.scalar(select(Notification).where(Notification.user_id == admin.id))
     assert alert is not None
     assert alert.type == "member_joined"
-    assert alert.payload == {"team_id": str(team.id), "actor_id": str(joiner.id)}
+    assert alert.team_id == team.id and alert.actor_id == joiner.id
 
     duplicate = await client.post(
         "/api/v1/teams/join", json={"invite_code": "QX47MP"}, headers=auth(joiner)

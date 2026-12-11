@@ -1,5 +1,5 @@
-import secrets
 import re
+import secrets
 import uuid
 
 from sqlalchemy.exc import IntegrityError
@@ -10,7 +10,6 @@ from app.models.team import Team
 from app.repositories.rows import TeamRow
 from app.repositories.tables.team_table import TeamTable
 from app.repositories.team_repo import AbstractTeamRepo
-
 
 _INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _INVITE_PATTERN = re.compile(r"^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$")
@@ -37,14 +36,21 @@ class TeamDBRepo(AbstractTeamRepo):
             return None
         return await self._table.find_by_invite_code(session, code)
 
-    async def create(self, session: AsyncSession, *, name: str, purpose: TeamPurpose) -> Team:
+    async def create(
+        self, session: AsyncSession, *, name: str, purpose: TeamPurpose, created_by: uuid.UUID
+    ) -> Team:
         # The nested transaction lets a rare invite-code collision retry without rolling back
         # the request's outer transaction. The repository still never commits.
         for _ in range(12):
             code = "".join(secrets.choice(_INVITE_ALPHABET) for _ in range(6))
             if await self._table.invite_code_exists(session, code):
                 continue
-            team = Team(name=name, purpose=purpose.value, invite_code=code)
+            team = Team(
+                name=name,
+                purpose=purpose.value,
+                invite_code=code,
+                created_by=created_by,
+            )
             try:
                 async with session.begin_nested():
                     await self._table.insert_record(session, team)

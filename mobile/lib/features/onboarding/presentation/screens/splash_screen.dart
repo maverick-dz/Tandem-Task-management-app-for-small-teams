@@ -4,11 +4,13 @@ import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/l10n/l10n_extension.dart';
 import 'package:tandem/core/network/session.dart';
 import 'package:tandem/core/router/navigation.dart';
+import 'package:tandem/core/router/route_names.dart';
 import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_colors.dart';
 import 'package:tandem/core/theme/app_spacing.dart';
 import 'package:tandem/core/theme/theme_context.dart';
 import 'package:tandem/core/widgets/progress_bar.dart';
+import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 import 'package:tandem/features/onboarding/presentation/state/splash_decision.dart';
 import 'package:tandem/features/onboarding/presentation/widgets/app_icon_tile.dart';
 
@@ -47,10 +49,15 @@ class _SplashScreenState extends State<SplashScreen>
     final restore = sessionCubit.restore();
     await Future.wait<void>(<Future<void>>[restore, _progress.forward()]);
     if (!mounted) return;
-    final route = nextRouteAfterSplash(
-      settings: settingsCubit.state,
-      signedIn: sessionCubit.state.signedIn || authCubit.state.isSignedIn,
-    );
+
+    final signedIn = sessionCubit.state.signedIn || authCubit.state.isSignedIn;
+    final pendingReset = context.read<PasswordResetCubit>().state.token != null;
+    final route = pendingReset && !signedIn
+        ? RouteNames.newPassword
+        : nextRouteAfterSplash(
+            settings: settingsCubit.state,
+            signedIn: signedIn,
+          );
     context.goTo<void>(route);
   }
 

@@ -54,9 +54,10 @@ class AbstractTaskRepo(ABC):
         notes: str,
         deadline: datetime,
         reminder_offset: ReminderOffset,
+        owner_id: uuid.UUID,
         created_by: uuid.UUID,
     ) -> Task:
-        """Adds the task as `todo`, version 1. The service sets the reminder times
+        """Adds the task as `todo`, version 1. The service resets reminder flags
         (`reset_reminders`) and adds the assignee."""
 
     @abstractmethod
@@ -69,9 +70,16 @@ class AbstractTaskRepo(ABC):
         notes: str,
         deadline: datetime,
         reminder_offset: ReminderOffset,
+        owner_id: uuid.UUID | None = None,
     ) -> Task:
         """Changes the fields and adds 1 to `version`."""
 
     @abstractmethod
     async def soft_delete(self, session: AsyncSession, task: Task, deleted_at: datetime) -> None:
         """Sets `deleted_at`. Assignees and alerts stay."""
+
+    @abstractmethod
+    async def count_open_for_user(
+        self, session: AsyncSession, team_id: uuid.UUID, user_id: uuid.UUID
+    ) -> int:
+        """Open tasks the person owns or is assigned to in the team."""

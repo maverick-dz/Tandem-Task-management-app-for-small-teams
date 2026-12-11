@@ -1,22 +1,34 @@
+import 'package:tandem/core/config/app_config.dart';
 import 'package:tandem/core/data/dto/user_dto.dart';
 import 'package:tandem/core/database/local_database.dart';
 import 'package:tandem/core/database/tables/profile_local_table.dart';
+import 'package:tandem/core/mock/mock_controls.dart';
+import 'package:tandem/core/mock/mock_store.dart';
 import 'package:tandem/core/network/current_user.dart';
 import 'package:tandem/features/auth/data/api_auth_repository.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
+import 'package:tandem/features/auth/data/mock_auth_repository.dart';
 import 'package:tandem/features/auth/data/models/reset_status.dart';
 
 /// Cached [AuthRepository] composing [AuthApiRepo] and local SQLite cleanup.
 class AuthCachedRepo implements AuthRepository {
   AuthCachedRepo({
     AuthApiRepo? api,
+    MockAuthRepository? mockReset,
     ProfileLocalTable? profileTable,
     LocalDatabase? database,
   }) : _api = api ?? AuthApiRepo(),
+       _mockReset =
+           mockReset ??
+           MockAuthRepository(
+             store: MockStore.shared(),
+             controls: MockControls.fromEnvironment(),
+           ),
        _profileTable = profileTable ?? ProfileLocalTable.getInstance(),
        _database = database ?? LocalDatabase.getInstance();
 
   final AuthApiRepo _api;
+  final MockAuthRepository _mockReset;
   final ProfileLocalTable _profileTable;
   final LocalDatabase _database;
 
@@ -30,6 +42,13 @@ class AuthCachedRepo implements AuthRepository {
     final user = await _api.signIn(email: email, password: password);
     await _onSignedIn(user);
     return user;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await _api.deleteAccount();
+    _lastAccountId = null;
+    await _database.clearAllAccountData();
   }
 
   @override
@@ -48,10 +67,7 @@ class AuthCachedRepo implements AuthRepository {
   }
 
   Future<void> _onSignedIn(CurrentUser user) async {
-    final previous = _lastAccountId;
-    if (previous != null && previous != user.id) {
-      await _database.clearAccountData(previous);
-    }
+    await _database.clearAccountDataExcept(user.id);
     _lastAccountId = user.id;
     await _profileTable.insert(
       ProfileLocalRecord(
@@ -70,22 +86,34 @@ class AuthCachedRepo implements AuthRepository {
   @override
   Future<void> signOut() async {
     await _api.signOut();
-    final accountId = _lastAccountId;
     _lastAccountId = null;
-    if (accountId != null) {
-      await _database.clearAccountData(accountId);
-    }
+    await _database.clearAllAccountData();
   }
 
   @override
   Future<void> requestPasswordReset(String email) =>
-      _api.requestPasswordReset(email);
+      AppConfig.useMockPasswordReset
+      ? _mockReset.requestPasswordReset(email)
+      : _api.requestPasswordReset(email);
 
   @override
   Future<ResetStatus> resetStatus({String? token}) =>
-      _api.resetStatus(token: token);
+      AppConfig.useMockPasswordReset
+      ? _mockReset.resetStatus(token: token)
+      : _api.resetStatus(token: token);
 
   @override
   Future<void> completePasswordReset(String newPassword, {String? token}) =>
-      _api.completePasswordReset(newPassword, token: token);
+      AppConfig.useMockPasswordReset
+      ? _mockReset.completePasswordReset(newPassword, token: token)
+      : _api.completePasswordReset(newPassword, token: token);
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => _api.changePassword(
+    currentPassword: currentPassword,
+    newPassword: newPassword,
+  );
 }

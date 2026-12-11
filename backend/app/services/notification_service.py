@@ -1,20 +1,23 @@
+import logging
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db import session as db_session
 from app.core.errors import ErrorCode, not_found
+from app.db import session as db_session
 from app.models.device_token import DeviceToken
-from app.models.enums import NOTIFICATION_API_TYPE, NotificationKind
+from app.models.enums import NOTIFICATION_API_TYPE, NotificationKind, NotificationType
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
 from app.models.user import User
-from app.schemas.notifications import AlertOut
 from app.repositories.notification_repo import AbstractNotificationRepo
+from app.schemas.notifications import AlertOut
 from app.services.membership_service import team_leaders
 from app.services.push_sender import get_push_sender
+
+logger = logging.getLogger(__name__)
 
 # Generic text only. Never include the task title (screen 056): the app loads the
 # real content after it opens. One text per language of the app (spec F9).
@@ -33,6 +36,20 @@ PUSH_TEXT: dict[str, dict[str, tuple[str, str]]] = {
         "en": ("Task overdue", "A task in your team is overdue."),
         "fr": ("Tâche en retard", "Une tâche de votre équipe est en retard."),
         "ar": ("مهمة متأخرة", "تأخرت إحدى مهام فريقك."),
+    },
+        "welcome": {
+        "en": (
+            "Welcome to Tandem 👋",
+            "Good management starts here. Create your first task and get your team moving.",
+        ),
+        "fr": (
+            "Bienvenue sur Tandem 👋",
+            "Une bonne gestion commence ici. Créez votre première tâche et lancez votre équipe.",
+        ),
+        "ar": (
+            "مرحبًا بك في Tandem 👋",
+            "الإدارة الجيدة تبدأ من هنا. أنشئ أول مهمة وابدأ العمل مع فريقك.",
+        ),
     },
 }
 
@@ -81,16 +98,20 @@ async def _notify(task_id: uuid.UUID, kind: str, *, include_leaders: bool) -> No
         await create_alerts(session, user_ids, kind, {"task_id": str(task_id)})
         rows = (
             await session.execute(
-                select(DeviceToken.token, User.language)
+                select(DeviceToken.push_token, User.language)
                 .join(User, User.id == DeviceToken.user_id)
-                .where(DeviceToken.user_id.in_(user_ids))
+                .where(
+                    DeviceToken.user_id.in_(user_ids),
+                    DeviceToken.push_token.is_not(None),
+                )
             )
         ).all()
         await session.commit()
 
     by_language: dict[str, list[str]] = {}
     for token, language in rows:
-        by_language.setdefault(language, []).append(token)
+        if token:
+            by_language.setdefault(language, []).append(token)
 
     invalid: list[str] = []
     for language, tokens in by_language.items():
@@ -101,7 +122,7 @@ async def _notify(task_id: uuid.UUID, kind: str, *, include_leaders: bool) -> No
 
     if invalid:
         async with db_session.SessionLocal() as session:
-            await session.execute(delete(DeviceToken).where(DeviceToken.token.in_(invalid)))
+            await session.execute(delete(DeviceToken).where(DeviceToken.push_token.in_(invalid)))
             await session.commit()
 
 
@@ -112,6 +133,37 @@ async def send_push(tokens: list[str], title: str, body: str, data: dict) -> lis
     result = await get_push_sender().send(tokens, title, body, {k: str(v) for k, v in data.items()})
     return list(result.invalid_tokens)
 
+async def claim_welcome(session: AsyncSession, user_id: uuid.UUID) -> bool:
+    """True for exactly one caller, even if two requests race."""
+    result = await session.execute(
+        update(User)
+        .where(User.id == user_id, User.welcome_push_sent_at.is_(None))
+        .values(welcome_push_sent_at=datetime.now(UTC))
+    )
+    return result.rowcount == 1
+
+
+async def send_welcome_push(user_id: uuid.UUID, token: str, language: str) -> None:
+    """One welcome push per account. Never raises."""
+    title, body = push_text("welcome", language)
+    result = None
+    try:
+        result = await get_push_sender().send([token], title, body, {"kind": "welcome"})
+    except Exception:
+        logger.exception("welcome push failed")
+
+    delivered = result is not None and result.sent > 0
+    invalid = list(result.invalid_tokens) if result is not None else []
+    if delivered and not invalid:
+        return
+    async with db_session.SessionLocal() as session:
+        if not delivered:
+            await session.execute(
+                update(User).where(User.id == user_id).values(welcome_push_sent_at=None)
+            )
+        if invalid:
+            await session.execute(delete(DeviceToken).where(DeviceToken.push_token.in_(invalid)))
+        await session.commit()
 
 # ---------------------------------------------------------------------------------------------
 # Alerts API use cases. Each operation is scoped to the signed-in user's own notifications.
@@ -122,11 +174,14 @@ async def list_alerts(session: AsyncSession, user: User) -> list[AlertOut]:
     result: list[AlertOut] = []
     for row in rows:
         notification = row.notification
-        kind = NotificationKind(notification.type)
+        try:
+            api_type = NotificationType(notification.type)
+        except ValueError:
+            api_type = NOTIFICATION_API_TYPE[NotificationKind(notification.type)]
         result.append(
             AlertOut(
                 id=notification.id,
-                type=NOTIFICATION_API_TYPE[kind],
+                type=api_type,
                 created_at=notification.created_at,
                 read_at=notification.read_at,
                 team_id=row.team_id,

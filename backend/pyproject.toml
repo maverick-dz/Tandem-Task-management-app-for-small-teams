@@ -12,10 +12,12 @@ dependencies = [
   "argon2-cffi",
   "python-multipart",
   "apscheduler>=3.10,<4",
+  "httpx",
+  "firebase-admin>=7.7.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-asyncio", "httpx", "ruff", "aiosqlite"]
+dev = ["pytest", "pytest-asyncio",  "ruff", "aiosqlite"]
 push = ["firebase-admin"]
 
 [tool.setuptools.packages.find]
@@ -27,3 +29,6 @@ line-length = 100
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.vercel]
+entrypoint = "app.main:app"

@@ -10,13 +10,14 @@ import uuid
 from datetime import UTC, datetime
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from app.core.config import settings
 from app.db import session as db_session
 from app.models.enums import NotificationKind, TaskStatus
 from app.models.task import Task
 from app.services.notification_service import notify_overdue, notify_task_assignees
+from app.services.task_service import compute_reminder_at
 
 logger = logging.getLogger(__name__)
 
@@ -27,14 +28,28 @@ async def send_due_reminders(now: datetime | None = None) -> list[uuid.UUID]:
     """Reminders whose time has come (the offset chosen when the task was created)."""
     now = now or datetime.now(UTC)
     async with db_session.SessionLocal() as session:
+        candidates = list(
+            await session.scalars(
+                select(Task).where(
+                    Task.reminder_sent_at.is_(None),
+                    Task.status != TaskStatus.done.value,
+                    Task.deleted_at.is_(None),
+                )
+            )
+        )
+        due_ids = [
+            t.id
+            for t in candidates
+            if (rat := compute_reminder_at(t.deadline, t.reminder)) is not None and rat <= now
+        ]
+        if not due_ids:
+            return []
         claimed = list(
             await session.scalars(
                 update(Task)
                 .where(
-                    Task.reminder_at <= now,
+                    Task.id.in_(due_ids),
                     Task.reminder_sent_at.is_(None),
-                    Task.status != TaskStatus.done.value,
-                    Task.deleted_at.is_(None),
                 )
                 .values(reminder_sent_at=now)
                 .returning(Task.id)

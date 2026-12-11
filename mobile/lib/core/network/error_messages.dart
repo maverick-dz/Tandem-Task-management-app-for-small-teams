@@ -18,5 +18,7 @@ String apiErrorMessage(AppLocalizations l10n, ApiError error) {
     ApiErrorKind.unavailable => l10n.errors_unknown,
     ApiErrorKind.network => l10n.errors_network,
     ApiErrorKind.unknown => l10n.errors_unknown,
+    ApiErrorKind.memberHasOpenTasks => l10n.errors_memberHasOpenTasks,
+    ApiErrorKind.conflict => l10n.errors_conflict,
   };
 }

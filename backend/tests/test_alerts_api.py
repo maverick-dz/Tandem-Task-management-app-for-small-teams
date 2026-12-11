@@ -1,9 +1,6 @@
-from datetime import UTC, datetime, timedelta
 import uuid
+from datetime import timedelta
 
-from sqlalchemy import select
-
-from app.models.enums import NotificationKind
 from app.models.notification import Notification
 from tests.factories import auth, make_task, make_team, make_user, now
 
@@ -15,15 +12,13 @@ async def test_list_alerts_maps_types_joins_names_and_is_private(client, session
     task = await make_task(session, team, sara, title="Private task title")
     alert = Notification(
         user_id=sara.id,
-        type=NotificationKind.assigned.value,
-        payload={
-            "team_id": str(team.id),
-            "task_id": str(task.id),
-            "actor_id": str(omar.id),
-        },
+        type="task_assigned",
+        team_id=team.id,
+        task_id=task.id,
+        actor_id=omar.id,
     )
     other_alert = Notification(
-        user_id=omar.id, type=NotificationKind.overdue.value, payload={"team_id": str(team.id)}
+        user_id=omar.id, type="task_overdue", team_id=team.id
     )
     session.add_all([alert, other_alert])
     await session.commit()
@@ -45,8 +40,8 @@ async def test_list_alerts_maps_types_joins_names_and_is_private(client, session
 async def test_mark_one_read_is_idempotent_and_cannot_read_another_users_alert(client, session):
     sara = await make_user(session, "Sara")
     omar = await make_user(session, "Omar")
-    alert = Notification(user_id=sara.id, type="assigned", payload={})
-    other = Notification(user_id=omar.id, type="assigned", payload={})
+    alert = Notification(user_id=sara.id, type="task_assigned")
+    other = Notification(user_id=omar.id, type="task_assigned")
     session.add_all([alert, other])
     await session.commit()
 
@@ -71,9 +66,9 @@ async def test_mark_all_read_only_changes_callers_unread_alerts(client, session)
     sara = await make_user(session, "Sara")
     omar = await make_user(session, "Omar")
     already_read = now() - timedelta(days=1)
-    sara_unread = Notification(user_id=sara.id, type="assigned", payload={})
-    sara_read = Notification(user_id=sara.id, type="overdue", payload={}, read_at=already_read)
-    omar_unread = Notification(user_id=omar.id, type="assigned", payload={})
+    sara_unread = Notification(user_id=sara.id, type="task_assigned")
+    sara_read = Notification(user_id=sara.id, type="task_overdue", read_at=already_read)
+    omar_unread = Notification(user_id=omar.id, type="task_assigned")
     session.add_all([sara_unread, sara_read, omar_unread])
     await session.commit()
 

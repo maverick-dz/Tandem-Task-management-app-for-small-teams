@@ -5,6 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field, field_validator
 
 from app.models.enums import Language
+from app.schemas._validators import PASSWORD_MAX, PASSWORD_MIN
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -55,3 +56,9 @@ class LanguageUpdate(BaseModel):
 
 class ConsentCreate(BaseModel):
     policy_version: str = Field(min_length=1, max_length=32)
+
+class PasswordChangeIn(BaseModel):
+    """Change password (screen 057). Same length rule as sign-up for the new one."""
+
+    current_password: str = Field(min_length=1, max_length=PASSWORD_MAX)
+    new_password: str = Field(min_length=PASSWORD_MIN, max_length=PASSWORD_MAX)

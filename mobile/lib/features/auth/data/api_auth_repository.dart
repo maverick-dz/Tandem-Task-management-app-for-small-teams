@@ -74,6 +74,11 @@ class AuthApiRepo implements AuthRepository {
       data: <String, dynamic>{'email': email.trim()},
     ),
   );
+  @override
+  Future<void> deleteAccount() async {
+    await guardApi(() => _dio.delete<void>('/users/me'));
+    await _tokenStorage.clear();
+  }
 
   @override
   Future<ResetStatus> resetStatus({String? token}) async {
@@ -106,4 +111,17 @@ class AuthApiRepo implements AuthRepository {
           },
         ),
       );
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => guardApi(
+    () => _dio.put<void>(
+      '/users/me/password',
+      data: <String, dynamic>{
+        'current_password': currentPassword,
+        'new_password': newPassword,
+      },
+    ),
+  );
 }

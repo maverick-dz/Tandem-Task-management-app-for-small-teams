@@ -33,9 +33,10 @@ class TaskDBRepo(AbstractTaskRepo):
         notes: str,
         deadline: datetime,
         reminder_offset: ReminderOffset,
+        owner_id: uuid.UUID,
         created_by: uuid.UUID,
     ) -> Task:
-        """Adds the task as `todo`, version 1. The service sets the reminder times
+        """Adds the task as `todo`, version 1. The service resets reminder flags
         (`reset_reminders`) and adds the assignee."""
         task = Task(
             team_id=team_id,
@@ -43,8 +44,9 @@ class TaskDBRepo(AbstractTaskRepo):
             notes=notes,
             deadline=deadline,
             status=TaskStatus.todo.value,
-            reminder_offset=reminder_offset.value,
+            reminder=reminder_offset.value,
             version=1,
+            owner_id=owner_id,
             created_by=created_by,
         )
         return await self._table.insert_record(session, task)
@@ -58,21 +60,24 @@ class TaskDBRepo(AbstractTaskRepo):
         notes: str,
         deadline: datetime,
         reminder_offset: ReminderOffset,
+        owner_id: uuid.UUID | None = None,
     ) -> Task:
         """Changes the fields and adds 1 to `version`."""
-        return await self._table.update_record(
-            session,
-            task,
-            {
-                "title": title,
-                "notes": notes,
-                "deadline": deadline,
-                "reminder_offset": reminder_offset.value,
-                "version": task.version + 1,
-                "updated_at": datetime.now(UTC),
-            },
-        )
+        values: dict = {
+            "title": title,
+            "notes": notes,
+            "deadline": deadline,
+            "reminder": reminder_offset.value,
+            "version": task.version + 1,
+            "updated_at": datetime.now(UTC),
+        }
+        if owner_id is not None:
+            values["owner_id"] = owner_id
+        return await self._table.update_record(session, task, values)
 
     async def soft_delete(self, session: AsyncSession, task: Task, deleted_at: datetime) -> None:
         """Sets `deleted_at`. Assignees and alerts stay."""
         await self._table.update_record(session, task, {"deleted_at": deleted_at})
+    
+    async def count_open_for_user(self, session, team_id, user_id) -> int:
+        return await self._table.count_open_for_user(session, team_id, user_id)

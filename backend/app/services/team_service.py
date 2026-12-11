@@ -1,6 +1,7 @@
 """Team lifecycle and team settings use cases."""
 
 import uuid
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,15 +33,20 @@ async def list_my_teams(session: AsyncSession, user: User) -> list[TeamWithRoleO
     rows = await AbstractTeamRepo.get_instance().list_for_user(session, user.id)
     return [_required_team_row(row) for row in rows]
 
-
 async def create_team(
     session: AsyncSession, user: User, *, name: str, purpose: TeamPurpose
 ) -> TeamWithRoleOut:
     teams = AbstractTeamRepo.get_instance()
     members = AbstractTeamMemberRepo.get_instance()
     try:
-        team = await teams.create(session, name=name, purpose=purpose)
-        await members.add(session, team_id=team.id, user_id=user.id, role=Role.admin)
+        team = await teams.create(session, name=name, purpose=purpose, created_by=user.id)
+        # The database trigger on_team_created already adds the creator as admin.
+        # Databases without it (the SQLite tests) need the explicit insert.
+        membership = await members.get(session, team.id, user.id)
+        if membership is None:
+            await members.add(session, team_id=team.id, user_id=user.id, role=Role.admin)
+        elif membership.role != Role.admin.value:
+            await members.set_role(session, membership, Role.admin)
         row = await teams.get_for_user(session, user.id, team.id)
         if row is None:  # defensive: the just-created Admin must be able to read their team
             raise RuntimeError("Created team membership could not be read back.")
@@ -50,7 +56,6 @@ async def create_team(
     except Exception:
         await session.rollback()
         raise
-
 
 async def join_team(session: AsyncSession, user: User, *, invite_code: str) -> TeamWithRoleOut:
     teams = AbstractTeamRepo.get_instance()

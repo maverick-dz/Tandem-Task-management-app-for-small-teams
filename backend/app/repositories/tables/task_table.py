@@ -1,9 +1,10 @@
 import uuid
 
-from sqlalchemy import and_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.models.enums import TaskStatus
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
 from app.models.user import User
@@ -80,3 +81,21 @@ class TaskTable(DBBaseTable[Task]):
             assignee_name=assignee_name,
             created_by_name=created_by_name,
         )
+    async def count_open_for_user(
+        self, session: AsyncSession, team_id: uuid.UUID, user_id: uuid.UUID
+    ) -> int:
+        """Live, not-done tasks of the team that the person owns or is assigned to."""
+        done = TaskStatus.done.value
+        assigned = select(TaskAssignee.task_id).where(
+            TaskAssignee.user_id == user_id, TaskAssignee.status != done
+        )
+        stmt = (
+            select(func.count())
+            .select_from(Task)
+            .where(
+                Task.team_id == team_id,
+                Task.deleted_at.is_(None),
+                or_(and_(Task.status != done, Task.owner_id == user_id), Task.id.in_(assigned)),
+            )
+        )
+        return int(await session.scalar(stmt) or 0)

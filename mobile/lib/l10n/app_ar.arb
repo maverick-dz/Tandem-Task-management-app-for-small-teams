@@ -144,7 +144,6 @@
   "settings_deleteAccount": "حذف الحساب",
   "settings_deleteAccountBody": "سيتم حذف حسابك وبياناتك الشخصية. تبقى الحسابات التجريبية في الذاكرة في هذه المعاينة.",
   "settings_deleteAccountConfirm": "حذف الحساب",
-  "settings_deleteAccountDone": "حذف الحساب التجريبي معطّل في هذه المعاينة.",
   "settings_deleteAccountKeep": "الاحتفاظ بالحساب",
   "settings_deleteAccountTitle": "حذف حسابك؟",
   "settings_editProfileTitle": "تعديل الملف الشخصي",
@@ -342,5 +341,13 @@
   "teams_switcherTitle": "فرقك",
   "teams_teamNameHint": "مثال: فريق مشروع التخرج",
   "teams_teamNameLabel": "اسم الفريق",
-  "teams_youBadge": "أنت"
+  "teams_youBadge": "أنت",
+    "errors_memberHasOpenTasks": "لا تزال هناك مهام مفتوحة تحتاج إلى إعادة إسناد. افعل ذلك أولًا ثم حاول مرة أخرى.",
+  "errors_conflict": "إحدى قواعد الفريق تمنع هذا التغيير. حدّث الصفحة وحاول مرة أخرى.",
+  "settings_deleteAccountDone": "تم حذف حسابك.",
+  "settings_currentPasswordLabel":"كلمة المرور الحالية",
+  "settings_currentPasswordWrong":"هذه ليست كلمة مرورك الحالية.",
+  "settings_newPasswordSame":"اختر كلمة مرور مختلفة عن الحالية.",
+  "settings_changePasswordDone":"تم تغيير كلمة مرورك.",
+  "auth_checkEmailHint": "قد يستغرق الأمر دقيقة. تحقق من مجلد الرسائل غير المرغوب فيها، ثم افتح الرابط على هذا الهاتف."
 }

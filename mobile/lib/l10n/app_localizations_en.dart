@@ -413,6 +413,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errors_memberHasOpenTasks =>
+      'There are still open tasks to reassign. Do that first, then try again.';
+
+  @override
+  String get errors_conflict =>
+      'A team rule prevents this change. Refresh and try again.';
+
+  @override
+  String get settings_deleteAccountDone => 'Your account has been deleted.';
+
+  @override
   String notifications_alertsTaskReminder(String team) {
     return 'A task in $team is due soon.';
   }
@@ -521,10 +532,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_deleteAccountConfirm => 'Delete account';
-
-  @override
-  String get settings_deleteAccountDone =>
-      'Demo account deletion is disabled in this preview.';
 
   @override
   String get settings_deleteAccountKeep => 'Keep account';
@@ -1200,4 +1207,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teams_youBadge => 'You';
+
+  @override
+  String get settings_currentPasswordLabel => 'Current password';
+
+  @override
+  String get settings_currentPasswordWrong =>
+      'This is not your current password.';
+
+  @override
+  String get settings_newPasswordSame =>
+      'Choose a password different from the current one.';
+
+  @override
+  String get settings_changePasswordDone => 'Your password has been changed.';
+
+  @override
+  String get auth_checkEmailHint =>
+      'It can take a minute. Check your spam folder, then open the link on this phone.';
 }

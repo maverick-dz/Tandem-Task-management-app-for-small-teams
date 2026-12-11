@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 
 
 class ErrorCode(str, enum.Enum):
@@ -25,6 +26,8 @@ class ErrorCode(str, enum.Enum):
     INVALID_INVITE_CODE = "INVALID_INVITE_CODE"  # badly formed or unknown: they look the same
     ALREADY_MEMBER = "ALREADY_MEMBER"
     RESET_LINK_INVALID = "RESET_LINK_INVALID"
+    MEMBER_HAS_OPEN_TASKS = "MEMBER_HAS_OPEN_TASKS"  # reassign open tasks first (409)
+    CONFLICT = "CONFLICT"  # a database rule refused the change (409)
     # An endpoint whose contract is written but whose code is not. Remove with the last stub.
     NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
 
@@ -83,3 +86,12 @@ def register_error_handlers(app: FastAPI) -> None:
             "detail": {"errors": errors},
         }
         return JSONResponse(status_code=422, content=jsonable_encoder(body))
+    @app.exception_handler(DBAPIError)
+    async def _database_rule(_: Request, exc: DBAPIError) -> JSONResponse:
+        code = getattr(exc.orig, "sqlstate", None) or getattr(exc.orig, "pgcode", None)
+        if code != "P0001":  # only exceptions raised by our own triggers
+            raise exc
+        cause = getattr(exc.orig, "__cause__", None)
+        message = getattr(cause, "message", None) or "That change breaks a team rule."
+        body = {"code": ErrorCode.CONFLICT.value, "message": message, "detail": {}}
+        return JSONResponse(status_code=409, content=body)

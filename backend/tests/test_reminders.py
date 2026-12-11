@@ -26,12 +26,10 @@ def test_no_offset_means_no_reminder():
 def test_editing_deadline_clears_sent_flags():
     task = SimpleNamespace(
         deadline=DEADLINE,
-        reminder_offset=ReminderOffset.one_day_before,
-        reminder_at=None,
+        reminder=ReminderOffset.one_day_before,
         reminder_sent_at=datetime.now(UTC),
         overdue_notified_at=datetime.now(UTC),
     )
     reset_reminders(task)
     assert task.reminder_sent_at is None
     assert task.overdue_notified_at is None
-    assert task.reminder_at is not None

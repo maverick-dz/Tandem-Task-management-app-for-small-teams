@@ -39,6 +39,14 @@ class TeamCachedRepo implements TeamRepository {
           for (final t in teams) TeamLocalRecord.fromDomain(userId, t),
         ],
       );
+      try {
+        await _teamsTable.pruneOrphans(
+          accountId: userId,
+          keepTeamIds: <String>[for (final t in teams) t.id],
+        );
+      } on Object {
+        // best effort: a failed cleanup must never break loading teams
+      }
       return teams;
     } on ApiError catch (error) {
       if (!error.isNetwork) rethrow;

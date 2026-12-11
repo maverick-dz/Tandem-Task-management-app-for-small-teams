@@ -8,6 +8,7 @@ from app.models.device_token import DeviceToken
 from app.models.feedback import Feedback
 from app.models.notification import Notification
 from app.models.password_reset_token import PasswordResetToken
+from app.models.session import Session
 from app.models.sync_operation import SyncOperation
 from app.models.task import Task
 from app.models.task_assignee import TaskAssignee
@@ -21,6 +22,7 @@ __all__ = [
     "Feedback",
     "Notification",
     "PasswordResetToken",
+    "Session",
     "SyncOperation",
     "Task",
     "TaskAssignee",

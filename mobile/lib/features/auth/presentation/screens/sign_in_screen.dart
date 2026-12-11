@@ -17,6 +17,7 @@ import 'package:tandem/features/auth/presentation/widgets/auth_error_banner.dart
 import 'package:tandem/features/auth/presentation/widgets/auth_messages.dart';
 import 'package:tandem/features/auth/presentation/widgets/auth_page.dart';
 import 'package:tandem/features/auth/presentation/widgets/password_field.dart';
+import 'package:tandem/core/network/session.dart';
 
 /// Screens 004 and 043: sign in. A wrong email or password shows a calm banner,
 /// keeps the email and clears the password.
@@ -34,7 +35,9 @@ class SignInScreen extends StatelessWidget {
         repository: context.read<AuthRepository>(),
         authCubit: context.read<AuthCubit>(),
         settingsCubit: context.read<SettingsCubit>(),
+        sessionCubit: context.read<SessionCubit>(),
       ),
+
       child: const _SignInView(),
     );
   }

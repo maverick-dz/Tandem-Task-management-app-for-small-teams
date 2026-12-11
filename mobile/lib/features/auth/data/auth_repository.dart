@@ -49,4 +49,14 @@ abstract interface class AuthRepository {
   /// Sets the new password. Throws `RESET_LINK_INVALID` unless the request is
   /// pending, and `validation` for a short password.
   Future<void> completePasswordReset(String newPassword, {String? token});
+
+  /// Erases the account on the server and everything cached for it. Throws
+  /// `lastAdmin` (409, `detail.team_ids`) or `memberHasOpenTasks` (409).
+  Future<void> deleteAccount();
+
+  /// Throws `invalidCredentials` (400) when [currentPassword] is wrong.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }

@@ -8,7 +8,7 @@ from app.models.user import User
 async def create_feedback(
     session: AsyncSession, user: User, *, kind: FeedbackKind, message: str
 ) -> Feedback:
-    entry = Feedback(user_id=user.id, kind=kind.value, message=message)
+    entry = Feedback(user_id=user.id, category=kind.value, message=message)
     session.add(entry)
     await session.commit()
     return entry

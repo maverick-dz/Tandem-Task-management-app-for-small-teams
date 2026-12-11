@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tandem/core/config/app_config.dart';
 import 'package:tandem/core/database/local_database.dart';
 import 'package:tandem/core/mock/fixtures/demo_users.dart';
 import 'package:tandem/core/mock/mock_store.dart';
@@ -54,12 +55,29 @@ class AuthCubit extends Cubit<AuthState> {
   final SettingsCubit? _settings;
 
   static AuthState _initialState(SettingsCubit? settings, MockStore? store) {
-    if (settings == null || store == null) return const AuthState.signedOut();
+    if (settings == null) return const AuthState.signedOut();
     final initial = settings.state;
     final email = initial.signedInEmail;
     if (email == null || email.trim().isEmpty) {
       return const AuthState.signedOut();
     }
+
+    // Real backend: restore the id saved at sign-in, so the SQLite cache
+    // (keyed by account_id) is found again after a restart, even offline.
+    final savedId = initial.signedInUserId;
+    if (!AppConfig.useMockAuth && savedId != null && savedId.isNotEmpty) {
+      return AuthState.signedIn(
+        CurrentUser(
+          id: savedId,
+          email: email,
+          fullName: initial.signedInFullName ?? '',
+          language: initial.languageCode ?? 'device',
+        ),
+      );
+    }
+
+    // Mock mode (or old installs with no saved id): the existing lookup.
+    if (store == null) return const AuthState.signedOut();
     try {
       var user = store.findUserByEmail(email);
       if (user == null) {

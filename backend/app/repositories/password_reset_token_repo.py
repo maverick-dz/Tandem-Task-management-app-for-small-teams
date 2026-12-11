@@ -69,3 +69,12 @@ class AbstractPasswordResetTokenRepo(ABC):
         at: datetime,
     ) -> int:
         """Only the newest link of a person works."""
+
+    @abstractmethod
+    async def latest_created_at(
+        self,
+        session: AsyncSession,
+        user_id: uuid.UUID,
+    ) -> datetime | None:
+        """When the person's newest link was made, or None."""
+        

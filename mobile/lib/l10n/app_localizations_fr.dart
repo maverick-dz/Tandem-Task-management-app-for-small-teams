@@ -418,6 +418,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get errors_memberHasOpenTasks =>
+      'Il reste des tâches ouvertes à réassigner. Faites-le d\'abord, puis réessayez.';
+
+  @override
+  String get errors_conflict =>
+      'Une règle de l\'équipe empêche ce changement. Actualisez et réessayez.';
+
+  @override
+  String get settings_deleteAccountDone => 'Votre compte a été supprimé.';
+
+  @override
   String notifications_alertsTaskReminder(String team) {
     return 'Une tâche de $team arrive bientôt à échéance.';
   }
@@ -526,10 +537,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_deleteAccountConfirm => 'Supprimer le compte';
-
-  @override
-  String get settings_deleteAccountDone =>
-      'La suppression du compte de démonstration est désactivée dans cet aperçu.';
 
   @override
   String get settings_deleteAccountKeep => 'Conserver le compte';
@@ -1212,4 +1219,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get teams_youBadge => 'Vous';
+
+  @override
+  String get settings_currentPasswordLabel => 'Mot de passe actuel';
+
+  @override
+  String get settings_currentPasswordWrong =>
+      'Ce n\'est pas votre mot de passe actuel.';
+
+  @override
+  String get settings_newPasswordSame =>
+      'Choisissez un mot de passe différent de l\'actuel.';
+
+  @override
+  String get settings_changePasswordDone => 'Votre mot de passe a été modifié.';
+
+  @override
+  String get auth_checkEmailHint =>
+      'Cela peut prendre une minute. Vérifiez vos courriers indésirables, puis ouvrez le lien sur ce téléphone.';
 }

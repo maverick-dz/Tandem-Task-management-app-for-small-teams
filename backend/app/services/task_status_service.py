@@ -83,16 +83,25 @@ async def change_status(
             detail={"current": status_view(task, now).model_dump(mode="json")},
         )
 
-    if task.status == status.value:
+    # The status lives on the assignee row. PostgreSQL's triggers then set
+    # tasks.status, completed_at, updated_at and version. Writing tasks.status
+    # directly is rejected by the database.
+    if assignee.status == status.value:
         return task, False
 
     previous = task.status
-    task.status = status.value
-    task.completed_at = now if status == TaskStatus.done else None
-    task.version += 1
     assignee.status = status.value
+    await session.flush()
 
-    if status == TaskStatus.done and previous != TaskStatus.done.value:
+    if session.get_bind().dialect.name == "postgresql":
+        await session.refresh(task)  # read back what the triggers computed
+    else:
+        # SQLite (the unit tests) has no triggers: do what they do.
+        task.status = status.value
+        task.completed_at = now if status == TaskStatus.done else None
+        task.version += 1
+
+    if task.status == TaskStatus.done.value and previous != TaskStatus.done.value:
         leaders = [uid for uid in await team_leaders(session, task.team_id) if uid != user.id]
         await create_alerts(
             session, leaders, NotificationKind.task_done.value, {"task_id": str(task.id)}

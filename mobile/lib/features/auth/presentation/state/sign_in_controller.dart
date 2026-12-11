@@ -4,6 +4,7 @@ import 'package:tandem/core/domain/validation/field_validators.dart';
 import 'package:tandem/core/network/api_error.dart';
 import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
+import 'package:tandem/core/network/session.dart';
 
 /// What the sign-in screen shows (screens 004 and 043).
 class SignInState {
@@ -34,11 +35,14 @@ class SignInCubit extends Cubit<SignInState> {
     required AuthRepository repository,
     required AuthCubit authCubit,
     required SettingsCubit settingsCubit,
+    SessionCubit? sessionCubit,
   }) : _repository = repository,
        _authCubit = authCubit,
        _settingsCubit = settingsCubit,
+       _sessionCubit = sessionCubit,
        super(const SignInState());
 
+  final SessionCubit? _sessionCubit;
   final AuthRepository _repository;
   final AuthCubit _authCubit;
   final SettingsCubit _settingsCubit;
@@ -63,6 +67,7 @@ class SignInCubit extends Cubit<SignInState> {
         password: password,
       );
       if (isClosed) return false;
+      _sessionCubit?.markSignedIn();
       _authCubit.signIn(user);
       await _settingsCubit.saveSignedInUser(user);
       if (isClosed) return false;

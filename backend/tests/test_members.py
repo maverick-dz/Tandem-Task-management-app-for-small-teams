@@ -1,12 +1,10 @@
-import uuid
 
 from sqlalchemy import select
 
-from app.models.enums import Role
 from app.models.notification import Notification
 from app.models.task import Task
 from app.models.team_member import TeamMember
-from tests.factories import auth, make_task, make_team, make_user, now
+from tests.factories import auth, make_task, make_team, make_user
 
 
 async def test_list_members_orders_roles_and_marks_current_and_last_admin(client, session):
@@ -77,7 +75,7 @@ async def test_remove_member_protects_self_and_keeps_tasks_alerts(
     omar = await make_user(session, "Omar")
     team = await make_team(session, [(sara, "admin"), (lina, "admin"), (omar, "member")])
     task = await make_task(session, team, omar)
-    alert = Notification(user_id=omar.id, type="assigned", payload={"task_id": str(task.id)})
+    alert = Notification(user_id=omar.id, type="task_assigned", task_id=task.id)
     session.add(alert)
     await session.commit()
 

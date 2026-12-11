@@ -17,7 +17,13 @@ async def _setup(session):
 
 async def test_a_due_reminder_is_sent_once(session, push):
     team, omar, _lina = await _setup(session)
-    task = await make_task(session, team, omar, reminder_at=now() - timedelta(minutes=1))
+    task = await make_task(
+        session,
+        team,
+        omar,
+        deadline=now() + timedelta(minutes=59),
+        reminder="one_hour_before",
+    )
 
     assert await jobs.send_due_reminders() == [task.id]
     assert await jobs.send_due_reminders() == []  # claimed: never sent twice
@@ -29,12 +35,25 @@ async def test_a_due_reminder_is_sent_once(session, push):
 
 async def test_reminders_skip_future_done_deleted_and_already_sent_tasks(session, push):
     team, omar, _lina = await _setup(session)
-    past = now() - timedelta(minutes=5)
-    await make_task(session, team, omar, reminder_at=now() + timedelta(hours=1))  # not yet
-    await make_task(session, team, omar, status="done", reminder_at=past)
-    await make_task(session, team, omar, reminder_at=past, deleted_at=now())
-    await make_task(session, team, omar, reminder_at=past, reminder_sent_at=now())
-    await make_task(session, team, omar)  # no reminder at all
+    due_deadline = now() + timedelta(minutes=30)
+    await make_task(
+        session, team, omar, deadline=now() + timedelta(hours=2), reminder="one_hour_before"
+    )  # not yet
+    await make_task(
+        session, team, omar, status="done", deadline=due_deadline, reminder="one_hour_before"
+    )
+    await make_task(
+        session, team, omar, deadline=due_deadline, reminder="one_hour_before", deleted_at=now()
+    )
+    await make_task(
+        session,
+        team,
+        omar,
+        deadline=due_deadline,
+        reminder="one_hour_before",
+        reminder_sent_at=now(),
+    )
+    await make_task(session, team, omar, deadline=due_deadline, reminder="none")
 
     assert await jobs.send_due_reminders() == []
     assert push.calls == []
@@ -42,9 +61,9 @@ async def test_reminders_skip_future_done_deleted_and_already_sent_tasks(session
 
 async def test_a_failing_push_does_not_stop_the_other_reminders(session, push):
     team, omar, _lina = await _setup(session)
-    past = now() - timedelta(minutes=1)
-    first = await make_task(session, team, omar, reminder_at=past)
-    second = await make_task(session, team, omar, reminder_at=past)
+    due_deadline = now() + timedelta(minutes=30)
+    first = await make_task(session, team, omar, deadline=due_deadline, reminder="one_hour_before")
+    second = await make_task(session, team, omar, deadline=due_deadline, reminder="one_hour_before")
     push.fail_next = True
 
     claimed = await jobs.send_due_reminders()
@@ -77,7 +96,9 @@ async def test_overdue_skips_done_deleted_and_future_tasks(session, push):
 
 async def test_a_given_clock_decides_what_is_due(session, push):
     team, omar, _lina = await _setup(session)
-    task = await make_task(session, team, omar, reminder_at=now() + timedelta(hours=3))
+    task = await make_task(
+        session, team, omar, deadline=now() + timedelta(hours=4), reminder="one_hour_before"
+    )
     assert await jobs.send_due_reminders(now=now()) == []
     assert await jobs.send_due_reminders(now=now() + timedelta(hours=4)) == [task.id]
 

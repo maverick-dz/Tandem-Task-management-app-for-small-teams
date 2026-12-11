@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.password_reset_token import PasswordResetToken
@@ -47,3 +47,15 @@ class PasswordResetTokenTable(DBBaseTable[PasswordResetToken]):
             row.used_at = at
         await session.flush()
         return len(rows)
+
+    async def latest_created_at(
+        self,
+        session: AsyncSession,
+        user_id: uuid.UUID,
+    ) -> datetime | None:
+        """When the person's newest link was made, or None if they never asked."""
+        return await session.scalar(
+            select(func.max(PasswordResetToken.created_at)).where(
+                PasswordResetToken.user_id == user_id
+            )
+        )

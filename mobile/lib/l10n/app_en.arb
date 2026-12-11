@@ -217,6 +217,9 @@
       }
     }
   },
+  "errors_memberHasOpenTasks": "There are still open tasks to reassign. Do that first, then try again.",
+  "errors_conflict": "A team rule prevents this change. Refresh and try again.",
+  "settings_deleteAccountDone": "Your account has been deleted.",
   "notifications_alertsTaskReminder": "A task in {team} is due soon.",
   "@notifications_alertsTaskReminder": {
     "placeholders": {
@@ -290,6 +293,7 @@
       }
     }
   },
+  "settings_deleteAccountDone": "Your account has been deleted.",
   "progress_thisWeek": "This week",
   "progress_title": "Progress",
   "progress_todoCount": "{count} to do",
@@ -306,7 +310,6 @@
   "settings_deleteAccount": "Delete account",
   "settings_deleteAccountBody": "Your account and personal data will be deleted. Demo accounts stay in memory in this preview.",
   "settings_deleteAccountConfirm": "Delete account",
-  "settings_deleteAccountDone": "Demo account deletion is disabled in this preview.",
   "settings_deleteAccountKeep": "Keep account",
   "settings_deleteAccountTitle": "Delete your account?",
   "settings_editProfileTitle": "Edit profile",
@@ -671,5 +674,10 @@
   "teams_switcherTitle": "Your teams",
   "teams_teamNameHint": "For example, Studio 4 Capstone",
   "teams_teamNameLabel": "Team name",
-  "teams_youBadge": "You"
+  "teams_youBadge": "You",
+  "settings_currentPasswordLabel":"Current password",
+  "settings_currentPasswordWrong":"This is not your current password.",
+  "settings_newPasswordSame":"Choose a password different from the current one.",
+  "settings_changePasswordDone":"Your password has been changed.",
+  "auth_checkEmailHint": "It can take a minute. Check your spam folder, then open the link on this phone."
 }

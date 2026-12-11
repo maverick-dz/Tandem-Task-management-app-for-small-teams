@@ -22,6 +22,10 @@ class MockAuthRepository implements AuthRepository {
   /// The person the current simulated reset belongs to. Null when none was
   /// made or when the email matched no account.
   String? _resetUserId;
+  @override
+  Future<void> deleteAccount() async {
+    await _controls.simulate();
+  }
 
   @override
   Future<CurrentUser> signIn({
@@ -112,4 +116,12 @@ class MockAuthRepository implements AuthRepository {
     fullName: user.fullName,
     language: user.language,
   );
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _controls.simulate();
+  }
 }

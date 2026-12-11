@@ -23,6 +23,7 @@ from app.repositories.user_repo import AbstractUserRepo
 from app.schemas.auth import AuthOut
 from app.schemas.users import ConsentOut, UserOut
 from app.services import user_service
+from app.services.email_sender import SmtpResetEmailSender
 
 
 class ResetEmailSender(Protocol):
@@ -42,7 +43,12 @@ _reset_sender: ResetEmailSender | None = None
 def get_reset_sender() -> ResetEmailSender:
     global _reset_sender
     if _reset_sender is None:
-        _reset_sender = NullResetEmailSender()
+        smtp_ready = settings.smtp_host and settings.smtp_user and settings.smtp_password
+        _reset_sender = (
+            SmtpResetEmailSender()
+            if smtp_ready and settings.public_base_url
+            else NullResetEmailSender()
+        )
     return _reset_sender
 
 
@@ -63,7 +69,7 @@ def _user_out(user: User, consent: Consent | None) -> UserOut:
         full_name=user.full_name,
         language=Language(user.language),
         consent=(
-            ConsentOut(policy_version=consent.policy_version, accepted_at=consent.accepted_at)
+            ConsentOut(policy_version=consent.policy_version, accepted_at=consent.agreed_at)
             if consent
             else None
         ),
@@ -140,6 +146,9 @@ async def request_password_reset(session: AsyncSession, *, email: str) -> None:
 
     reset_repo = AbstractPasswordResetTokenRepo.get_instance()
     now = datetime.now(UTC)
+    latest = await reset_repo.latest_created_at(session, user.id)
+    if latest is not None and now - latest < timedelta(seconds=60):
+        return  # same 202 as always, no second email
     await reset_repo.invalidate_pending_for_user(session, user.id, now)
 
     token = secrets.token_urlsafe(32)

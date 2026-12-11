@@ -8,30 +8,34 @@ class AppConfig {
 
   static const bool useMockAuth = bool.fromEnvironment(
     'USE_MOCK_AUTH',
-    defaultValue: true,
+    defaultValue: false,
+  );
+  static const bool useMockPasswordReset = bool.fromEnvironment(
+    'USE_MOCK_PASSWORD_RESET',
+    defaultValue: false,
   );
   static const bool useMockTeams = bool.fromEnvironment(
     'USE_MOCK_TEAMS',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockTasks = bool.fromEnvironment(
     'USE_MOCK_TASKS',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockAlerts = bool.fromEnvironment(
     'USE_MOCK_ALERTS',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockProfile = bool.fromEnvironment(
     'USE_MOCK_PROFILE',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockFeedback = bool.fromEnvironment(
     'USE_MOCK_FEEDBACK',
-    defaultValue: true,
+    defaultValue: false,
   );
   static const bool useMockBoard = bool.fromEnvironment(
     'USE_MOCK_BOARD',
-    defaultValue: true,
+    defaultValue: false,
   );
 }

@@ -103,6 +103,7 @@ async def test_task_and_assignee_repos_replace_assignee_and_soft_delete(session)
         notes="v1",
         deadline=deadline,
         reminder_offset=ReminderOffset.one_day_before,
+        owner_id=omar.id,
         created_by=sara.id,
     )
     await assignee_repo.assign(session, task_id=task.id, user_id=omar.id, status=TaskStatus.todo)
