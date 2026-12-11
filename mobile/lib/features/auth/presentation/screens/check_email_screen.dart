@@ -104,10 +104,7 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        InfoBanner(
-          text: l10n.auth_checkEmailPrototypeNotice,
-          icon: Icons.info_outline,
-        ),
+        InfoBanner(text: l10n.auth_checkEmailHint, icon: Icons.info_outline),
         if (state.error != null) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
           AuthErrorBanner(text: apiErrorMessage(l10n, state.error!)),
@@ -118,14 +115,6 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
             icon: Icons.check_circle_outline,
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: l10n.auth_checkEmailOpenLink,
-          variant: AppButtonVariant.secondary,
-          onPressed: state.submitting
-              ? null
-              : () => context.pushTo<void>(RouteNames.newPassword),
-        ),
       ],
     );
   }

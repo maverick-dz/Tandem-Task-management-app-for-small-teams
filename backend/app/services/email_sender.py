@@ -1,43 +1,53 @@
+import asyncio
 import logging
-
-import httpx
+import smtplib
+from email.message import EmailMessage
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
 
-class ResendResetEmailSender:
-    """Sends the reset link through Resend. Never raises and never logs the token."""
+class SmtpResetEmailSender:
+    """Sends the reset link through an SMTP server (Gmail, Brevo, ...).
+
+    Never raises and never logs the token or the password.
+    """
 
     async def send(self, email: str, token: str) -> None:
         link = f"{settings.public_base_url.rstrip('/')}/reset#token={token}"
         minutes = settings.password_reset_minutes
-        payload = {
-            "from": settings.mail_from,
-            "to": [email],
-            "subject": "Reset your Tandem password",
-            "text": (
-                "Someone asked to reset your Tandem password.\n\n"
-                f"Open this link on your phone: {link}\n\n"
-                f"It works once and expires in {minutes} minutes. "
-                "If this was not you, ignore this email."
-            ),
-            "html": (
-                "<p>Someone asked to reset your Tandem password.</p>"
-                f'<p><a href="{link}">Choose a new password</a></p>'
-                f"<p>The link works once and expires in {minutes} minutes. "
-                "If this was not you, ignore this email.</p>"
-            ),
-        }
+        message = EmailMessage()
+        message["From"] = settings.mail_from or settings.smtp_user
+        message["To"] = email
+        message["Subject"] = "Reset your Tandem password"
+        message.set_content(
+            "Someone asked to reset your Tandem password.\n\n"
+            f"Open this link on your phone: {link}\n\n"
+            f"It works once and expires in {minutes} minutes. "
+            "If this was not you, ignore this email."
+        )
+        message.add_alternative(
+            "<p>Someone asked to reset your Tandem password.</p>"
+            f'<p><a href="{link}">Choose a new password</a></p>'
+            f"<p>The link works once and expires in {minutes} minutes. "
+            "If this was not you, ignore this email.</p>",
+            subtype="html",
+        )
         try:
-            async with httpx.AsyncClient(timeout=8) as client:
-                response = await client.post(
-                    "https://api.resend.com/emails",
-                    headers={"Authorization": f"Bearer {settings.resend_api_key}"},
-                    json=payload,
-                )
-            if response.status_code >= 400:
-                logger.error("Resend refused the reset email: HTTP %s", response.status_code)
-        except httpx.HTTPError:
-            logger.exception("Could not reach Resend")
+            await asyncio.to_thread(self._send_blocking, message)
+        except Exception:
+            logger.exception("Could not send the reset email over SMTP")
+
+    @staticmethod
+    def _send_blocking(message: EmailMessage) -> None:
+        host, port = settings.smtp_host, settings.smtp_port
+        if port == 465:
+            with smtplib.SMTP_SSL(host, port, timeout=10) as smtp:
+                smtp.login(settings.smtp_user, settings.smtp_password)
+                smtp.send_message(message)
+        else:
+            with smtplib.SMTP(host, port, timeout=10) as smtp:
+                smtp.starttls()
+                smtp.login(settings.smtp_user, settings.smtp_password)
+                smtp.send_message(message)

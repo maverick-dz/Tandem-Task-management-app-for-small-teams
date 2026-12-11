@@ -23,7 +23,7 @@ from app.repositories.user_repo import AbstractUserRepo
 from app.schemas.auth import AuthOut
 from app.schemas.users import ConsentOut, UserOut
 from app.services import user_service
-from app.services.email_sender import ResendResetEmailSender
+from app.services.email_sender import SmtpResetEmailSender
 
 
 class ResetEmailSender(Protocol):
@@ -43,9 +43,10 @@ _reset_sender: ResetEmailSender | None = None
 def get_reset_sender() -> ResetEmailSender:
     global _reset_sender
     if _reset_sender is None:
+        smtp_ready = settings.smtp_host and settings.smtp_user and settings.smtp_password
         _reset_sender = (
-            ResendResetEmailSender()
-            if settings.resend_api_key and settings.public_base_url
+            SmtpResetEmailSender()
+            if smtp_ready and settings.public_base_url
             else NullResetEmailSender()
         )
     return _reset_sender

@@ -348,5 +348,6 @@
   "settings_currentPasswordLabel":"Mot de passe actuel",
   "settings_currentPasswordWrong":"Ce n'est pas votre mot de passe actuel.",
   "settings_newPasswordSame":"Choisissez un mot de passe différent de l'actuel.",
-  "settings_changePasswordDone":"Votre mot de passe a été modifié."
+  "settings_changePasswordDone":"Votre mot de passe a été modifié.",
+  "auth_checkEmailHint": "Cela peut prendre une minute. Vérifiez vos courriers indésirables, puis ouvrez le lien sur ce téléphone."
 }

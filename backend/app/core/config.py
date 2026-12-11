@@ -26,8 +26,15 @@ class Settings(BaseSettings):
 
     # How long a password-reset link stays usable (the app shows "expired" after this).
     password_reset_minutes: int = 30
-    resend_api_key: str | None = None
-    mail_from: str = "Tandem <onboarding@resend.dev>"
+
+    # Password-reset emails go out over SMTP (for example Gmail with an App Password).
+    # Without host, user and password, no email is sent.
+    mail_from: str = ""  # shown as the sender; falls back to smtp_user when empty
+    smtp_host: str | None = None
+    smtp_port: int = 465  # 465 = implicit TLS, 587 = STARTTLS
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+
     public_base_url: str = ""  # e.g. https://tandem-task-management-app-for-smal.vercel.app
 
 

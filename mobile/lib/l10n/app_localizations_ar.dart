@@ -1222,4 +1222,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_changePasswordDone => 'تم تغيير كلمة مرورك.';
+
+  @override
+  String get auth_checkEmailHint =>
+      'قد يستغرق الأمر دقيقة. تحقق من مجلد الرسائل غير المرغوب فيها، ثم افتح الرابط على هذا الهاتف.';
 }

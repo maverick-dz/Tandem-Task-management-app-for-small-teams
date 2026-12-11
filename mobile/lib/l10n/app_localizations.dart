@@ -2193,6 +2193,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your password has been changed.'**
   String get settings_changePasswordDone;
+
+  /// No description provided for @auth_checkEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It can take a minute. Check your spam folder, then open the link on this phone.'**
+  String get auth_checkEmailHint;
 }
 
 class _AppLocalizationsDelegate

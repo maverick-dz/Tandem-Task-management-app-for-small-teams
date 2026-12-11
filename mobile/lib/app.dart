@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/active_team.dart';
@@ -11,6 +12,7 @@ import 'package:tandem/core/storage/settings_cubit.dart';
 import 'package:tandem/core/theme/app_theme.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/l10n/app_localizations.dart';
+import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 
 /// The app: router, theme, and the language (the phone's, or the one chosen).
 class TandemApp extends StatefulWidget {
@@ -29,6 +31,9 @@ class TandemApp extends StatefulWidget {
 
 class _TandemAppState extends State<TandemApp> {
   late final AppRouter _router;
+  final AppLinks _appLinks = AppLinks();
+  StreamSubscription<Uri>? _linkSub;
+  String? _lastToken;
 
   @override
   void initState() {
@@ -41,6 +46,34 @@ class _TandemAppState extends State<TandemApp> {
           readReminderPromptSeen: () =>
               context.read<SettingsCubit>().state.reminderPromptSeen,
         );
+    _linkSub = _appLinks.uriLinkStream.listen(_handleLink);
+    unawaited(
+      _appLinks.getInitialLink().then((uri) {
+        if (uri != null) _handleLink(uri);
+      }),
+    );
+  }
+
+  void _handleLink(Uri uri) {
+    if (uri.scheme != 'tandem' || uri.host != 'reset') return;
+    final token = uri.queryParameters['token'];
+    if (token == null || token.length < 16 || token == _lastToken) return;
+    _lastToken = token;
+    context.read<PasswordResetCubit>().setToken(token);
+    final navigator = _router.navigatorKey.currentState;
+    if (navigator == null) return; // cold start: the splash reads the token
+    unawaited(
+      navigator.pushNamedAndRemoveUntil<void>(
+        RouteNames.newPassword,
+        (_) => false,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_linkSub?.cancel());
+    super.dispose();
   }
 
   @override

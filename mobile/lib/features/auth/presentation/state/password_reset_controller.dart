@@ -20,6 +20,7 @@ class PasswordResetState {
     this.passwordIssue,
     this.confirmIssue,
     this.status,
+    this.token,
   });
 
   /// The address of the request, shown on "Check your email".
@@ -29,6 +30,9 @@ class PasswordResetState {
   final FieldIssue? emailIssue;
   final FieldIssue? passwordIssue;
   final FieldIssue? confirmIssue;
+
+  /// The token of the opened reset link. Null until a link is opened.
+  final String? token;
 
   /// Null until [PasswordResetCubit.loadStatus] has answered.
   final ResetStatus? status;
@@ -46,6 +50,7 @@ class PasswordResetState {
     Object? passwordIssue = _keep,
     Object? confirmIssue = _keep,
     Object? status = _keep,
+    Object? token = _keep,
   }) {
     return PasswordResetState(
       email: email ?? this.email,
@@ -61,6 +66,7 @@ class PasswordResetState {
           ? this.confirmIssue
           : confirmIssue as FieldIssue?,
       status: identical(status, _keep) ? this.status : status as ResetStatus?,
+      token: identical(token, _keep) ? this.token : token as String?,
     );
   }
 }
@@ -140,7 +146,9 @@ class PasswordResetCubit extends Cubit<PasswordResetState>
   /// Reads where the current request stands. Never fails.
   Future<void> loadStatus() async {
     final epoch = _epoch;
-    final status = await _repository.resetStatus();
+    final status = await _repository.resetStatus(
+      token: state.token,
+    ); // in loadStatus
     if (_stale(epoch)) return;
     emit(state.copyWith(status: status));
   }
@@ -180,15 +188,26 @@ class PasswordResetCubit extends Cubit<PasswordResetState>
       ),
     );
     try {
-      await _repository.completePasswordReset(password);
+      await _repository.completePasswordReset(
+        password,
+        token: state.token,
+      ); // in complete
       if (_stale(epoch)) return false;
-      emit(state.copyWith(submitting: false, status: ResetStatus.used));
+      emit(
+        state.copyWith(
+          submitting: false,
+          status: ResetStatus.used,
+          token: null,
+        ),
+      );
       return true;
     } on ApiError catch (error) {
       if (_stale(epoch)) return false;
       if (error.code == codeResetLinkInvalid) {
         // Re-read the real status so "expired" and "used" stay accurate.
-        final status = await _repository.resetStatus();
+        final status = await _repository.resetStatus(
+          token: state.token,
+        ); // inside the codeResetLinkInvalid branch
         if (_stale(epoch)) return false;
         emit(
           state.copyWith(
@@ -210,6 +229,20 @@ class PasswordResetCubit extends Cubit<PasswordResetState>
       );
       return false;
     }
+  }
+
+  /// A reset link was opened: keep its token and forget any earlier result.
+  void setToken(String token) {
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        token: token,
+        status: null,
+        error: null,
+        passwordIssue: null,
+        confirmIssue: null,
+      ),
+    );
   }
 
   /// Called when the person edits a field.

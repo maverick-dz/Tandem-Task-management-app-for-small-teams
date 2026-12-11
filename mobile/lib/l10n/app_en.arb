@@ -678,5 +678,6 @@
   "settings_currentPasswordLabel":"Current password",
   "settings_currentPasswordWrong":"This is not your current password.",
   "settings_newPasswordSame":"Choose a password different from the current one.",
-  "settings_changePasswordDone":"Your password has been changed."
+  "settings_changePasswordDone":"Your password has been changed.",
+  "auth_checkEmailHint": "It can take a minute. Check your spam folder, then open the link on this phone."
 }

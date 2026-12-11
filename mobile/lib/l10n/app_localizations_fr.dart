@@ -1233,4 +1233,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_changePasswordDone => 'Votre mot de passe a été modifié.';
+
+  @override
+  String get auth_checkEmailHint =>
+      'Cela peut prendre une minute. Vérifiez vos courriers indésirables, puis ouvrez le lien sur ce téléphone.';
 }

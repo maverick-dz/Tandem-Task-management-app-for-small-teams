@@ -1221,4 +1221,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_changePasswordDone => 'Your password has been changed.';
+
+  @override
+  String get auth_checkEmailHint =>
+      'It can take a minute. Check your spam folder, then open the link on this phone.';
 }

@@ -348,5 +348,6 @@
   "settings_currentPasswordLabel":"كلمة المرور الحالية",
   "settings_currentPasswordWrong":"هذه ليست كلمة مرورك الحالية.",
   "settings_newPasswordSame":"اختر كلمة مرور مختلفة عن الحالية.",
-  "settings_changePasswordDone":"تم تغيير كلمة مرورك."
+  "settings_changePasswordDone":"تم تغيير كلمة مرورك.",
+  "auth_checkEmailHint": "قد يستغرق الأمر دقيقة. تحقق من مجلد الرسائل غير المرغوب فيها، ثم افتح الرابط على هذا الهاتف."
 }
