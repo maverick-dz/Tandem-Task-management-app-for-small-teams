@@ -6,6 +6,7 @@ without credentials the default sender does nothing, so the Alerts list keeps wo
 
 import asyncio
 import json
+import logging
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -71,6 +72,9 @@ class FcmPushSender:
                     (messaging.UnregisteredError, messaging.SenderIdMismatchError),
                 ):
                     invalid.append(token)  # the app was uninstalled: forget the token
+        #####
+        errors = [repr(r.exception) for r in response.responses if not r.success]
+        logging.getLogger(__name__).warning("FCM sent=%s errors=%s", sent, errors)
         return PushResult(sent=sent, invalid_tokens=tuple(invalid))
 
 
