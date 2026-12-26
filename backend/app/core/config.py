@@ -35,7 +35,8 @@ class Settings(BaseSettings):
     smtp_user: str | None = None
     smtp_password: str | None = None
 
-    public_base_url: str = ""  # e.g. https://tandem-task-management-app-for-smal.vercel.app
+    public_base_url: str = ""
+    cron_secret: str = ""
 
 
 settings = Settings()

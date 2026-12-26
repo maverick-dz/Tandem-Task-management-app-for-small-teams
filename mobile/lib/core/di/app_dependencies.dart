@@ -75,7 +75,11 @@ class AppDependencies {
        mockClock = mockClock ?? const SystemMockClock(),
        mockIds = mockIds ?? MockIdGenerator(),
        mockControls = mockControls ?? MockControls.fromEnvironment(),
-       unauthorizedSignal = unauthorizedSignal ?? UnauthorizedSignal(),
+       unauthorizedSignal =
+           unauthorizedSignal ??
+           (tokenStorage == null
+               ? ApiClient.getInstance().unauthorizedSignal
+               : UnauthorizedSignal()),
        pushGateway =
            pushGateway ??
            (pushEnabled ? FirebasePushGateway() : const NoopPushGateway()),
