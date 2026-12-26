@@ -31,6 +31,18 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tandem" android:host="reset" />
             </intent-filter>
+                        <!-- NEW: invite links -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tandem" android:host="join" />
+            </intent-filter>
+
+            <!-- NEW: let app_links handle links, not Flutter -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
