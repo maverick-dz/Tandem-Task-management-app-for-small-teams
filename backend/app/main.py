@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import web
+from app.api import cron, web
 from app.api.v1 import (
     auth,
     device_tokens,
@@ -57,3 +57,4 @@ for module in (
 ):
     app.include_router(module.router, prefix="/api/v1")
 app.include_router(web.router)
+app.include_router(cron.router)
