@@ -53,6 +53,8 @@ class _TeamGateScreenState extends State<TeamGateScreen> {
       );
     } on ApiError catch (error) {
       if (!mounted || context.readSignedInUser()?.id != user.id) return;
+      // Session expired: keep the skeleton while the app goes to sign-in.
+      if (error.statusCode == 401) return;
       setState(() => _error = error);
     } on Object {
       if (!mounted || context.readSignedInUser()?.id != user.id) return;

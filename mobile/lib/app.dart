@@ -13,6 +13,7 @@ import 'package:tandem/core/theme/app_theme.dart';
 import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/l10n/app_localizations.dart';
 import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
+import 'package:tandem/core/notifications/push_registration.dart';
 
 /// The app: router, theme, and the language (the phone's, or the one chosen).
 class TandemApp extends StatefulWidget {
@@ -91,7 +92,14 @@ class _TandemAppState extends State<TandemApp> {
         ),
         BlocListener<SessionCubit, SessionState>(
           listener: (context, session) {
-            if (session.signedIn) return;
+            if (session.signedIn) {
+              unawaited(
+                context.read<PushRegistration>().register().catchError(
+                  (Object _) {},
+                ),
+              );
+              return;
+            }
             final authCubit = context.read<AuthCubit>();
             if (!authCubit.state.isSignedIn) return;
             authCubit.signOut();

@@ -88,7 +88,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   void _selectPreset(int days) {
     final now = DateTime.now();
     setState(() {
-      _deadline = DateTime(now.year, now.month, now.day + days, 17);
+      _deadline = DateTime(
+        now.year,
+        now.month,
+        now.day + days,
+        _deadline.hour,
+        _deadline.minute,
+      );
       _saveError = null;
     });
   }
@@ -101,6 +107,29 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     if (picked != null && mounted) {
       setState(() {
         _deadline = picked;
+        _saveError = null;
+      });
+    }
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_deadline),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _deadline = DateTime(
+          _deadline.year,
+          _deadline.month,
+          _deadline.day,
+          picked.hour,
+          picked.minute,
+        );
         _saveError = null;
       });
     }
@@ -356,6 +385,15 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                               label: l10n.tasks_pickADate,
                               selected: false,
                               onTap: _pickDate,
+                            ),
+                            AppChoiceChip(
+                              label: dates.time(_deadline),
+                              selected: true,
+                              leading: const Icon(
+                                Icons.schedule_rounded,
+                                size: 20,
+                              ),
+                              onTap: _pickTime,
                             ),
                           ],
                         ),
