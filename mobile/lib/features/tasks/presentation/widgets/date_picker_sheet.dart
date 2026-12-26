@@ -148,9 +148,15 @@ class _TandemDatePickerSheetState extends State<_TandemDatePickerSheet> {
         const SizedBox(height: AppSpacing.md),
         AppButton(
           label: l10n.tasks_setDate,
-          onPressed: () => Navigator.of(
-            context,
-          ).pop(DateTime(_selected.year, _selected.month, _selected.day, 17)),
+          onPressed: () => Navigator.of(context).pop(
+            DateTime(
+              _selected.year,
+              _selected.month,
+              _selected.day,
+              widget.initialDate.hour,
+              widget.initialDate.minute,
+            ),
+          ),
         ),
         Center(
           child: AppLinkButton(

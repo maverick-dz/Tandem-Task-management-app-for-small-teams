@@ -25,7 +25,9 @@ def compute_reminder_at(deadline: datetime | None, offset: str | None) -> dateti
         return None
     if offset == ReminderOffset.on_day:
         local_day = deadline.astimezone(APP_TZ).date()
-        return datetime.combine(local_day, time(ON_DAY_HOUR), tzinfo=APP_TZ)
+        morning = datetime.combine(local_day, time(ON_DAY_HOUR), tzinfo=APP_TZ)
+        # An early deadline must still be reminded before it is due.
+        return min(morning, deadline - timedelta(hours=1))
     if offset == ReminderOffset.one_day_before:
         return deadline - timedelta(days=1)
     if offset == ReminderOffset.one_hour_before:
