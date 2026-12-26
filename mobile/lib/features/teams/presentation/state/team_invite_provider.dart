@@ -4,11 +4,13 @@ import 'package:tandem/core/context/auth_state.dart';
 import 'package:tandem/core/domain/models/team_invite_model.dart';
 import 'package:tandem/core/state/load_cubit.dart';
 import 'package:tandem/features/teams/data/team_repository.dart';
+import 'package:tandem/core/network/api_client.dart';
 
 /// The text people share: the link form of an invite code. It is the form the
 /// join screen reads back (`extractInviteCodeFromLink`). `tandem.example` is a
 /// reserved example domain: the prototype has no real link.
-String inviteLinkFor(String code) => 'tandem.example/join/$code';
+String inviteLinkFor(String code) =>
+    '${Uri.parse(apiBaseUrl).origin}/join/$code';
 
 /// "QX47MP" as "QX4 7MP", the way the design shows it. Only for display: the
 /// code itself has no space.

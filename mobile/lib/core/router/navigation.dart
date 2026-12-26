@@ -25,6 +25,7 @@ Map<String, String>? matchPattern(String path, String pattern) {
 /// Tracks the top [PageRoute] location, ignoring dialogs and bottom sheets.
 class LocationObserver extends NavigatorObserver {
   final List<PageRoute<dynamic>> _stack = <PageRoute<dynamic>>[];
+  VoidCallback? onChanged;
 
   String? get currentLocation =>
       _stack.isEmpty ? null : _stack.last.settings.name;
@@ -34,6 +35,7 @@ class LocationObserver extends NavigatorObserver {
     if (route is PageRoute<dynamic>) {
       _stack.add(route);
     }
+    onChanged?.call();
   }
 
   @override

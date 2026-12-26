@@ -15,6 +15,7 @@ import 'package:tandem/features/teams/presentation/state/join_team_controller.da
 import 'package:tandem/features/teams/presentation/state/my_teams_controller.dart';
 import 'package:tandem/features/teams/presentation/widgets/ltr_text_field.dart';
 import 'package:tandem/features/teams/presentation/widgets/teams_page.dart';
+import 'package:tandem/core/router/pending_invite.dart';
 
 /// Screen 018 (Arabic: 074): join a team with a six-character code, or by
 /// pasting the invite link.
@@ -50,6 +51,12 @@ class _JoinTeamViewState extends State<_JoinTeamView> {
   final TextEditingController _code = TextEditingController();
   final TextEditingController _link = TextEditingController();
   final FocusNode _linkFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _code.text = PendingInvite.take() ?? '';
+  }
 
   @override
   void dispose() {

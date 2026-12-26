@@ -14,6 +14,7 @@ import 'package:tandem/features/auth/data/auth_repository.dart';
 import 'package:tandem/l10n/app_localizations.dart';
 import 'package:tandem/features/auth/presentation/state/password_reset_controller.dart';
 import 'package:tandem/core/notifications/push_registration.dart';
+import 'package:tandem/core/router/pending_invite.dart';
 
 /// The app: router, theme, and the language (the phone's, or the one chosen).
 class TandemApp extends StatefulWidget {
@@ -47,6 +48,8 @@ class _TandemAppState extends State<TandemApp> {
           readReminderPromptSeen: () =>
               context.read<SettingsCubit>().state.reminderPromptSeen,
         );
+    _router.observer.onChanged = () => WidgetsBinding.instance
+        .addPostFrameCallback((_) => _openPendingInvite());
     _linkSub = _appLinks.uriLinkStream.listen(_handleLink);
     unawaited(
       _appLinks.getInitialLink().then((uri) {
@@ -56,7 +59,15 @@ class _TandemAppState extends State<TandemApp> {
   }
 
   void _handleLink(Uri uri) {
-    if (uri.scheme != 'tandem' || uri.host != 'reset') return;
+    if (uri.scheme != 'tandem') return;
+    if (uri.host == 'join') {
+      final code = uri.queryParameters['code'];
+      if (code == null || code.isEmpty) return;
+      PendingInvite.code = code;
+      _openPendingInvite();
+      return;
+    }
+    if (uri.host != 'reset') return;
     final token = uri.queryParameters['token'];
     if (token == null || token.length < 16 || token == _lastToken) return;
     _lastToken = token;
@@ -69,6 +80,28 @@ class _TandemAppState extends State<TandemApp> {
         (_) => false,
       ),
     );
+  }
+
+  void _openPendingInvite() {
+    if (!mounted || PendingInvite.code == null) return;
+    final navigator = _router.navigatorKey.currentState;
+    final location = _router.observer.currentLocation;
+    if (navigator == null || location == null) return;
+    if (!context.read<AuthCubit>().state.isSignedIn) return;
+    const notReady = <String>{
+      RouteNames.splash,
+      RouteNames.onboarding,
+      RouteNames.privacy,
+      RouteNames.signIn,
+      RouteNames.signUp,
+      RouteNames.resetPassword,
+      RouteNames.checkEmail,
+      RouteNames.newPassword,
+      RouteNames.allowReminders,
+      RouteNames.teamGate,
+    };
+    if (notReady.contains(Uri.parse(location).path)) return;
+    unawaited(navigator.pushNamed<void>(RouteNames.joinTeam));
   }
 
   @override
