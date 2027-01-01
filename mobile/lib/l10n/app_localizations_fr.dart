@@ -904,6 +904,66 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tasks_titleRequired => 'Saisissez un titre de tâche.';
 
   @override
+  String get tasks_commentsTitle => "Commentaires";
+
+  @override
+  String get tasks_commentsEmpty => "Aucun commentaire pour le moment. Lancez la discussion.";
+
+  @override
+  String get tasks_commentHint => "Écrire un commentaire…";
+
+  @override
+  String get tasks_commentSend => "Envoyer";
+
+  @override
+  String get tasks_commentEdit => "Modifier le commentaire";
+
+  @override
+  String get tasks_commentDelete => "Supprimer le commentaire";
+
+  @override
+  String get tasks_commentDeleteConfirm => "Supprimer ce commentaire ?";
+
+  @override
+  String get tasks_commentAdded => "Commentaire ajouté.";
+
+  @override
+  String get tasks_commentFailed => "Impossible de mettre à jour les commentaires. Réessayez.";
+
+  @override
+  String get tasks_attachmentsTitle => "Fichiers joints";
+
+  @override
+  String get tasks_attachmentsEmpty => "Aucun fichier joint pour le moment.";
+
+  @override
+  String get tasks_attachmentAdd => "Joindre un fichier";
+
+  @override
+  String get tasks_attachmentUploading => "Envoi…";
+
+  @override
+  String get tasks_attachmentOpen => "Ouvrir le fichier";
+
+  @override
+  String get tasks_attachmentDelete => "Supprimer le fichier";
+
+  @override
+  String get tasks_attachmentDeleteConfirm => "Supprimer ce fichier joint ?";
+
+  @override
+  String get tasks_attachmentUploaded => "Fichier envoyé.";
+
+  @override
+  String get tasks_attachmentFailed => "Impossible de mettre à jour les fichiers joints. Réessayez.";
+
+  @override
+  String get tasks_attachmentTooLarge => "Le fichier dépasse la limite de 10 Mo.";
+
+  @override
+  String get tasks_attachmentNoBytes => "Impossible de lire le fichier sélectionné.";
+
+  @override
   String get tasks_undo => 'Annuler';
 
   @override

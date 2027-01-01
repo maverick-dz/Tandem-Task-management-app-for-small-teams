@@ -899,6 +899,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasks_titleRequired => 'أدخل عنوان المهمة.';
 
   @override
+  String get tasks_commentsTitle => "التعليقات";
+
+  @override
+  String get tasks_commentsEmpty => "لا توجد تعليقات بعد. ابدأ المحادثة.";
+
+  @override
+  String get tasks_commentHint => "اكتب تعليقًا…";
+
+  @override
+  String get tasks_commentSend => "إرسال";
+
+  @override
+  String get tasks_commentEdit => "تعديل التعليق";
+
+  @override
+  String get tasks_commentDelete => "حذف التعليق";
+
+  @override
+  String get tasks_commentDeleteConfirm => "هل تريد حذف هذا التعليق؟";
+
+  @override
+  String get tasks_commentAdded => "تمت إضافة التعليق.";
+
+  @override
+  String get tasks_commentFailed => "تعذر تحديث التعليقات. حاول مرة أخرى.";
+
+  @override
+  String get tasks_attachmentsTitle => "المرفقات";
+
+  @override
+  String get tasks_attachmentsEmpty => "لا توجد ملفات مرفقة بعد.";
+
+  @override
+  String get tasks_attachmentAdd => "إرفاق ملف";
+
+  @override
+  String get tasks_attachmentUploading => "جارٍ الرفع…";
+
+  @override
+  String get tasks_attachmentOpen => "فتح الملف";
+
+  @override
+  String get tasks_attachmentDelete => "حذف الملف";
+
+  @override
+  String get tasks_attachmentDeleteConfirm => "هل تريد حذف هذا المرفق؟";
+
+  @override
+  String get tasks_attachmentUploaded => "تم رفع الملف.";
+
+  @override
+  String get tasks_attachmentFailed => "تعذر تحديث المرفقات. حاول مرة أخرى.";
+
+  @override
+  String get tasks_attachmentTooLarge => "حجم الملف أكبر من الحد الأقصى 10 ميغابايت.";
+
+  @override
+  String get tasks_attachmentNoBytes => "تعذرت قراءة الملف المحدد.";
+
+  @override
   String get tasks_undo => 'تراجع';
 
   @override

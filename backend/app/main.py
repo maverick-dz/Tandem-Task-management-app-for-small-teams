@@ -4,7 +4,9 @@ from fastapi import FastAPI
 
 from app.api import cron, web
 from app.api.v1 import (
+    attachments,
     auth,
+    comments,
     device_tokens,
     feedback,
     members,
@@ -41,10 +43,13 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# One line per router. The contract routers (auth, teams, members, tasks, notifications)
-# answer 501 NOT_IMPLEMENTED until their bodies are written; the rest work.
+# One line per router. Comments and attachments are N's collaboration feature;
+# their API shapes are documented as a proposed extension pending team-lead approval.
+# Other contract-only routers retain their 501 NOT_IMPLEMENTED responses until implemented.
 for module in (
     auth,
+    comments,
+    attachments,
     users,
     teams,
     members,

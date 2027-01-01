@@ -28,7 +28,11 @@ class ErrorCode(str, enum.Enum):
     RESET_LINK_INVALID = "RESET_LINK_INVALID"
     MEMBER_HAS_OPEN_TASKS = "MEMBER_HAS_OPEN_TASKS"  # reassign open tasks first (409)
     CONFLICT = "CONFLICT"  # a database rule refused the change (409)
-    # An endpoint whose contract is written but whose code is not. Remove with the last stub.
+    # Comments and Neon Object Storage attachments (N collaboration feature).
+    COMMENT_NOT_FOUND = "COMMENT_NOT_FOUND"
+    ATTACHMENT_NOT_FOUND = "ATTACHMENT_NOT_FOUND"
+    FILE_TOO_LARGE = "FILE_TOO_LARGE"
+    STORAGE_UNAVAILABLE = "STORAGE_UNAVAILABLE"
     NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
 
 

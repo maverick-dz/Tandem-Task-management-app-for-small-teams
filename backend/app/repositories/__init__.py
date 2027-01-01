@@ -14,6 +14,8 @@ Repositories never commit and never raise HTTP errors: the service owns the tran
 decides which `AppError` a missing row or a conflict becomes.
 """
 
+from app.repositories.attachment_repo import AbstractAttachmentRepo
+from app.repositories.comment_repo import AbstractCommentRepo
 from app.repositories.consent_repo import AbstractConsentRepo
 from app.repositories.device_token_repo import AbstractDeviceTokenRepo
 from app.repositories.feedback_repo import AbstractFeedbackRepo
@@ -27,6 +29,8 @@ from app.repositories.team_repo import AbstractTeamRepo
 from app.repositories.user_repo import AbstractUserRepo
 
 __all__ = [
+    "AbstractAttachmentRepo",
+    "AbstractCommentRepo",
     "AbstractConsentRepo",
     "AbstractDeviceTokenRepo",
     "AbstractFeedbackRepo",

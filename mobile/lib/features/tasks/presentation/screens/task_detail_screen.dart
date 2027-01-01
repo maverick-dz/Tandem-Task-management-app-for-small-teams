@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tandem/core/context/app_context.dart';
@@ -22,14 +25,19 @@ import 'package:tandem/core/widgets/app_text.dart';
 import 'package:tandem/core/widgets/avatar_initial.dart';
 import 'package:tandem/core/widgets/info_banner.dart';
 import 'package:tandem/core/widgets/loading_skeleton.dart';
+import 'package:tandem/features/tasks/data/api_attachments_repository.dart';
+import 'package:tandem/features/tasks/data/api_comments_repository.dart';
+import 'package:tandem/features/tasks/presentation/state/attachments_cubit.dart';
+import 'package:tandem/features/tasks/presentation/state/comments_cubit.dart';
 import 'package:tandem/features/tasks/presentation/widgets/change_status_sheet.dart';
+import 'package:tandem/features/tasks/presentation/widgets/task_attachments_section.dart';
+import 'package:tandem/features/tasks/presentation/widgets/task_comments_section.dart';
 import 'package:tandem/features/tasks/presentation/widgets/delete_task_dialog.dart';
 import 'package:tandem/features/tasks/presentation/widgets/task_completed_sheet.dart';
 
 /// Screens 023 (Task detail) and 058 (Task detail, Member view).
 ///
-/// Version 1 shows only the status buttons, owner, deadline and reminder
-/// (comments, checklists and attachments are after v1).
+/// Task detail, including task comments and file attachments.
 class TaskDetailScreen extends StatefulWidget {
   const TaskDetailScreen({required this.taskId, super.key});
 
@@ -41,6 +49,46 @@ class TaskDetailScreen extends StatefulWidget {
 
 class _TaskDetailScreenState extends State<TaskDetailScreen> {
   bool _busy = false;
+  late CommentsCubit _commentsCubit;
+  late AttachmentsCubit _attachmentsCubit;
+  bool _collaborationInitialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_collaborationInitialized) return;
+    _createCollaborationCubits(context.read<Dio>());
+    _collaborationInitialized = true;
+  }
+
+  void _createCollaborationCubits(Dio dio) {
+    _commentsCubit = CommentsCubit(
+      repository: CommentsApiRepo(dio: dio),
+      taskId: widget.taskId,
+    );
+    _attachmentsCubit = AttachmentsCubit(
+      repository: AttachmentsApiRepo(dio: dio),
+      taskId: widget.taskId,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant TaskDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.taskId == widget.taskId || !_collaborationInitialized) return;
+    unawaited(_commentsCubit.close());
+    unawaited(_attachmentsCubit.close());
+    _createCollaborationCubits(context.read<Dio>());
+  }
+
+  @override
+  void dispose() {
+    if (_collaborationInitialized) {
+      unawaited(_commentsCubit.close());
+      unawaited(_attachmentsCubit.close());
+    }
+    super.dispose();
+  }
 
   void _goBack() {
     if (context.canGoBack()) {
@@ -415,6 +463,20 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             style: type.caption(),
                           ),
                         ],
+                        const SizedBox(height: AppSpacing.lg),
+                        TaskCommentsSection(
+                          cubit: _commentsCubit,
+                          currentUserId: currentUserId,
+                          canModerate: canDelete,
+                          enabled: !offline,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TaskAttachmentsSection(
+                          cubit: _attachmentsCubit,
+                          currentUserId: currentUserId,
+                          canModerate: canDelete,
+                          enabled: !offline,
+                        ),
                       ],
                     ),
                   ),

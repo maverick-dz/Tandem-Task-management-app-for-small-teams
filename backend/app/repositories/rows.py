@@ -9,6 +9,8 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.models.attachment import Attachment
+from app.models.comment import Comment
 from app.models.notification import Notification
 from app.models.task import Task
 from app.models.team import Team
@@ -53,3 +55,19 @@ class AlertRow:
     team_name: str | None
     task_id: uuid.UUID | None
     actor_name: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class CommentRow:
+    """A task comment with its author's display name."""
+
+    comment: Comment
+    author_name: str
+
+
+@dataclass(frozen=True, slots=True)
+class AttachmentRow:
+    """Attachment metadata with the uploader's display name snapshot."""
+
+    attachment: Attachment
+    uploaded_by_name: str

@@ -1,8 +1,9 @@
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
     # Neon: the pooled URL (-pooler host). The schema is created from the models
     # (`python -m app.db.init_db`); there are no migrations.
@@ -34,6 +35,31 @@ class Settings(BaseSettings):
     smtp_port: int = 465  # 465 = implicit TLS, 587 = STARTTLS
     smtp_user: str | None = None
     smtp_password: str | None = None
+
+    # Neon Object Storage (S3-compatible). Neon CLI uses the AWS_* environment names.
+    object_storage_endpoint_url: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("OBJECT_STORAGE_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3"),
+    )
+    object_storage_region: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("OBJECT_STORAGE_REGION", "AWS_REGION"),
+    )
+    object_storage_access_key_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("OBJECT_STORAGE_ACCESS_KEY_ID", "AWS_ACCESS_KEY_ID"),
+    )
+    object_storage_secret_access_key: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("OBJECT_STORAGE_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"),
+    )
+    object_storage_bucket: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("NEON_STORAGE_BUCKET", "OBJECT_STORAGE_BUCKET"),
+    )
+    attachment_max_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
+    # S3-compatible presigned URLs support expiry values up to seven days.
+    attachment_download_url_seconds: int = Field(default=300, gt=0, le=604800)
 
     public_base_url: str = ""
     cron_secret: str = ""

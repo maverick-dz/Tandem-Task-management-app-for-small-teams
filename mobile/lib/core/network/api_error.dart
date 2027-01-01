@@ -40,6 +40,10 @@ const Map<String, ApiErrorKind> _kinds = <String, ApiErrorKind>{
   'NOT_IMPLEMENTED': ApiErrorKind.unavailable,
   'MEMBER_HAS_OPEN_TASKS': ApiErrorKind.memberHasOpenTasks,
   'CONFLICT': ApiErrorKind.conflict,
+  'COMMENT_NOT_FOUND': ApiErrorKind.notFound,
+  'ATTACHMENT_NOT_FOUND': ApiErrorKind.notFound,
+  'FILE_TOO_LARGE': ApiErrorKind.validation,
+  'STORAGE_UNAVAILABLE': ApiErrorKind.unavailable,
 };
 
 class ApiError implements Exception {

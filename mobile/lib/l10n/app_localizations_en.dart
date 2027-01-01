@@ -896,6 +896,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasks_titleRequired => 'Enter a task title.';
 
   @override
+  String get tasks_commentsTitle => "Comments";
+
+  @override
+  String get tasks_commentsEmpty => "No comments yet. Start the conversation.";
+
+  @override
+  String get tasks_commentHint => "Write a comment…";
+
+  @override
+  String get tasks_commentSend => "Send";
+
+  @override
+  String get tasks_commentEdit => "Edit comment";
+
+  @override
+  String get tasks_commentDelete => "Delete comment";
+
+  @override
+  String get tasks_commentDeleteConfirm => "Delete this comment?";
+
+  @override
+  String get tasks_commentAdded => "Comment added.";
+
+  @override
+  String get tasks_commentFailed => "Could not update comments. Try again.";
+
+  @override
+  String get tasks_attachmentsTitle => "Attachments";
+
+  @override
+  String get tasks_attachmentsEmpty => "No files attached yet.";
+
+  @override
+  String get tasks_attachmentAdd => "Attach a file";
+
+  @override
+  String get tasks_attachmentUploading => "Uploading…";
+
+  @override
+  String get tasks_attachmentOpen => "Open file";
+
+  @override
+  String get tasks_attachmentDelete => "Delete file";
+
+  @override
+  String get tasks_attachmentDeleteConfirm => "Delete this attachment?";
+
+  @override
+  String get tasks_attachmentUploaded => "File uploaded.";
+
+  @override
+  String get tasks_attachmentFailed => "Could not update attachments. Try again.";
+
+  @override
+  String get tasks_attachmentTooLarge => "The file is larger than the 10 MB limit.";
+
+  @override
+  String get tasks_attachmentNoBytes => "The selected file could not be read.";
+
+  @override
   String get tasks_undo => 'Undo';
 
   @override

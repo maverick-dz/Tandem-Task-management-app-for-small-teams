@@ -1,8 +1,8 @@
 """Pins the endpoint contract and the repository wiring.
 
-The endpoints of `auth`, `teams`, `members`, `tasks` and `notifications` are written as a
-contract first (their bodies answer 501). These tests keep passing when a body is written: they
-check that the route exists and accepts the documented request, not that it is still a stub.
+The original API is contract-first. This test also pins N's proposed comments and attachments
+routes while their extension document is reviewed by the team lead. The request-shape check only
+verifies that documented requests are accepted by routing/validation; feature tests verify behavior.
 """
 
 import pkgutil
@@ -54,6 +54,14 @@ CONTRACT: list[tuple[str, str, dict | None, bool]] = [
     ("GET", f"/api/v1/teams/{ID}/tasks", None, True),
     ("POST", f"/api/v1/teams/{ID}/tasks", TASK_BODY, True),
     ("GET", f"/api/v1/tasks/{ID}", None, True),
+    ("GET", f"/api/v1/tasks/{ID}/comments", None, True),
+    ("POST", f"/api/v1/tasks/{ID}/comments", {"body": "Looks good"}, True),
+    ("PATCH", f"/api/v1/comments/{ID}", {"body": "Updated"}, True),
+    ("DELETE", f"/api/v1/comments/{ID}", None, True),
+    ("GET", f"/api/v1/tasks/{ID}/attachments", None, True),
+    ("POST", f"/api/v1/tasks/{ID}/attachments", {"__file_upload__": True}, True),
+    ("GET", f"/api/v1/attachments/{ID}/download", None, True),
+    ("DELETE", f"/api/v1/attachments/{ID}", None, True),
     ("PUT", f"/api/v1/tasks/{ID}", TASK_BODY, True),
     ("DELETE", f"/api/v1/tasks/{ID}", None, True),
     ("GET", "/api/v1/notifications", None, True),
@@ -100,7 +108,12 @@ async def test_contract_endpoint_accepts_the_documented_request(
     client: httpx.AsyncClient, session, method, path, body, needs_user
 ):
     headers = auth(await make_user(session)) if needs_user else {}
-    response = await client.request(method, path, json=body, headers=headers)
+    if body == {"__file_upload__": True}:
+        response = await client.request(
+            method, path, files={"file": ("contract.txt", b"contract", "text/plain")}, headers=headers
+        )
+    else:
+        response = await client.request(method, path, json=body, headers=headers)
     # 405: wrong method for the path. 422: the documented request was rejected.
     assert response.status_code not in (405, 422), response.text
 
@@ -156,7 +169,7 @@ def _table_classes():
 
 def test_every_table_is_a_singleton_with_a_model():
     classes = list(_table_classes())
-    assert len(classes) == 11
+    assert len(classes) == 13
     for table in classes:
         assert table.get_instance() is table.get_instance()
         assert table.model.__tablename__

@@ -1,8 +1,338 @@
 {
   "@@locale": "en",
+  "@common_appIconLabel": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "@dashboard_doneCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@dashboard_openCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@dashboard_overdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@dashboard_percent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@dashboard_stillOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@notifications_alertsDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@notifications_alertsHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@notifications_alertsMemberJoined": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifications_alertsMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@notifications_alertsTaskAssigned": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifications_alertsTaskCompleted": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifications_alertsTaskOverdue": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifications_alertsTaskReminder": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifications_alertsWeeklySummary": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifications_allowBody": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "@onboarding_step": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@progress_doneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@progress_inProgressCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@progress_ofTasksDone": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@progress_todoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@settings_privacyIntro": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "@settings_signOutTitle": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_createdByOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_dateSelected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_doneBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@tasks_doneTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_onlyOwnerCanChange": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_ownerAssignedBy": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "creator": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_ownerWithLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@tasks_progressCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@tasks_reminderLine": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@teams_changeRoleTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teams_joinedBody": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "@teams_joinedHeading": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@teams_membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@teams_removeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "@teams_removeBodyThisTeam": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teams_removeTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teams_switcherRowDetail": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
   "appName": "Tandem",
   "auth_checkEmailBack": "Back to sign in",
   "auth_checkEmailBody": "If an account exists for this email, a reset link is on its way.",
+  "auth_checkEmailHint": "It can take a minute. Check your spam folder, then open the link on this phone.",
   "auth_checkEmailOpenLink": "Continue with the simulated link",
   "auth_checkEmailPrototypeNotice": "This is a prototype. No email is sent.",
   "auth_checkEmailResend": "Send again",
@@ -48,13 +378,6 @@
   "auth_signUpSubtitle": "Use your real name so teammates know who you are.",
   "auth_signUpTitle": "Create your account",
   "common_appIconLabel": "{appName} logo",
-  "@common_appIconLabel": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
   "common_back": "Back",
   "common_cancel": "Cancel",
   "common_close": "Close",
@@ -78,16 +401,6 @@
   "common_weekdaysShort": "Mon|Tue|Wed|Thu|Fri|Sat|Sun",
   "dashboard_addTask": "Add a task",
   "dashboard_doneCount": "{done} of {total} tasks done",
-  "@dashboard_doneCount": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "dashboard_dueNext": "Due next",
   "dashboard_inviteTeammates": "Invite your teammates",
   "dashboard_newTeamBody": "Add three tasks and invite your teammates. It takes about two minutes.",
@@ -97,44 +410,18 @@
   "dashboard_newTeamTitle": "Your team is ready",
   "dashboard_nothingDueYet": "Nothing due yet",
   "dashboard_openCount": "{count} open",
-  "@dashboard_openCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dashboard_overdueCount": "{count} overdue",
-  "@dashboard_overdueCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dashboard_percent": "{percent}%",
-  "@dashboard_percent": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "dashboard_seeAll": "See all",
   "dashboard_stillOpen": "{count} still open",
-  "@dashboard_stillOpen": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dashboard_switchTeam": "Switch team",
   "dashboard_whoHasWhat": "Who has what",
+  "errors_conflict": "A team rule prevents this change. Refresh and try again.",
   "errors_emailTaken": "This email is already used.",
   "errors_forbidden": "You are not allowed to do this.",
   "errors_invalidCredentials": "The email or password is not right. Try again, or reset your password.",
   "errors_lastAdmin": "Make another member an Admin before you leave.",
+  "errors_memberHasOpenTasks": "There are still open tasks to reassign. Do that first, then try again.",
   "errors_network": "No connection. Check your network and try again.",
   "errors_notAssignee": "Only the assignee can change this task.",
   "errors_planRequired": "This is part of a paid plan.",
@@ -144,172 +431,55 @@
   "errors_unknown": "Something went wrong. Try again.",
   "errors_validation": "Check the information and try again.",
   "notifications_alertsDaysAgo": "{count, plural, one{1 day ago} other{{count} days ago}}",
-  "@notifications_alertsDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "notifications_alertsEmptyBody": "New assignments, reminders and overdue notices will appear here.",
   "notifications_alertsEmptyTitle": "You are all caught up",
   "notifications_alertsHoursAgo": "{count, plural, one{1 hour ago} other{{count} hours ago}}",
-  "@notifications_alertsHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "notifications_alertsJustNow": "Just now",
   "notifications_alertsMarkAllRead": "Mark all as read",
   "notifications_alertsMemberJoined": "{actor} joined {team}.",
-  "@notifications_alertsMemberJoined": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      },
-      "team": {
-        "type": "String"
-      }
-    }
-  },
   "notifications_alertsMinutesAgo": "{count, plural, one{1 minute ago} other{{count} minutes ago}}",
-  "@notifications_alertsMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "notifications_alertsNew": "New",
   "notifications_alertsRead": "Read",
   "notifications_alertsSectionEarlier": "Earlier",
   "notifications_alertsSectionToday": "Today",
   "notifications_alertsSomeone": "Someone",
   "notifications_alertsTaskAssigned": "{actor} assigned you a task in {team}.",
-  "@notifications_alertsTaskAssigned": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      },
-      "team": {
-        "type": "String"
-      }
-    }
-  },
   "notifications_alertsTaskCompleted": "{actor} completed a task in {team}.",
-  "@notifications_alertsTaskCompleted": {
-    "placeholders": {
-      "actor": {
-        "type": "String"
-      },
-      "team": {
-        "type": "String"
-      }
-    }
-  },
   "notifications_alertsTaskOverdue": "A task in {team} is overdue.",
-  "@notifications_alertsTaskOverdue": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
-  "errors_memberHasOpenTasks": "There are still open tasks to reassign. Do that first, then try again.",
-  "errors_conflict": "A team rule prevents this change. Refresh and try again.",
-  "settings_deleteAccountDone": "Your account has been deleted.",
   "notifications_alertsTaskReminder": "A task in {team} is due soon.",
-  "@notifications_alertsTaskReminder": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
   "notifications_alertsTitle": "Alerts",
   "notifications_alertsUnknownTeam": "your team",
   "notifications_alertsUnread": "Unread",
   "notifications_alertsWeeklySummary": "Your weekly summary for {team} is ready.",
-  "@notifications_alertsWeeklySummary": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
   "notifications_allowAction": "Allow reminders",
   "notifications_allowBody": "{appName} tells you when a task is assigned to you and before a deadline. You can change this in settings.",
-  "@notifications_allowBody": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
   "notifications_allowNotNow": "Not now",
   "notifications_allowTitle": "Allow reminders?",
   "onboarding_body1": "One owner and one date for every task, in plain view of the team.",
   "onboarding_body2": "The dashboard shows what is done, what is late and who has what.",
   "onboarding_body3": "One reminder per task reaches you before the deadline, not after.",
   "onboarding_step": "Step {current} of {total}",
-  "@onboarding_step": {
-    "placeholders": {
-      "current": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "onboarding_title1": "Everyone sees who owns what",
   "onboarding_title2": "Progress at a glance",
   "onboarding_title3": "Reminded before it is due",
   "progress_allTasks": "All tasks",
   "progress_byPerson": "By person",
   "progress_doneCount": "{count} done",
-  "@progress_doneCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "progress_inProgressCount": "{count} in progress",
-  "@progress_inProgressCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "progress_ofTasksDone": "of {total} tasks done",
-  "@progress_ofTasksDone": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "settings_deleteAccountDone": "Your account has been deleted.",
   "progress_thisWeek": "This week",
   "progress_title": "Progress",
   "progress_todoCount": "{count} to do",
-  "@progress_todoCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "settings_assignedToMe": "Assigned to me",
   "settings_changePassword": "Change password",
+  "settings_changePasswordDone": "Your password has been changed.",
+  "settings_currentPasswordLabel": "Current password",
+  "settings_currentPasswordWrong": "This is not your current password.",
   "settings_defaultReminder": "Default reminder",
   "settings_deleteAccount": "Delete account",
   "settings_deleteAccountBody": "Your account and personal data will be deleted. Demo accounts stay in memory in this preview.",
   "settings_deleteAccountConfirm": "Delete account",
+  "settings_deleteAccountDone": "Your account has been deleted.",
   "settings_deleteAccountKeep": "Keep account",
   "settings_deleteAccountTitle": "Delete your account?",
   "settings_editProfileTitle": "Edit profile",
@@ -334,6 +504,7 @@
   "settings_languageNote": "Arabic switches every screen to a right-to-left layout.",
   "settings_languageTitle": "Language",
   "settings_nameRequired": "Enter your name.",
+  "settings_newPasswordSame": "Choose a password different from the current one.",
   "settings_notificationsSection": "Notifications",
   "settings_overdueAlerts": "Overdue alerts",
   "settings_policyDelete": "You can ask us to delete your account and data at any time.",
@@ -343,13 +514,6 @@
   "settings_privacyAgree": "Agree and continue",
   "settings_privacyConsent": "I agree to the processing of my personal data",
   "settings_privacyIntro": "{appName} keeps only what it needs: your name, your email and the tasks in your teams.",
-  "@settings_privacyIntro": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
   "settings_privacyPolicyTitle": "Privacy policy",
   "settings_privacyReadPolicy": "Read the full privacy policy",
   "settings_privacyStorage": "Your data is stored on a server in Algeria. Notifications never show task text. You can ask us to delete your account and data at any time.",
@@ -361,77 +525,46 @@
   "settings_signOut": "Sign out",
   "settings_signOutBody": "You will need your email and password to come back.",
   "settings_signOutTitle": "Sign out of {appName}?",
-  "@settings_signOutTitle": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
   "settings_staySignedIn": "Stay signed in",
   "settings_usePhoneLanguage": "Use the phone language",
   "tasks_assignTo": "Assign to",
   "tasks_assigneeRequired": "Choose who is responsible. A task cannot be saved without an assignee.",
+  "tasks_attachmentAdd": "Attach a file",
+  "tasks_attachmentDelete": "Delete file",
+  "tasks_attachmentDeleteConfirm": "Delete this attachment?",
+  "tasks_attachmentFailed": "Could not update attachments. Try again.",
+  "tasks_attachmentNoBytes": "The selected file could not be read.",
+  "tasks_attachmentOpen": "Open file",
+  "tasks_attachmentTooLarge": "The file is larger than the 10 MB limit.",
+  "tasks_attachmentUploaded": "File uploaded.",
+  "tasks_attachmentUploading": "Uploading…",
+  "tasks_attachmentsEmpty": "No files attached yet.",
+  "tasks_attachmentsTitle": "Attachments",
   "tasks_backToTasks": "Back to tasks",
   "tasks_boardTitle": "Board",
   "tasks_cannotMoveCard": "Only the assignee can move this card.",
   "tasks_changeStatus": "Change status",
   "tasks_chooseDate": "Choose a date",
+  "tasks_commentAdded": "Comment added.",
+  "tasks_commentDelete": "Delete comment",
+  "tasks_commentDeleteConfirm": "Delete this comment?",
+  "tasks_commentEdit": "Edit comment",
+  "tasks_commentFailed": "Could not update comments. Try again.",
+  "tasks_commentHint": "Write a comment…",
+  "tasks_commentSend": "Send",
+  "tasks_commentsEmpty": "No comments yet. Start the conversation.",
+  "tasks_commentsTitle": "Comments",
   "tasks_createAction": "Create task",
   "tasks_createdByOn": "Created by {name} on {date}.",
-  "@tasks_createdByOn": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_dateSelected": "Selected: {date}",
-  "@tasks_dateSelected": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_deadlineLabel": "Deadline",
   "tasks_deleteAction": "Delete task",
   "tasks_deleteBody": "{title} will be removed for everyone in the team.",
-  "@tasks_deleteBody": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_deleteKeep": "Keep task",
   "tasks_deleteTitle": "Delete this task?",
   "tasks_doneBody": "Thank you, {name}. The team is at {done} of {total} tasks.",
-  "@tasks_doneBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "tasks_doneLabel": "Done",
   "tasks_doneTitle": "{title} is done",
-  "@tasks_doneTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_dueLabel": "Due",
   "tasks_dueTomorrowTag": "Due tomorrow",
   "tasks_editAction": "Edit task",
@@ -451,61 +584,17 @@
   "tasks_notesHint": "Add notes or a link (optional)",
   "tasks_notesLabel": "Notes",
   "tasks_onlyOwnerCanChange": "Only {name} can change the status of this task.",
-  "@tasks_onlyOwnerCanChange": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_overdueTag": "Overdue",
   "tasks_ownerAssignedBy": "{owner}, assigned by {creator}",
-  "@tasks_ownerAssignedBy": {
-    "placeholders": {
-      "owner": {
-        "type": "String"
-      },
-      "creator": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_ownerLabel": "Owner",
   "tasks_ownerWithLabel": "{name}, {label}",
-  "@tasks_ownerWithLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_pickADate": "Pick a date",
   "tasks_presetToday": "Today",
   "tasks_presetTomorrow": "Tomorrow",
   "tasks_progressCount": "{done} of {total}",
-  "@tasks_progressCount": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "tasks_remindMe": "Remind me",
   "tasks_reminderLabel": "Reminder",
   "tasks_reminderLine": "Reminder {when}",
-  "@tasks_reminderLine": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
   "tasks_reminderOnTheDay": "On the day",
   "tasks_reminderOneDayBefore": "1 day before",
   "tasks_reminderOneHourBefore": "1 hour before",
@@ -527,13 +616,6 @@
   "teams_changeRoleSelfNote": "You are changing your own role. You may lose access to some actions.",
   "teams_changeRoleTitle": "Change role",
   "teams_changeRoleTitleNamed": "Role for {name}",
-  "@teams_changeRoleTitleNamed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "teams_chooseNewAdminHint": "Tap a member to make them an Admin.",
   "teams_codeInvalid": "This code is not valid. Check it and try again.",
   "teams_createAction": "Create team",
@@ -562,25 +644,8 @@
   "teams_joinSubtitle": "Type the six-character code from your team, or paste the invite link.",
   "teams_joinTitle": "Join a team",
   "teams_joinedBody": "You joined {team} as {role}.",
-  "@teams_joinedBody": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      },
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "teams_joinedContinue": "Continue",
   "teams_joinedHeading": "You joined {team}",
-  "@teams_joinedHeading": {
-    "placeholders": {
-      "team": {
-        "type": "String"
-      }
-    }
-  },
   "teams_joinedMemberNote": "You are a Member. Tasks assigned to you will appear in your list.",
   "teams_joinedSeeTeam": "See the team",
   "teams_joinedTitle": "You are in",
@@ -591,13 +656,6 @@
   "teams_lastAdminTitle": "A team needs at least one Admin",
   "teams_memberGone": "That person is no longer in the team. The list was refreshed.",
   "teams_membersCount": "{count, plural, =0{No members} one{1 member} other{{count} members}}",
-  "@teams_membersCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "teams_membersHeading": "Members",
   "teams_membersTitle": "Team and roles",
   "teams_notAllowed": "You are not allowed to do this.",
@@ -607,24 +665,7 @@
   "teams_purposeStudentProject": "Student project",
   "teams_purposeVolunteerGroup": "Volunteer group",
   "teams_removeBody": "{name} will lose access to {team}.",
-  "@teams_removeBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "team": {
-        "type": "String"
-      }
-    }
-  },
   "teams_removeBodyThisTeam": "{name} will lose access to this team.",
-  "@teams_removeBodyThisTeam": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "teams_removeConfirm": "Remove member",
   "teams_removeFromTeam": "Remove from team",
   "teams_removeKeep": "Keep member",
@@ -632,13 +673,6 @@
   "teams_removeTasksKept": "Tasks they own or are assigned to are not changed.",
   "teams_removeTitle": "Remove this member?",
   "teams_removeTitleNamed": "Remove {name} from the team?",
-  "@teams_removeTitleNamed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "teams_removed": "Member removed",
   "teams_roleAdmin": "Admin",
   "teams_roleAdminDescription": "Manages members, roles and team settings.",
@@ -661,23 +695,8 @@
   "teams_switcherAddTeam": "Create or join a team",
   "teams_switcherCurrent": "Current team",
   "teams_switcherRowDetail": "{role}, {members}",
-  "@teams_switcherRowDetail": {
-    "placeholders": {
-      "role": {
-        "type": "String"
-      },
-      "members": {
-        "type": "String"
-      }
-    }
-  },
   "teams_switcherTitle": "Your teams",
   "teams_teamNameHint": "For example, Studio 4 Capstone",
   "teams_teamNameLabel": "Team name",
-  "teams_youBadge": "You",
-  "settings_currentPasswordLabel":"Current password",
-  "settings_currentPasswordWrong":"This is not your current password.",
-  "settings_newPasswordSame":"Choose a password different from the current one.",
-  "settings_changePasswordDone":"Your password has been changed.",
-  "auth_checkEmailHint": "It can take a minute. Check your spam folder, then open the link on this phone."
+  "teams_youBadge": "You"
 }

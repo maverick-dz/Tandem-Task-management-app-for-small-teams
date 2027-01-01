@@ -3,6 +3,8 @@
 `app.db.init_db` and the test fixtures create the tables from it.
 """
 
+from app.models.attachment import Attachment
+from app.models.comment import Comment
 from app.models.consent import Consent
 from app.models.device_token import DeviceToken
 from app.models.feedback import Feedback
@@ -17,6 +19,8 @@ from app.models.team_member import TeamMember
 from app.models.user import User
 
 __all__ = [
+    "Attachment",
+    "Comment",
     "Consent",
     "DeviceToken",
     "Feedback",

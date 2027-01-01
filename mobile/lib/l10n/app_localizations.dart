@@ -1630,6 +1630,27 @@ abstract class AppLocalizations {
   /// **'Enter a task title.'**
   String get tasks_titleRequired;
 
+  String get tasks_commentsTitle;
+  String get tasks_commentsEmpty;
+  String get tasks_commentHint;
+  String get tasks_commentSend;
+  String get tasks_commentEdit;
+  String get tasks_commentDelete;
+  String get tasks_commentDeleteConfirm;
+  String get tasks_commentAdded;
+  String get tasks_commentFailed;
+  String get tasks_attachmentsTitle;
+  String get tasks_attachmentsEmpty;
+  String get tasks_attachmentAdd;
+  String get tasks_attachmentUploading;
+  String get tasks_attachmentOpen;
+  String get tasks_attachmentDelete;
+  String get tasks_attachmentDeleteConfirm;
+  String get tasks_attachmentUploaded;
+  String get tasks_attachmentFailed;
+  String get tasks_attachmentTooLarge;
+  String get tasks_attachmentNoBytes;
+
   /// No description provided for @tasks_undo.
   ///
   /// In en, this message translates to:
